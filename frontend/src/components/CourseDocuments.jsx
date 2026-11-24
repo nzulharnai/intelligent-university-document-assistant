@@ -451,7 +451,14 @@ function WeeksView({ courseId, canManage, overview, onOverviewChanged, onWeeksCh
       )}
       {sections.length === 0 ? (
         <div className="p-5 sm:p-6">
-          <EmptyState compact icon={FolderOpen} title="Доступных вам документов в курсе пока нет." />
+          <EmptyState
+            compact
+            icon={FolderOpen}
+            title="Документов в курсе пока нет"
+            description={canManage
+              ? 'Загрузите силлабус и материалы выше: ИИ определит их тип и предложит недели.'
+              : 'Они появятся, когда преподаватель загрузит материалы курса.'}
+          />
         </div>
       ) : (
         <ul className="divide-y divide-line-subtle">

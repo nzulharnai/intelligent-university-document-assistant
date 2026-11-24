@@ -275,7 +275,8 @@ function Chat({
           </button>
         </div>
         <p className="mt-1.5 flex justify-between text-[11px] text-fg-muted">
-          <span>Enter — отправить, Shift+Enter — новая строка</span>
+          <span className="hidden sm:inline">Enter — отправить, Shift+Enter — новая строка</span>
+          <span className="sm:hidden" aria-hidden="true" />
           <span>{question.length}/{MAX_QUESTION_LENGTH}</span>
         </p>
       </form>

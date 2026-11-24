@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Building2, CheckCheck, FileText, FolderLock, GraduationCap, LayoutDashboard, Loader2, LogOut, Menu, Moon, Sparkles, Sun, User, UserRound, X } from 'lucide-react'
+import { Bell, Building2, CheckCheck, FileText, FolderLock, GraduationCap, LayoutDashboard, ListTodo, Loader2, LogOut, Menu, Moon, Sparkles, Sun, User, UserRound, X } from 'lucide-react'
 import api from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import NotificationItem from './NotificationItem'
 import ProfileDialog from './ProfileDialog'
 import { NOTIFICATIONS_CHANGED, markNotificationRead } from '../utils/notifications'
-import { DEFAULT_ROLE_BADGE_STYLE, ROLES, ROLE_ADMIN, ROLE_BADGE_STYLES, roleLabel as labelOfRole } from '../constants/roles'
+import { DEFAULT_ROLE_BADGE_STYLE, ROLES, ROLE_ADMIN, ROLE_BADGE_STYLES, ROLE_STUDENT, roleLabel as labelOfRole } from '../constants/roles'
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Панель', icon: LayoutDashboard },
   { to: '/documents', label: 'Документы', icon: FolderLock },
   { to: '/courses', label: 'Курсы', icon: GraduationCap },
+  { to: '/tasks', label: 'Задачи', icon: ListTodo, studentOnly: true },
   { to: '/assistant', label: 'ИИ-ассистент', icon: Sparkles },
   { to: '/admin', label: 'Деканат', icon: Building2, adminOnly: true },
 ]
@@ -77,7 +78,8 @@ export default function Navbar() {
   const { user, role, logout } = useAuth()
   const navigate = useNavigate()
 
-  const items = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === ROLE_ADMIN)
+  const items = NAV_ITEMS.filter((item) => (!item.adminOnly || user?.role === ROLE_ADMIN)
+    && (!item.studentOnly || user?.role === ROLE_STUDENT))
 
   const handleLogout = () => {
     logout()
@@ -113,12 +115,12 @@ export default function Navbar() {
         </Link>
 
         <div className="flex h-full min-w-0 items-center gap-2">
-          {/* lg and up: icons; the labels appear from xl. */}
-          <nav aria-label="Основная навигация" className="hidden h-full items-center gap-1 lg:flex xl:gap-2">
+          {/* lg and up: icons with their labels (below lg: the burger menu). */}
+          <nav aria-label="Основная навигация" className="hidden h-full items-center gap-0.5 lg:flex xl:gap-2">
             {items.map(({ to, label, icon: Icon }) => (
               <NavLink key={to} to={to} className={navLinkClass} aria-label={label} title={label}>
                 <Icon className="h-4 w-4 shrink-0" />
-                <span className="hidden xl:inline">{label}</span>
+                <span className="hidden lg:inline">{label}</span>
               </NavLink>
             ))}
           </nav>

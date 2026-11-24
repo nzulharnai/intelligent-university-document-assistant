@@ -246,7 +246,7 @@ export default function CourseAssignments({ courseId, canManage, version = 0 }) 
         {canManage && (
           <form onSubmit={create} className="mt-4 space-y-2 rounded-xl border border-dashed border-line-strong p-3">
             <p className="flex items-center gap-1.5 text-xs font-semibold text-fg-secondary"><Plus className="h-3.5 w-3.5" /> Новое задание</p>
-            <input value={form.title} onChange={update('title')} required maxLength={255} placeholder="Название, например «Practice 04»" className={inputClass} aria-label="Название задания" />
+            <input value={form.title} onChange={update('title')} required maxLength={255} placeholder="Название, например «Практическая работа 4»" className={inputClass} aria-label="Название задания" />
             <textarea value={form.description} onChange={update('description')} rows={2} maxLength={2000} placeholder="Требования (необязательно)" className={`${inputClass} resize-none`} aria-label="Требования" />
             <div className="flex gap-2">
               <input type="datetime-local" value={form.deadline} onChange={update('deadline')} className={inputClass} aria-label="Дедлайн" />

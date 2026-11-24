@@ -71,7 +71,8 @@ function WeekControls({ doc, weeksCount, onUpdated, onWeekChanged }) {
     }
   }
 
-  const pick = (value) => save(() => api.patch(`/documents/${doc.id}/week`, { week: value === '' ? null : Number(value) }))
+  const pick = (value) => save(() => api.patch(`/documents/${doc.id}/week`, { week: value === '' ? null : Number(value) }),
+    (week) => (week ? `«${doc.originalFileName}» — неделя ${week}` : `«${doc.originalFileName}» — без недели`))
   const accept = () => save(() => api.post(`/documents/${doc.id}/week/accept`),
     (week) => `«${doc.originalFileName}» — неделя ${week}`)
 

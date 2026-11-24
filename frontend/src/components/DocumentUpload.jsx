@@ -62,6 +62,8 @@ export default function DocumentUpload({ course, onUploaded }) {
   const [visibility, setVisibility] = useState('COURSE_STUDENTS')
   // On a course page the course is fixed; elsewhere it is picked from a server-side search of the user's courses.
   const [courseOption, setCourseOption] = useState(null)
+  // The course field turns red only after an upload was tried without a course.
+  const [attempted, setAttempted] = useState(false)
   const courseId = course ? String(course.id) : courseOption?.value ?? ''
   const fetchCourses = useCallback((term) => api.get('/courses', { params: { size: 20, ...(term ? { q: term } : {}) } })
     .then(({ data }) => data.content.map((item) => ({ value: String(item.id), label: item.code ? `${item.code} · ${item.title}` : item.title }))), [])
@@ -130,6 +132,7 @@ export default function DocumentUpload({ course, onUploaded }) {
     const all = Array.from(fileList ?? [])
     if (all.length === 0 || upload) return
     if (!courseId) {
+      setAttempted(true)
       showError('Выберите курс: каждый документ принадлежит курсу')
       return
     }
@@ -218,7 +221,7 @@ export default function DocumentUpload({ course, onUploaded }) {
               placeholder="Выберите курс"
               searchPlaceholder="Название или код курса"
               emptyText="Курсы не найдены"
-              invalid={!courseId}
+              invalid={attempted && !courseId}
               disabled={busy}
             />
           )}

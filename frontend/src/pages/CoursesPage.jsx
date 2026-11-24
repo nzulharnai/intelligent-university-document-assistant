@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, BookOpen, GraduationCap, Plus, Search, UserRound } from 'lucide-react'
-import api from '../api/axios'
+import api, { describeError } from '../api/axios'
+import ErrorState from '../components/ErrorState'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { ROLE_ADMIN, ROLE_STUDENT } from '../constants/roles'
@@ -21,6 +22,9 @@ export default function CoursesPage() {
   const isStudent = role === ROLE_STUDENT
   const [page, setPage] = useState(null)
   const [loading, setLoading] = useState(true)
+  // The first page failed: shown in the list with "Повторить" (it was a toast over an empty page).
+  const [error, setError] = useState(null)
+  const [attempt, setAttempt] = useState(0)
 
   const fetchPage = useCallback((number) => api.get('/courses', { params: { page: number, size: PAGE_SIZE } })
     .then(({ data }) => data), [])
@@ -28,13 +32,17 @@ export default function CoursesPage() {
   useEffect(() => {
     let cancelled = false
     fetchPage(0)
-      .then((data) => !cancelled && setPage(data))
-      .catch((err) => !cancelled && notifyError(err))
+      .then((data) => {
+        if (cancelled) return
+        setPage(data)
+        setError(null)
+      })
+      .catch((err) => !cancelled && setError(describeError(err)))
       .finally(() => !cancelled && setLoading(false))
     return () => {
       cancelled = true
     }
-  }, [fetchPage, notifyError])
+  }, [fetchPage, attempt])
 
   const loadMore = async () => {
     setLoading(true)
@@ -60,7 +68,17 @@ export default function CoursesPage() {
 
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <section aria-label="Список курсов">
-            {!page && loading ? (
+            {!page && error ? (
+              <ErrorState
+                title="Не удалось загрузить курсы"
+                message={error.message}
+                onRetry={() => {
+                  setError(null)
+                  setLoading(true)
+                  setAttempt((value) => value + 1)
+                }}
+              />
+            ) : !page && loading ? (
               <div role="status" className="grid gap-4 sm:grid-cols-2">
                 <span className="sr-only">Загрузка курсов…</span>
                 {[0, 1, 2, 3].map((index) => <Skeleton key={index} className="h-36 w-full" rounded="rounded-card" />)}
