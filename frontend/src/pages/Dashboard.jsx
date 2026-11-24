@@ -89,12 +89,12 @@ export default function Dashboard() {
 
         <h2 className="mt-10 text-small font-semibold uppercase tracking-wide text-fg-muted">Быстрые действия</h2>
         <section className="mt-3 grid gap-4 sm:grid-cols-3">
-          <QuickAction to="/courses" icon={GraduationCap} title={isAdmin ? 'Все курсы' : 'Мои курсы'} description="Документы, задания и чат с ИИ" />
-          <QuickAction to="/documents" icon={FolderLock} title="Хранилище" description={documentsText} />
+          <QuickAction to="/courses" icon={GraduationCap} title="Курсы" description="Документы по неделям, задания и вопрос ИИ" />
+          <QuickAction to="/documents" icon={FolderLock} title="Документы" description={documentsText} />
           {isStudent ? (
             <QuickAction to="/courses" icon={Plus} title="Записаться на курс" description="По ссылке-приглашению от преподавателя" />
           ) : isAdmin ? (
-            <QuickAction to="/admin" icon={ShieldCheck} title="Панель деканата" description="Пользователи, роли, курсы, журнал" />
+            <QuickAction to="/admin" icon={ShieldCheck} title="Деканат" description="Пользователи, роли, курсы, журнал" />
           ) : (
             <QuickAction to="/documents" icon={FileUp} title="Загрузить документ" description="В один из ваших курсов" />
           )}

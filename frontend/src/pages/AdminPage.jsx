@@ -148,7 +148,7 @@ export default function AdminPage() {
 
   const cards = [
     { icon: Users, label: 'Всего пользователей', value: stats?.totalUsers },
-    { icon: FileStack, label: 'Документов в хранилище', value: stats?.totalDocuments },
+    { icon: FileStack, label: 'Документов', value: stats?.totalDocuments },
     {
       icon: HardDrive,
       label: 'Использование диска',
@@ -165,7 +165,7 @@ export default function AdminPage() {
     <div className="min-h-screen bg-page">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        <PageHeader icon={ShieldCheck} title="Панель деканата" subtitle="Пользователи, роли, курсы и системный журнал" />
+        <PageHeader icon={ShieldCheck} title="Деканат" subtitle="Пользователи, роли, курсы и системный журнал" />
 
         {statsError && (
           <ErrorState compact message={`Не удалось загрузить статистику: ${statsError}`} onRetry={loadStats} className="mt-6" />

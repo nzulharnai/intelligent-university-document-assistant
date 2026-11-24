@@ -40,7 +40,7 @@ export default function JoinCoursePage() {
           <Message
             icon={GraduationCap}
             title="Ссылка для студентов"
-            text="По ссылке-приглашению на курс записываются только студенты. Свои курсы вы найдёте в разделе «Мои курсы»."
+            text="По ссылке-приглашению на курс записываются только студенты. Свои курсы вы найдёте в разделе «Курсы»."
           />
         ) : error ? (
           <Message
@@ -67,7 +67,7 @@ function Message({ icon: Icon, title, text }) {
       <h1 className="mt-3 text-lg font-semibold text-fg">{title}</h1>
       <p className="mt-1 text-sm text-fg-muted">{text}</p>
       <Link to="/courses" className="mt-4 rounded-control bg-primary px-3.5 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-hover">
-        Мои курсы
+        К курсам
       </Link>
     </>
   )

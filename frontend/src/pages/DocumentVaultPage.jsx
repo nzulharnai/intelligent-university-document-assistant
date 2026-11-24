@@ -125,10 +125,10 @@ export default function DocumentVaultPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <PageHeader
           icon={FolderLock}
-          title="Хранилище документов"
+          title="Документы"
           subtitle={isStudent
-            ? 'Материалы курсов, на которые вы записаны'
-            : isAdmin ? 'Все документы системы' : 'Документы курсов, которые вы ведёте'}
+            ? 'Документы курсов, на которые вы записаны'
+            : isAdmin ? 'Все документы' : 'Документы ваших курсов'}
         />
 
         {!isStudent && (
