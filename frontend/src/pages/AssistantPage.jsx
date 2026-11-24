@@ -20,7 +20,9 @@ import { formatDateTime } from '../utils/dates'
 import { pluralRu } from '../utils/plural'
 
 const ALL_COURSES = { value: '', label: 'Все мои курсы' }
-const SUGGESTIONS = ['Какие дедлайны на этой неделе?', 'Когда сдавать лабораторную 2?', 'Как выставляется итоговая оценка?']
+// Questions the assistant almost always answers: from the course assignments and, for a student, their own tasks.
+const SUGGESTIONS = ['Какие дедлайны на этой неделе?', 'Когда сдавать лабораторную 2?']
+const STUDENT_SUGGESTIONS = [...SUGGESTIONS, 'Какие у меня пропущенные задания?']
 const HISTORY_SIZE = 20
 
 const courseLabel = (item) => (item.courseCode ? `${item.courseCode} · ${item.courseTitle}` : item.courseTitle)
@@ -221,7 +223,7 @@ export default function AssistantPage() {
                     ? 'Поиск по доступным вам документам и заданиям этого курса'
                     : 'Поиск по доступным вам документам и заданиям всех ваших курсов'}
                   placeholder="Например: когда сдавать лабораторную 2?"
-                  suggestions={SUGGESTIONS}
+                  suggestions={isStudent ? STUDENT_SUGGESTIONS : SUGGESTIONS}
                   showDocuments
                 />
               </div>
