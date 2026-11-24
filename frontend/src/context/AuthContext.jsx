@@ -8,6 +8,9 @@ const AuthContext = createContext(null)
 // Every user object in the app carries the role as ROLE_*, whatever form the server sent.
 const withNormalizedRole = (user) => user && { ...user, role: normalizeRole(user.role) }
 
+// Registration and a new code wait for the mail server (SMTP), which can take longer than the default 15 s.
+const MAIL_REQUEST_TIMEOUT_MS = 45_000
+
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY))
   const [user, setUser] = useState(null)
@@ -64,7 +67,7 @@ export function AuthProvider({ children }) {
 
   // Registration only creates an unverified account and emails a code; the token comes from verifyEmail.
   const register = useCallback(async ({ email, password, fullName, role }) => {
-    const { data } = await api.post('/auth/register', { email, password, fullName, role })
+    const { data } = await api.post('/auth/register', { email, password, fullName, role }, { timeout: MAIL_REQUEST_TIMEOUT_MS })
     return data.message
   }, [])
 
@@ -77,7 +80,7 @@ export function AuthProvider({ children }) {
   }, [saveSession])
 
   const resendVerification = useCallback(async (email) => {
-    const { data } = await api.post('/auth/resend-verification-otp', { email })
+    const { data } = await api.post('/auth/resend-verification-otp', { email }, { timeout: MAIL_REQUEST_TIMEOUT_MS })
     return data.message
   }, [])
 

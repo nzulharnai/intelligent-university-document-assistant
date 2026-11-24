@@ -89,6 +89,8 @@ public class AuthService {
      */
     @Transactional
     public MessageResponse register(RegisterRequest request) {
+        // Before anything is written: without mail the code could never arrive.
+        emailService.requireConfigured();
         String email = normalizeEmail(request.email());
         Role requested = request.role() != null ? request.role() : Role.ROLE_STUDENT;
 
@@ -142,6 +144,7 @@ public class AuthService {
 
     @Transactional
     public MessageResponse resendVerificationOtp(ResendVerificationRequest request) {
+        emailService.requireConfigured();
         String email = normalizeEmail(request.email());
         User user = userRepository.findByEmail(email).orElse(null);
 
@@ -206,6 +209,8 @@ public class AuthService {
 
     @Transactional
     public MessageResponse forgotPassword(ForgotPasswordRequest request) {
+        // For every address alike, so the answer still says nothing about which accounts exist.
+        emailService.requireConfigured();
         String email = normalizeEmail(request.email());
 
         // Same response whether or not the account exists, to prevent email enumeration.

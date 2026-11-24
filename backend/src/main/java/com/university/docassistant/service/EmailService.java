@@ -1,10 +1,13 @@
 package com.university.docassistant.service;
 
+import com.university.docassistant.exception.ApiException;
 import com.university.docassistant.exception.EmailSendException;
+import com.university.docassistant.exception.ErrorCodes;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -13,6 +16,7 @@ import org.springframework.web.util.HtmlUtils;
 
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -23,19 +27,54 @@ public class EmailService {
             + "margin:0 4px;border-radius:10px;background-color:#eef2ff;border:1px solid #c7d2fe;"
             + "color:#3730a3;font-size:28px;font-weight:700;font-family:Consolas,Menlo,monospace;text-align:center;";
 
+    /** What the user is told when no mail account is set up (MAIL_NOT_CONFIGURED). */
+    public static final String MAIL_NOT_CONFIGURED_MESSAGE =
+            "Отправка писем не настроена на сервере. Обратитесь в деканат";
+
     private final JavaMailSender mailSender;
     private final String fromAddress;
     private final String fromName;
     private final long otpExpirationMinutes;
+    private final boolean configured;
 
     public EmailService(JavaMailSender mailSender,
                         @Value("${app.mail.from}") String fromAddress,
                         @Value("${app.mail.from-name}") String fromName,
-                        @Value("${app.otp.expiration-minutes}") long otpExpirationMinutes) {
+                        @Value("${app.otp.expiration-minutes}") long otpExpirationMinutes,
+                        @Value("${spring.mail.username:}") String mailUsername) {
         this.mailSender = mailSender;
         this.fromAddress = fromAddress;
         this.fromName = fromName;
         this.otpExpirationMinutes = otpExpirationMinutes;
+        this.configured = isRealAccount(mailUsername);
+        if (!configured) {
+            log.warn("MAIL_USERNAME is not set (or is the example value): registration and password reset answer "
+                    + "503 MAIL_NOT_CONFIGURED until a mail account is configured");
+        }
+    }
+
+    /**
+     * A mail account that can send: not empty and not the placeholder of .env.example / application.example.yml
+     * ("your-account@example.com"). Example domains (example.com/.org/.net) are never real accounts.
+     */
+    static boolean isRealAccount(String username) {
+        if (username == null || username.isBlank()) {
+            return false;
+        }
+        String value = username.strip().toLowerCase(Locale.ROOT);
+        return !value.startsWith("your-") && !value.startsWith("${")
+                && !value.matches(".*@example\\.(com|org|net)$");
+    }
+
+    /**
+     * 503 MAIL_NOT_CONFIGURED at once when no mail account is set up, instead of an SMTP attempt that cannot succeed
+     * and keeps the user waiting (registration, a new code, password reset).
+     */
+    public void requireConfigured() {
+        if (!configured) {
+            throw ApiException.of(HttpStatus.SERVICE_UNAVAILABLE, ErrorCodes.MAIL_NOT_CONFIGURED,
+                    MAIL_NOT_CONFIGURED_MESSAGE);
+        }
     }
 
     public void sendEmailVerificationOtp(String to, String fullName, String otp) {

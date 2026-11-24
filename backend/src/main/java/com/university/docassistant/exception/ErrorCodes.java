@@ -157,6 +157,8 @@ public final class ErrorCodes {
     public static final String TOO_MANY_IDS = "TOO_MANY_IDS";
     public static final String DATA_CONFLICT = "DATA_CONFLICT";
     public static final String EMAIL_SEND_FAILED = "EMAIL_SEND_FAILED";
+    /** No mail account is configured (MAIL_USERNAME empty or the example value): nothing can be e-mailed. */
+    public static final String MAIL_NOT_CONFIGURED = "MAIL_NOT_CONFIGURED";
     public static final String INTERNAL_ERROR = "INTERNAL_ERROR";
 
     private ErrorCodes() {
