@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext'
 import useAiStatus from '../hooks/useAiStatus'
 import { formatDateTime } from '../utils/dates'
 import { fragmentLink } from '../utils/fragments'
+import MarkdownText from './MarkdownText'
 
 const MAX_QUESTION_LENGTH = 1000 // DocumentQuestionRequest: @Size(max = 1000)
 // The backend waits for the model (read timeout 90 s); the default axios timeout of 15 s would cut it off.
@@ -336,17 +337,21 @@ function AnswerBubble({ message, showDocuments, sourceAction }) {
             : 'border-line bg-surface italic text-fg-muted'
         }`}
         >
-          <p className="whitespace-pre-wrap break-words">
-            <AnswerText
-              text={message.answer}
-              sources={sources}
-              assignments={assignments}
-              tasks={tasks}
-              onCite={toggle}
-              onCiteAssignment={pointAt}
-              onCiteTask={pointAtTask}
-            />
-          </p>
+          <MarkdownText
+            text={message.answer}
+            renderText={(text, key) => (
+              <CitedText
+                key={key}
+                text={text}
+                sources={sources}
+                assignments={assignments}
+                tasks={tasks}
+                onCite={toggle}
+                onCiteAssignment={pointAt}
+                onCiteTask={pointAtTask}
+              />
+            )}
+          />
         </div>
         {sources.length > 0 && (
           <div className="mt-2 space-y-1.5">
@@ -498,8 +503,9 @@ function citations(text) {
 
 const CITE_BUTTON = 'mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md px-1 align-text-top text-[11px] font-bold not-italic transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
-// Renders "[1]" / "[2, 3]" as buttons that open the cited source, "[задание 2]" as buttons that point at the assignment.
-function AnswerText({ text, sources, assignments, tasks, onCite, onCiteAssignment, onCiteTask }) {
+// A plain-text piece of an answer (as MarkdownText hands it over): "[1]" / "[2, 3]" become buttons that open the cited
+// source, "[задание 2]" buttons that point at the assignment, "[задача 1]" buttons that point at the task.
+function CitedText({ text, sources, assignments, tasks, onCite, onCiteAssignment, onCiteTask }) {
   const knownFragments = new Set(sources.map((source) => source.fragment))
   const knownAssignments = new Set(assignments.map((assignment) => assignment.number))
   const knownTasks = new Set(tasks.map((task) => task.number))
