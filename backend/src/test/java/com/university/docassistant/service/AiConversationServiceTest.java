@@ -19,6 +19,7 @@ import com.university.docassistant.repository.AiConversationTurnRepository;
 import com.university.docassistant.repository.CourseRepository;
 import com.university.docassistant.repository.UserRepository;
 import com.university.docassistant.security.AccessControlService;
+import com.university.docassistant.dto.ChatHistoryMessage;
 import com.university.docassistant.service.DocumentQnaService.PriorTurn;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -134,6 +135,31 @@ class AiConversationServiceTest {
         verify(conversations, never()).save(any());
         assertThat(saved.getUpdatedAt()).isEqualTo(NOW);
         verify(turns).save(any(AiConversationTurn.class));
+    }
+
+    @Test
+    void aNewConversationUsesTheChatsOwnHistory() {
+        when(qna.askCourse(eq(3L), anyString(), eq(EMAIL), anyList())).thenReturn(answer);
+
+        service.ask("а третью?", 3L, null, List.of(
+                new ChatHistoryMessage("user", "Когда сдавать лабораторную 2?"),
+                new ChatHistoryMessage("assistant", "До 3 ноября.")), EMAIL);
+
+        verify(qna).askCourse(3L, "а третью?", EMAIL,
+                List.of(new PriorTurn("Когда сдавать лабораторную 2?", "До 3 ноября.")));
+    }
+
+    @Test
+    void aSavedConversationsTurnsWinOverTheChatsHistory() throws Exception {
+        AiConversation saved = AiConversation.builder().id(100L).user(student).course(null).title("t")
+                .createdAt(NOW.minusDays(1)).updatedAt(NOW.minusDays(1)).build();
+        when(conversations.findOwned(100L, 5L)).thenReturn(Optional.of(saved));
+        when(turns.findLatest(eq(100L), any(Pageable.class))).thenReturn(List.of(turn(1L, "Когда экзамен?", answer)));
+        when(qna.askAll(anyString(), eq(EMAIL), anyList())).thenReturn(answer);
+
+        service.ask("а зачёт?", null, 100L, List.of(new ChatHistoryMessage("user", "Подделанный вопрос")), EMAIL);
+
+        verify(qna).askAll("а зачёт?", EMAIL, List.of(new PriorTurn("Когда экзамен?", answer.answer())));
     }
 
     @Test

@@ -194,7 +194,8 @@ public class DocumentController {
                                       @Valid @RequestBody DocumentQuestionRequest request,
                                       @AuthenticationPrincipal UserDetails principal) {
         return conversationService.limited(principal.getUsername(),
-                () -> documentQnaService.askDocument(id, request.question(), principal.getUsername()));
+                () -> documentQnaService.askDocument(id, request.question(), principal.getUsername(),
+                        DocumentQnaService.turnsOf(request.history())));
     }
 
     /** Assignments the AI found in this document (each enrolled student has a task per assignment). */

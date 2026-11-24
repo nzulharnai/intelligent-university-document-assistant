@@ -64,6 +64,32 @@ class AiClientServiceTest {
     }
 
     @Test
+    void earlierMessagesGoBetweenTheSystemPromptAndTheQuestion() {
+        server.expect(ExpectedCount.once(), requestTo(URL))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(jsonPath("$.messages.length()").value(4))
+                .andExpect(jsonPath("$.messages[0].role").value("system"))
+                .andExpect(jsonPath("$.messages[1].role").value("user"))
+                .andExpect(jsonPath("$.messages[1].content").value("Когда сдавать лабораторную 2?"))
+                .andExpect(jsonPath("$.messages[2].role").value("assistant"))
+                .andExpect(jsonPath("$.messages[2].content").value("До 3 ноября."))
+                .andExpect(jsonPath("$.messages[3].role").value("user"))
+                .andExpect(jsonPath("$.messages[3].content").value("Вопрос: а третью?"))
+                .andRespond(withSuccess(REPLY, MediaType.APPLICATION_JSON));
+
+        assertThat(client.chat("system", List.of(
+                new AiClientService.ChatMessage("user", "Когда сдавать лабораторную 2?"),
+                new AiClientService.ChatMessage("assistant", "До 3 ноября.")), "Вопрос: а третью?")).contains("SYLLABUS");
+        server.verify();
+    }
+
+    @Test
+    void aHistoryMessageHasAUserOrAssistantRole() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new AiClientService.ChatMessage("system", "x"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void unauthorizedIsNotRetried() {
         server.expect(ExpectedCount.once(), requestTo(URL)).andRespond(withStatus(HttpStatus.UNAUTHORIZED));
 

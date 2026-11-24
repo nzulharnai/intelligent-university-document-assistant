@@ -4,6 +4,8 @@
 
 const PREFIX = 'unidocs.chat:'
 export const MAX_STORED_MESSAGES = 30
+// What the backend keeps of each history message (DocumentQnaService.HISTORY_TEXT_CHARS).
+const HISTORY_TEXT_CHARS = 2000
 
 function storage() {
   try {
@@ -89,4 +91,22 @@ export function saveAssistantScope(userId, scope, store = storage()) {
   } catch {
     // Not kept: the page starts with "Все мои курсы".
   }
+}
+
+/**
+ * The earlier messages of the conversation for the next question (POST … { history }): questions and answers only,
+ * without sources, errors or the error's question, at most {@code limit}, oldest first.
+ */
+export function historyForRequest(messages, limit = 6) {
+  const result = []
+  for (let i = 0; i < (messages?.length ?? 0); i += 1) {
+    const message = messages[i]
+    const next = messages[i + 1]
+    if (message.role === 'user' && next?.role === 'assistant' && message.text && next.answer) {
+      result.push({ role: 'user', text: message.text.slice(0, HISTORY_TEXT_CHARS) },
+        { role: 'assistant', text: next.answer.slice(0, HISTORY_TEXT_CHARS) })
+      i += 1
+    }
+  }
+  return result.slice(-limit)
 }

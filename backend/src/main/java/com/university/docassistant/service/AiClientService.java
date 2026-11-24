@@ -183,7 +183,24 @@ public class AiClientService {
      * or empty if the client is not configured or the call failed for any reason.
      */
     public Optional<String> chat(String systemPrompt, String userMessage) {
-        return complete(systemPrompt, userMessage, null);
+        return complete(systemPrompt, List.of(), userMessage, null);
+    }
+
+    /**
+     * An earlier message of a conversation, sent between the system prompt and the new user message.
+     * {@code role}: "user" or "assistant".
+     */
+    public record ChatMessage(String role, String content) {
+        public ChatMessage {
+            if (!"user".equals(role) && !"assistant".equals(role)) {
+                throw new IllegalArgumentException("role must be user or assistant");
+            }
+        }
+    }
+
+    /** Like {@link #chat(String, String)}, with the earlier messages of the conversation (oldest first) in between. */
+    public Optional<String> chat(String systemPrompt, List<ChatMessage> history, String userMessage) {
+        return complete(systemPrompt, history == null ? List.of() : history, userMessage, null);
     }
 
     /**
@@ -191,17 +208,20 @@ public class AiClientService {
      * is a single JSON object. The prompt must still mention JSON: OpenAI-compatible APIs reject JSON mode otherwise.
      */
     public Optional<String> chatJson(String systemPrompt, String userMessage) {
-        return complete(systemPrompt, userMessage, JSON_OBJECT);
+        return complete(systemPrompt, List.of(), userMessage, JSON_OBJECT);
     }
 
-    private Optional<String> complete(String systemPrompt, String userMessage, ResponseFormat responseFormat) {
+    private Optional<String> complete(String systemPrompt, List<ChatMessage> history, String userMessage,
+                                      ResponseFormat responseFormat) {
         if (!properties.isConfigured()) {
             log.debug("AI call skipped: client is not configured");
             return Optional.empty();
         }
-        ChatRequest request = new ChatRequest(properties.model(), List.of(
-                new Message("system", systemPrompt),
-                new Message("user", userMessage)), 0.1, responseFormat);
+        List<Message> messages = new ArrayList<>();
+        messages.add(new Message("system", systemPrompt));
+        history.forEach(message -> messages.add(new Message(message.role(), message.content())));
+        messages.add(new Message("user", userMessage));
+        ChatRequest request = new ChatRequest(properties.model(), messages, 0.1, responseFormat);
         byte[] body;
         try {
             // Serialized up front so the request carries Content-Length; a streamed body would be sent

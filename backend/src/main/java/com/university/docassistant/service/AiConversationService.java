@@ -6,6 +6,7 @@ import com.university.docassistant.dto.AiConversationDtos.ConversationAnswerResp
 import com.university.docassistant.dto.AiConversationDtos.ConversationDetail;
 import com.university.docassistant.dto.AiConversationDtos.LimitsResponse;
 import com.university.docassistant.dto.AiConversationDtos.TurnView;
+import com.university.docassistant.dto.ChatHistoryMessage;
 import com.university.docassistant.dto.DocumentAnswerResponse;
 import com.university.docassistant.dto.PageResponse;
 import com.university.docassistant.entity.AiConversation;
@@ -86,6 +87,16 @@ public class AiConversationService {
      * {@code courseId} is ignored.
      */
     public ConversationAnswerResponse ask(String question, Long courseId, Long conversationId, String email) {
+        return ask(question, courseId, conversationId, null, email);
+    }
+
+    /**
+     * {@link #ask(String, Long, Long, String)} with the chat's own history ({@code clientHistory}, oldest first). A
+     * saved conversation's turns win: they are what was really answered; the client's history is used only without
+     * them (a new conversation, e.g. after its first answer could not be saved).
+     */
+    public ConversationAnswerResponse ask(String question, Long courseId, Long conversationId,
+                                          List<ChatHistoryMessage> clientHistory, String email) {
         User user = access.currentUser(email);
         Long scope = courseId;
         List<PriorTurn> history = List.of();
@@ -97,6 +108,9 @@ public class AiConversationService {
                         "В разговоре уже " + MAX_TURNS + " вопросов. Начните новый разговор.");
             }
             history = history(conversationId);
+        }
+        if (history.isEmpty()) {
+            history = DocumentQnaService.turnsOf(clientHistory);
         }
 
         AiQuestionLimiter.Permit permit = limiter.acquire(user.getId());

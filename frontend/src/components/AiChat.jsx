@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { ROLE_STUDENT } from '../constants/roles'
 import useAiStatus from '../hooks/useAiStatus'
 import useConfirm from '../hooks/useConfirm'
-import { chatStorageKey, clearChat, loadChat, saveChat } from '../utils/chatHistory'
+import { chatStorageKey, clearChat, historyForRequest, loadChat, saveChat } from '../utils/chatHistory'
 import { formatDateTime } from '../utils/dates'
 import { fragmentLink } from '../utils/fragments'
 import MarkdownText from './MarkdownText'
@@ -130,6 +130,9 @@ function Chat({
       const body = { question: trimmed }
       if (courseId != null) body.courseId = courseId
       if (conversationId != null) body.conversationId = conversationId
+      // The chat's earlier questions and answers, so a follow-up ("а третья?") is understood (no sources or errors).
+      const history = historyForRequest(messages)
+      if (history.length > 0) body.history = history
       const { data } = await api.post(endpoint, body, { timeout: ASK_TIMEOUT_MS })
       setMessages((current) => [...current, { id: id + 1, role: 'assistant', question: trimmed, ...data }])
       if (data.conversationId != null && data.conversationId !== conversationId) {

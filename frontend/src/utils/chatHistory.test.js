@@ -93,3 +93,24 @@ test('the assistant page scope is kept per user and cleared on logout', async ()
   clearAllChats(store)
   assert.equal(loadAssistantScope(1, store), null)
 })
+
+test('the history of a question: answered questions only, no sources or errors, at most 6 messages', async () => {
+  const { historyForRequest } = await import('./chatHistory.js')
+  const messages = [
+    ...turn(1),
+    { id: 'q2', role: 'user', text: 'вопрос 2' },
+    { id: 'e2', role: 'error', text: 'Сервер не ответил', question: 'вопрос 2' },
+    ...turn(3),
+    ...turn(4),
+    { ...turn(5)[0] },
+    { ...turn(5)[1], sources: [{ fragment: 1, text: 'фрагмент' }] },
+    { id: 'q6', role: 'user', text: 'вопрос без ответа' },
+  ]
+  assert.deepEqual(historyForRequest(messages), [
+    { role: 'user', text: 'вопрос 3' }, { role: 'assistant', text: 'ответ 3' },
+    { role: 'user', text: 'вопрос 4' }, { role: 'assistant', text: 'ответ 4' },
+    { role: 'user', text: 'вопрос 5' }, { role: 'assistant', text: 'ответ 5' },
+  ])
+  assert.deepEqual(historyForRequest([]), [])
+  assert.equal(historyForRequest([{ role: 'user', text: 'x' }, { role: 'assistant', answer: 'я'.repeat(2500) }])[1].text.length, 2000)
+})

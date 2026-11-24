@@ -3,6 +3,7 @@ package com.university.docassistant.controller;
 import com.university.docassistant.dto.AiConversationDtos.ConversationAnswerResponse;
 import com.university.docassistant.dto.AiConversationDtos.ConversationDetail;
 import com.university.docassistant.dto.AiConversationDtos.LimitsResponse;
+import com.university.docassistant.dto.ChatHistoryMessage;
 import com.university.docassistant.dto.PageResponse;
 import com.university.docassistant.repository.AiConversationRepository.ConversationRow;
 import com.university.docassistant.service.AiClientService;
@@ -24,6 +25,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/ai")
 @RequiredArgsConstructor
@@ -41,9 +44,11 @@ public class AiController {
 
     /**
      * Without {@code courseId} the question is answered from all of the user's courses. {@code conversationId}
-     * continues one of the user's saved conversations, in that conversation's scope (US-14).
+     * continues one of the user's saved conversations, in that conversation's scope (US-14). {@code history}: the
+     * earlier messages of the chat on screen, used when there is no saved conversation to take them from.
      */
-    public record AskRequest(@NotBlank @Size(max = 1_000) String question, Long courseId, Long conversationId) {
+    public record AskRequest(@NotBlank @Size(max = 1_000) String question, Long courseId, Long conversationId,
+                             List<ChatHistoryMessage> history) {
     }
 
     @GetMapping("/status")
@@ -59,7 +64,7 @@ public class AiController {
     public ConversationAnswerResponse ask(@Valid @RequestBody AskRequest request,
                                           @AuthenticationPrincipal UserDetails principal) {
         return conversationService.ask(request.question(), request.courseId(), request.conversationId(),
-                principal.getUsername());
+                request.history(), principal.getUsername());
     }
 
     /** US-14 "История": the user's own saved conversations, the latest first. */

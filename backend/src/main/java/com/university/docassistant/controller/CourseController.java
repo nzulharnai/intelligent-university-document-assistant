@@ -142,6 +142,7 @@ public class CourseController {
                                       @Valid @RequestBody DocumentQuestionRequest request,
                                       @AuthenticationPrincipal UserDetails principal) {
         return conversationService.limited(principal.getUsername(),
-                () -> documentQnaService.askCourse(id, request.question(), principal.getUsername()));
+                () -> documentQnaService.askCourse(id, request.question(), principal.getUsername(),
+                        DocumentQnaService.turnsOf(request.history())));
     }
 }
