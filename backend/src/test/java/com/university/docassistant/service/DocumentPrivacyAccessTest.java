@@ -252,6 +252,8 @@ class DocumentPrivacyAccessTest {
             when(ai.chat(anyString(), anyString())).thenReturn(Optional.of("Ответ"));
             // The chunk as DocumentChunkService cut it: from the masked text.
             ChunkHit hit = new ChunkHit() {
+                public Integer getWeekNumber() { return null; }
+                public java.time.LocalDateTime getUploadedAt() { return null; }
                 public Long getDocumentId() { return 50L; }
                 public String getDocumentName() { return "Иванов_" + IIN + ".pdf"; }
                 public Long getCourseId() { return 1L; }
@@ -318,6 +320,8 @@ class DocumentPrivacyAccessTest {
             when(ai.isConfigured()).thenReturn(true);
             when(ai.chat(anyString(), anyString())).thenReturn(Optional.of("Ответ [" + NAME + ", фрагмент 1]"));
             ChunkHit hit = new ChunkHit() {
+                public Integer getWeekNumber() { return null; }
+                public java.time.LocalDateTime getUploadedAt() { return null; }
                 public Long getDocumentId() { return 50L; }
                 public String getDocumentName() { return NAME; }
                 public Long getCourseId() { return 1L; }

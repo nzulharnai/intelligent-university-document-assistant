@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { AlertTriangle, ArrowRight, Bot, CalendarClock, ChevronDown, ClipboardList, FileText, GraduationCap, Info, ListChecks, Loader2, MessageSquarePlus, Quote, RotateCw, SearchX, SendHorizontal, Sparkles, TextSearch, User } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Bot, CalendarClock, Check, ChevronDown, ClipboardList, FileText, GraduationCap, Info, ListChecks, Loader2, MessageSquarePlus, Quote, RotateCw, SearchX, SendHorizontal, Sparkles, TextSearch, User } from 'lucide-react'
 import api, { describeError } from '../api/axios'
 import { useToast } from '../context/ToastContext'
 import { useAuth } from '../context/AuthContext'
@@ -8,7 +8,7 @@ import { ROLE_STUDENT } from '../constants/roles'
 import useAiStatus from '../hooks/useAiStatus'
 import useConfirm from '../hooks/useConfirm'
 import { chatStorageKey, clearChat, historyForRequest, loadChat, saveChat } from '../utils/chatHistory'
-import { formatDateTime } from '../utils/dates'
+import { formatDate, formatDateTime } from '../utils/dates'
 import { fragmentLink } from '../utils/fragments'
 import MarkdownText from './MarkdownText'
 import Button from './ui/Button'
@@ -632,16 +632,39 @@ function focusedPreview(text, pattern) {
   return `${start > 0 ? '…' : ''}${slice}${start + 160 < text.length ? '…' : ''}`
 }
 
+// The quote's place inside the fragment's text, when the server confirmed it; otherwise null.
+function quoteRange(source) {
+  if (!source.quoteVerified || !Number.isInteger(source.quoteStart) || !Number.isInteger(source.quoteEnd)) return null
+  const from = source.quoteStart - source.startOffset
+  const to = source.quoteEnd - source.startOffset
+  return from >= 0 && to <= source.text.length && from < to ? { from, to } : null
+}
+
+// "✓ Цитата найдена в документе", or a warning to check the source by hand (no quote, or one not found in the text).
+function QuoteStatus({ source }) {
+  return source.quoteVerified ? (
+    <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-semibold text-success-fg">
+      <Check className="h-3 w-3" aria-hidden="true" /> Цитата найдена в документе
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-warning-fg">
+      <AlertTriangle className="h-3 w-3" aria-hidden="true" /> Не удалось подтвердить цитату — проверьте источник сами
+    </span>
+  )
+}
+
 function SourceCard({ source, open, onToggle, showDocument, termPattern, action }) {
   const quoteRef = useRef(null)
   const location = useLocation()
-  const preview = focusedPreview(source.text, termPattern)
+  const quote = quoteRange(source)
+  const preview = quote ? `«${source.text.slice(quote.from, quote.to)}»` : focusedPreview(source.text, termPattern)
+  const from = `${location.pathname}${location.search}`
 
-  // Scroll the opened fragment to the first highlighted word; the relevant sentence is often mid-fragment.
+  // Scroll the opened fragment to the quote (or the first highlighted word): the relevant sentence is often mid-fragment.
   useEffect(() => {
-    const quote = quoteRef.current
-    const mark = quote?.querySelector('mark')
-    if (open && mark) quote.scrollTop = Math.max(0, mark.offsetTop - 24)
+    const element = quoteRef.current
+    const mark = element?.querySelector('[data-quote]') ?? element?.querySelector('mark')
+    if (open && mark) element.scrollTop = Math.max(0, mark.offsetTop - 24)
   }, [open])
 
   return (
@@ -655,7 +678,7 @@ function SourceCard({ source, open, onToggle, showDocument, termPattern, action 
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex w-full items-start gap-2.5 px-3 py-2 text-left"
+        className="flex w-full items-start gap-2.5 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       >
         <span className="mt-0.5 flex h-5 min-w-5 items-center justify-center rounded-md bg-primary px-1 text-[11px] font-bold text-on-primary">
           {source.fragment}
@@ -665,7 +688,7 @@ function SourceCard({ source, open, onToggle, showDocument, termPattern, action 
             <span className="mb-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
               <span className="inline-flex min-w-0 items-center gap-1 font-semibold text-fg">
                 <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span className="truncate">{source.documentName}</span>
+                <span className="truncate" title={source.documentName}>{source.documentName}</span>
               </span>
               {source.courseTitle && (
                 <span className="inline-flex min-w-0 items-center gap-1 text-fg-muted">
@@ -675,10 +698,13 @@ function SourceCard({ source, open, onToggle, showDocument, termPattern, action 
               )}
             </span>
           )}
-          {!open && <span className="line-clamp-2 text-xs text-fg-muted">{highlight(preview, termPattern)}</span>}
-          <span className="mt-0.5 block text-[11px] text-fg-muted">
+          {!open && <span className="line-clamp-2 text-xs text-fg-muted">{quote ? preview : highlight(preview, termPattern)}</span>}
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-fg-muted">
             {/* The fragment's place in its document; the character offsets stay in the link only. */}
-            Фрагмент {source.chunkIndex + 1}
+            <span>Фрагмент {source.chunkIndex + 1}</span>
+            {source.weekNumber != null && <span>· Неделя {source.weekNumber}</span>}
+            {source.uploadedAt && <span>· загружен {formatDate(source.uploadedAt)}</span>}
+            <QuoteStatus source={source} />
           </span>
         </span>
         <ChevronDown className={`mt-0.5 h-4 w-4 shrink-0 text-fg-muted transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -686,23 +712,36 @@ function SourceCard({ source, open, onToggle, showDocument, termPattern, action 
       {open && (
         <div className="border-t border-primary/25 px-3 py-2.5">
           <blockquote ref={quoteRef} className="relative max-h-56 overflow-y-auto whitespace-pre-wrap border-l-2 border-primary pl-3 text-xs leading-5 text-fg">
-            {highlight(source.text, termPattern)}
+            {quote ? (
+              <>
+                {source.text.slice(0, quote.from)}
+                <mark data-quote className="rounded bg-warning/35 px-0.5 font-medium text-inherit ring-1 ring-warning/60">
+                  {source.text.slice(quote.from, quote.to)}
+                </mark>
+                {source.text.slice(quote.to)}
+              </>
+            ) : highlight(source.text, termPattern)}
           </blockquote>
+          {!quote && source.quote && (
+            <p className="mt-2 text-xs text-fg-secondary">
+              <span className="font-medium">Цитата ИИ:</span> «{source.quote}» — в тексте фрагмента её нет.
+            </p>
+          )}
           {showDocument && (
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               <Link
                 to={fragmentLink(source)}
-                state={{ from: `${location.pathname}${location.search}`, fragmentText: source.text }}
-                className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                state={{ from, fragmentText: source.text }}
+                className="inline-flex min-h-6 items-center gap-1 rounded-sm text-xs font-medium text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Показать в документе <TextSearch className="h-3 w-3" aria-hidden="true" />
               </Link>
               <Link
                 to={`/documents/${source.documentId}`}
-                state={{ from: `${location.pathname}${location.search}` }}
-                className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-fg-secondary hover:text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                state={{ from }}
+                className="inline-flex min-h-6 items-center gap-1 rounded-sm text-xs font-medium text-fg-secondary hover:text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                Открыть документ <FileText className="h-3 w-3" aria-hidden="true" />
+                Открыть файл <FileText className="h-3 w-3" aria-hidden="true" />
               </Link>
             </div>
           )}

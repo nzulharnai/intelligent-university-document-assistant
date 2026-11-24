@@ -39,11 +39,17 @@ public interface DocumentChunkRepository extends JpaRepository<DocumentChunk, Lo
         String getContent();
 
         Double getScore();
+
+        /** The document's course week, null without one. */
+        Integer getWeekNumber();
+
+        java.time.LocalDateTime getUploadedAt();
     }
 
     @Query(value = """
             SELECT ch.document_id AS documentId, d.original_file_name AS documentName, d.course_id AS courseId,
                    c.title AS courseTitle, ch.chunk_index AS chunkIndex,
+                   d.week_number AS weekNumber, d.uploaded_at AS uploadedAt,
                    ch.start_offset AS startOffset, ch.end_offset AS endOffset, ch.content AS content,
                    CAST(ts_rank_cd(ch.text_tsv, q) AS double precision) AS score
             FROM document_chunks ch
@@ -62,6 +68,7 @@ public interface DocumentChunkRepository extends JpaRepository<DocumentChunk, Lo
     @Query(value = """
             SELECT ch.document_id AS documentId, d.original_file_name AS documentName, d.course_id AS courseId,
                    c.title AS courseTitle, ch.chunk_index AS chunkIndex,
+                   d.week_number AS weekNumber, d.uploaded_at AS uploadedAt,
                    ch.start_offset AS startOffset, ch.end_offset AS endOffset, ch.content AS content,
                    CAST(0 AS double precision) AS score
             FROM document_chunks ch JOIN documents d ON d.id = ch.document_id LEFT JOIN courses c ON c.id = d.course_id
@@ -80,6 +87,7 @@ public interface DocumentChunkRepository extends JpaRepository<DocumentChunk, Lo
     @Query(value = """
             SELECT ch.document_id AS documentId, d.original_file_name AS documentName, d.course_id AS courseId,
                    c.title AS courseTitle, ch.chunk_index AS chunkIndex,
+                   d.week_number AS weekNumber, d.uploaded_at AS uploadedAt,
                    ch.start_offset AS startOffset, ch.end_offset AS endOffset, ch.content AS content,
                    CAST(ts_rank_cd(ch.text_tsv, q) AS double precision) AS score
             FROM document_chunks ch

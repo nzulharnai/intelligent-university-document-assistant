@@ -151,6 +151,9 @@ class DocumentQnaPostgresTest {
         assertThat(withNumber).extracting(ChunkHit::getChunkIndex).containsExactly(1, 0);
         assertThat(withNumber.get(0).getCourseTitle()).isEqualTo("Базы данных");
         assertThat(withNumber.get(0).getCourseId()).isEqualTo(course.getId());
+        // The source card shows the upload date and the week (none here).
+        assertThat(withNumber.get(0).getUploadedAt()).isNotNull();
+        assertThat(withNumber.get(0).getWeekNumber()).isNull();
     }
 
     @Test

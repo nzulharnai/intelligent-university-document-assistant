@@ -1,5 +1,7 @@
 package com.university.docassistant.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.university.docassistant.config.AiProperties;
 import com.university.docassistant.dto.AnswerAssignmentDto;
 import com.university.docassistant.dto.AnswerTaskDto;
@@ -324,9 +326,13 @@ public class DocumentQnaService {
         // The earlier turns are masked like the question: the user typed them, and an answer may quote a fragment.
         List<ChatMessage> earlier = historyMessages(recent(history), privacyService::maskQuestion);
         String system = systemPrompt(prompt, privacyService::maskFileName) + (earlier.isEmpty() ? "" : HISTORY_RULE);
-        String reply = callAi(system, earlier, userPrompt(privacyService.maskQuestion(question)));
+        ParsedReply parsed = parseReply(callAi(system, earlier, userPrompt(privacyService.maskQuestion(question))));
+        String reply = parsed.answer();
 
         Set<Integer> cited = citedFragments(reply, context.size());
+        // A fragment the model quoted is cited too, even if it forgot the [n] in the text.
+        parsed.citations().stream().map(Citation::fragment)
+                .filter(number -> number >= 1 && number <= context.size()).forEach(cited::add);
         Set<Integer> citedAssignments = citedAssignments(reply, assignments.size());
         Set<Integer> citedTasks = citedTasks(reply, tasks.size());
         boolean citedExplicitly = !cited.isEmpty() || !citedAssignments.isEmpty() || !citedTasks.isEmpty();
@@ -339,9 +345,16 @@ public class DocumentQnaService {
             if (!citedExplicitly || cited.contains(i + 1)) {
                 ChunkHit hit = context.get(i);
                 String name = realNames ? hit.getDocumentName() : privacyService.maskFileName(hit.getDocumentName());
+                Quote quote = checkQuote(hit.getContent(), parsed.quotesFor(i + 1));
+                Integer quoteStart = quote.verified() ? hit.getStartOffset() + quote.start() : null;
+                Integer quoteEnd = quote.verified() ? hit.getStartOffset() + quote.end() : null;
+                // An unconfirmed quote is the model's own text: masked like everything else it shows.
+                String quoteText = quote.text() == null ? null
+                        : quote.verified() ? quote.text() : privacyService.maskQuestion(quote.text());
                 sources.add(new SourceSnippetDto(i + 1, hit.getDocumentId(), name, hit.getCourseId(),
                         hit.getCourseTitle(), hit.getChunkIndex(), hit.getStartOffset(), hit.getEndOffset(),
-                        hit.getContent()));
+                        hit.getContent(), hit.getWeekNumber(), hit.getUploadedAt(), quoteText, quote.verified(),
+                        quoteStart, quoteEnd));
             }
         }
         List<AnswerAssignmentDto> citedList = new ArrayList<>();
@@ -433,10 +446,18 @@ public class DocumentQnaService {
                 10. Если блока [МОИ ЗАДАЧИ] нет, а пользователь — преподаватель или деканат, личных задач у него нет: \
                 на вопрос о своих пропущенных заданиях скажи, что личные задачи есть только у студентов, и, если \
                 в [АКТУАЛЬНЫХ ЗАДАНИЯХ КУРСА] есть сроки, перечисли ближайшие дедлайны.
+                11. Каждое утверждение со ссылкой на фрагмент подкрепи точной дословной цитатой из этого фрагмента \
+                (до %d символов): скопируй её из текста фрагмента без изменений, пересказа и сокращений внутри. \
+                Не придумывай цитаты.
+
+                ФОРМАТ ОТВЕТА — только JSON-объект, без текста до и после:
+                {"answer": "ответ пользователю (можно Markdown) со ссылками [n], [задание N], [задача N]", \
+                "citations": [{"fragment": n, "quote": "дословная цитата из фрагмента n"}]}
+                Если ответа нет, answer — фраза из правила 1, citations — пустой список.
 
                 %s
                 [КОНТЕКСТ ДОКУМЕНТОВ]
-                """.formatted(NO_ANSWER, situation(prompt)));
+                """.formatted(NO_ANSWER, MAX_QUOTE_CHARS, situation(prompt)));
         if (context.isEmpty()) {
             text.append("Подходящих фрагментов документов не найдено.\n\n");
         }
@@ -642,6 +663,151 @@ public class DocumentQnaService {
             }
         }
         return cited;
+    }
+
+    // --- Checkable sources: the quotes ------------------------------------------------------------------------------
+
+    /** A quote longer than this is cut: the model is asked for at most this many characters. */
+    static final int MAX_QUOTE_CHARS = 300;
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final Pattern FENCE = Pattern.compile("^\\s*```(?:json)?\\s*|\\s*```\\s*$", Pattern.CASE_INSENSITIVE);
+    private static final String QUOTE_MARKS = "\"'«»“”„‘’";
+
+    /** One quote the model gave: {@code fragment} is the [n] it supports. */
+    record Citation(int fragment, String quote) {
+    }
+
+    /** The answer text and the quotes; a reply that is not the asked-for JSON is all answer, without quotes. */
+    record ParsedReply(String answer, List<Citation> citations) {
+        List<String> quotesFor(int fragment) {
+            return citations.stream().filter(citation -> citation.fragment() == fragment).map(Citation::quote).toList();
+        }
+    }
+
+    /** Where a quote was found in a fragment ({@code start}/{@code end} in the fragment's text, end exclusive). */
+    record Quote(String text, boolean verified, int start, int end) {
+        static final Quote NONE = new Quote(null, false, -1, -1);
+    }
+
+    /**
+     * Reads the model's reply leniently: {"answer": ..., "citations": [{"fragment": n, "quote": ...}]}, also inside a
+     * ```json fence or with text around the object. Anything else (plain text, broken JSON, no "answer") is taken as the
+     * answer itself, with no quotes, as before quotes existed.
+     */
+    static ParsedReply parseReply(String reply) {
+        String text = reply == null ? "" : reply.strip();
+        String candidate = FENCE.matcher(text).replaceAll("").strip();
+        int open = candidate.indexOf('{');
+        int close = candidate.lastIndexOf('}');
+        if (open >= 0 && close > open) {
+            try {
+                JsonNode root = JSON.readTree(candidate.substring(open, close + 1));
+                JsonNode answer = root.get("answer");
+                if (answer != null && answer.isTextual() && !answer.asText().isBlank()) {
+                    return new ParsedReply(answer.asText().strip(), citations(root.get("citations")));
+                }
+            } catch (Exception ex) {
+                // Not the asked-for JSON: the reply is the answer.
+            }
+        }
+        return new ParsedReply(text, List.of());
+    }
+
+    private static List<Citation> citations(JsonNode node) {
+        List<Citation> result = new ArrayList<>();
+        if (node == null || !node.isArray()) {
+            return result;
+        }
+        for (JsonNode item : node) {
+            JsonNode fragment = item.get("fragment");
+            JsonNode quote = item.get("quote");
+            if (fragment == null || quote == null || !quote.isTextual()) {
+                continue;
+            }
+            Matcher number = NUMBER.matcher(fragment.asText());
+            if (number.find() && number.group().length() <= 4) {
+                result.add(new Citation(Integer.parseInt(number.group()), quote.asText()));
+            }
+        }
+        return result;
+    }
+
+    /** The first of {@code quotes} found in {@code content}; otherwise the first one, unconfirmed; NONE without any. */
+    static Quote checkQuote(String content, List<String> quotes) {
+        Quote unconfirmed = Quote.NONE;
+        for (String raw : quotes) {
+            String quote = cleanQuote(raw);
+            if (quote.isEmpty()) {
+                continue;
+            }
+            int[] found = locate(content, quote);
+            if (found != null) {
+                return new Quote(content.substring(found[0], found[1]), true, found[0], found[1]);
+            }
+            if (unconfirmed == Quote.NONE) {
+                unconfirmed = new Quote(quote, false, -1, -1);
+            }
+        }
+        return unconfirmed;
+    }
+
+    /** Without surrounding quotation marks and an ellipsis at either end, at most MAX_QUOTE_CHARS characters. */
+    static String cleanQuote(String quote) {
+        String text = quote == null ? "" : quote.strip();
+        boolean changed = true;
+        while (changed && !text.isEmpty()) {
+            changed = false;
+            for (String cut : List.of("...", "…")) {
+                if (text.startsWith(cut)) { text = text.substring(cut.length()).strip(); changed = true; }
+                if (text.endsWith(cut)) { text = text.substring(0, text.length() - cut.length()).strip(); changed = true; }
+            }
+            if (!text.isEmpty() && QUOTE_MARKS.indexOf(text.charAt(0)) >= 0) { text = text.substring(1).strip(); changed = true; }
+            if (!text.isEmpty() && QUOTE_MARKS.indexOf(text.charAt(text.length() - 1)) >= 0) {
+                text = text.substring(0, text.length() - 1).strip();
+                changed = true;
+            }
+        }
+        return text.length() > MAX_QUOTE_CHARS ? text.substring(0, MAX_QUOTE_CHARS).strip() : text;
+    }
+
+    /**
+     * {@code quote} in {@code content}, ignoring case and runs of whitespace (spaces, line breaks): its start and end in
+     * {@code content}, or null.
+     */
+    static int[] locate(String content, String quote) {
+        if (content == null || quote.isEmpty()) {
+            return null;
+        }
+        StringBuilder normalized = new StringBuilder(content.length());
+        int[] origin = new int[content.length() + 1];
+        boolean space = false;
+        for (int i = 0; i < content.length(); i++) {
+            char c = content.charAt(i);
+            if (Character.isWhitespace(c)) {
+                if (!space && normalized.length() > 0) {
+                    origin[normalized.length()] = i;
+                    normalized.append(' ');
+                }
+                space = true;
+                continue;
+            }
+            space = false;
+            origin[normalized.length()] = i;
+            normalized.append(Character.toLowerCase(c));
+        }
+        // Lower-cased char by char on both sides, so a position in "normalized" stays one character of the content.
+        StringBuilder lowered = new StringBuilder();
+        for (char c : quote.strip().replaceAll("\\s+", " ").toCharArray()) {
+            lowered.append(Character.toLowerCase(c));
+        }
+        String needle = lowered.toString();
+        int at = normalized.indexOf(needle);
+        if (at < 0) {
+            return null;
+        }
+        int start = origin[at];
+        int end = origin[at + needle.length() - 1] + 1;
+        return new int[]{start, end};
     }
 
     private static boolean isNoAnswer(String reply) {

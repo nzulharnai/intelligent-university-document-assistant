@@ -1,9 +1,31 @@
 // US-15: a Q&A source opened in its document's "Текст" tab. Fragments are cut from the masked copy of the text, so
 // the offsets point into it (GET /documents/{id}/text?masked=true).
 
-/** The "Текст" tab of the source's document with the fragment selected; its text goes along in the router state. */
+/**
+ * The "Текст" tab of the source's document with the fragment selected; its text goes along in the router state.
+ * A quote the server confirmed adds qfrom/qto, so the quote itself is marked inside the fragment.
+ */
 export function fragmentLink(source) {
-  return `/documents/${source.documentId}?tab=text&from=${source.startOffset}&to=${source.endOffset}`
+  return `/documents/${source.documentId}?${new URLSearchParams(fragmentParams(source))}`
+}
+
+/** The address parameters of {@link fragmentLink}: tab, from, to and, with a confirmed quote, qfrom and qto. */
+export function fragmentParams(source) {
+  const params = { tab: 'text', from: String(source.startOffset), to: String(source.endOffset) }
+  if (source.quoteVerified && Number.isInteger(source.quoteStart) && Number.isInteger(source.quoteEnd)) {
+    params.qfrom = String(source.quoteStart)
+    params.qto = String(source.quoteEnd)
+  }
+  return params
+}
+
+/** { from, to } of the quote (qfrom, qto) when they are whole numbers inside the fragment's range; otherwise null. */
+export function parseQuoteRange(searchParams, range) {
+  if (!range) return null
+  const quote = parseFragmentRange(new URLSearchParams({
+    from: searchParams.get('qfrom') ?? '', to: searchParams.get('qto') ?? '',
+  }))
+  return quote && quote.from >= range.from && quote.to <= range.to ? quote : null
 }
 
 const NON_NEGATIVE_INTEGER = /^\d{1,9}$/

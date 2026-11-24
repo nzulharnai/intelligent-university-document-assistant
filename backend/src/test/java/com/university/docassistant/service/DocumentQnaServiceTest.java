@@ -83,6 +83,8 @@ class DocumentQnaServiceTest {
         public Integer getEndOffset() { return endOffset; }
         public String getContent() { return content; }
         public Double getScore() { return score; }
+        public Integer getWeekNumber() { return null; }
+        public java.time.LocalDateTime getUploadedAt() { return null; }
     }
 
     private static Hit hit(long documentId, int index, String content) {
@@ -726,5 +728,86 @@ class DocumentQnaServiceTest {
         ArgumentCaptor<String> system = ArgumentCaptor.forClass(String.class);
         verify(ai).chat(system.capture(), any(), anyString());
         return system.getValue();
+    }
+
+    // --- Checkable sources: quotes -----------------------------------------------------------------------------------
+
+    private static final String LAB = "Лабораторная работа 2 сдаётся до 20 декабря.\nОтчёт   загружается\nв систему.";
+
+    private DocumentAnswerResponse askWithReply(String reply) {
+        when(chunks.searchInDocument(eq(7L), anyString(), anyInt())).thenReturn(List.of(hit(7, 3, LAB)));
+        when(ai.chat(anyString(), anyString())).thenReturn(Optional.of(reply));
+        return service.askDocument(7L, QUESTION, EMAIL);
+    }
+
+    @Test
+    void aRealQuoteIsConfirmedWithItsPlaceInTheMaskedText() {
+        DocumentAnswerResponse response = askWithReply("""
+                {"answer": "До **20 декабря** [1].",
+                 "citations": [{"fragment": 1, "quote": "«работа 2 СДАЁТСЯ до 20 декабря…»"}]}""");
+
+        assertThat(response.answer()).isEqualTo("До **20 декабря** [1].");
+        SourceSnippetDto source = response.sources().get(0);
+        assertThat(source.quoteVerified()).isTrue();
+        assertThat(source.quote()).isEqualTo("работа 2 сдаётся до 20 декабря");
+        int start = LAB.indexOf("работа 2");
+        assertThat(source.quoteStart()).isEqualTo(source.startOffset() + start);
+        assertThat(source.quoteEnd()).isEqualTo(source.startOffset() + start + "работа 2 сдаётся до 20 декабря".length());
+    }
+
+    @Test
+    void aQuoteMatchesAcrossLineBreaksAndExtraSpaces() {
+        DocumentAnswerResponse response = askWithReply("""
+                ```json
+                {"answer": "Отчёт загружают в систему [1].", "citations": [{"fragment": "1", "quote": "Отчёт загружается в систему"}]}
+                ```""");
+
+        SourceSnippetDto source = response.sources().get(0);
+        assertThat(source.quoteVerified()).isTrue();
+        assertThat(source.quote()).isEqualTo("Отчёт   загружается\nв систему");
+    }
+
+    @Test
+    void anInventedQuoteIsNotConfirmed() {
+        DocumentAnswerResponse response = askWithReply("""
+                {"answer": "Сдать до 25 декабря [1].", "citations": [{"fragment": 1, "quote": "сдаётся до 25 декабря"}]}""");
+
+        SourceSnippetDto source = response.sources().get(0);
+        assertThat(source.quoteVerified()).isFalse();
+        assertThat(source.quote()).isEqualTo("сдаётся до 25 декабря");
+        assertThat(source.quoteStart()).isNull();
+        assertThat(source.quoteEnd()).isNull();
+    }
+
+    @Test
+    void aQuotedFragmentIsASourceEvenWithoutItsNumberInTheText() {
+        DocumentAnswerResponse response = askWithReply("""
+                {"answer": "До 20 декабря.", "citations": [{"fragment": 1, "quote": "сдаётся до 20 декабря"}, {"fragment": 9, "quote": "x"}]}""");
+
+        assertThat(response.citedExplicitly()).isTrue();
+        assertThat(response.sources()).extracting(SourceSnippetDto::fragment).containsExactly(1);
+    }
+
+    @Test
+    void repliesWithoutQuotesAreReadAsBefore() {
+        assertThat(DocumentQnaService.parseReply("Просто текст [1].")).isEqualTo(
+                new DocumentQnaService.ParsedReply("Просто текст [1].", List.of()));
+        assertThat(DocumentQnaService.parseReply("{\"answer\": \"Ответ [1]\"}").citations()).isEmpty();
+        assertThat(DocumentQnaService.parseReply("{\"answer\": \"Ответ\", \"citations\": \"нет\"}").answer())
+                .isEqualTo("Ответ");
+        assertThat(DocumentQnaService.parseReply("{broken json [1]").answer()).isEqualTo("{broken json [1]");
+        assertThat(DocumentQnaService.parseReply("{\"text\": \"не тот ключ\"}").answer())
+                .isEqualTo("{\"text\": \"не тот ключ\"}");
+        assertThat(DocumentQnaService.parseReply(null).answer()).isEmpty();
+
+        DocumentAnswerResponse plain = askWithReply("Сдать до 20 декабря [1].");
+        assertThat(plain.sources().get(0).quote()).isNull();
+        assertThat(plain.sources().get(0).quoteVerified()).isFalse();
+    }
+
+    @Test
+    void thePromptAsksForQuotesInJson() {
+        askWithReply("Ответ [1]");
+        assertThat(systemPromptSent()).contains("дословной цитатой", "\"citations\"", "до 300 символов");
     }
 }

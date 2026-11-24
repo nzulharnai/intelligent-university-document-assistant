@@ -13,7 +13,7 @@ import ReclassifyButton from '../components/ReclassifyButton'
 import { VISIBILITY_LABELS } from '../constants/documents'
 import { canDeleteDocument, formatSize, getFileFormat } from '../utils/fileTypes'
 import { hasProtectedOriginal, isOriginalRestricted, isPiiUnknown, managesDocument } from '../utils/privacy'
-import { parseFragmentRange } from '../utils/fragments'
+import { fragmentParams, parseFragmentRange, parseQuoteRange } from '../utils/fragments'
 import DocumentTextPanel from '../components/DocumentTextPanel'
 import PiiBadge from '../components/PiiBadge'
 import SetCategoryDialog from '../components/SetCategoryDialog'
@@ -57,14 +57,18 @@ export default function DocumentPage() {
   // US-15: the fragment a Q&A source points at; its text comes in the router state of the link.
   const rangeFrom = searchParams.get('from')
   const rangeTo = searchParams.get('to')
+  const quoteFrom = searchParams.get('qfrom')
+  const quoteTo = searchParams.get('qto')
   const fragmentText = location.state?.fragmentText
   const fragment = useMemo(() => {
     const range = parseFragmentRange(new URLSearchParams({ from: rangeFrom ?? '', to: rangeTo ?? '' }))
-    return range && { ...range, text: typeof fragmentText === 'string' ? fragmentText : null }
-  }, [rangeFrom, rangeTo, fragmentText])
+    // The quote the server confirmed inside the fragment, marked more strongly (qfrom, qto).
+    const quote = parseQuoteRange(new URLSearchParams({ qfrom: quoteFrom ?? '', qto: quoteTo ?? '' }), range)
+    return range && { ...range, quote, text: typeof fragmentText === 'string' ? fragmentText : null }
+  }, [rangeFrom, rangeTo, quoteFrom, quoteTo, fragmentText])
   // "Показать в тексте" in the document's own chat; the chat stays mounted, so its history is kept.
   const showSourceInText = (source) => setSearchParams(
-    { tab: 'text', from: String(source.startOffset), to: String(source.endOffset) },
+    fragmentParams(source),
     { replace: true, state: { ...location.state, fragmentText: source.text } },
   )
   const clearFragment = () => openTab('text')

@@ -55,9 +55,18 @@ export default function DocumentTextPanel({ doc, fragment = null, manages = fals
     [showFragment, data, fragment],
   )
 
+  // The quote inside the fragment: its offsets move with the fragment when it was found by its text elsewhere.
+  const quote = useMemo(() => {
+    if (!range || !fragment?.quote) return null
+    const shift = range.from - fragment.from
+    const from = fragment.quote.from + shift
+    const to = fragment.quote.to + shift
+    return from >= range.from && to <= range.to ? { from, to } : null
+  }, [range, fragment])
+
   useEffect(() => {
     markRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-  }, [range])
+  }, [range, quote])
 
   const clearMark = () => {
     setDismissed(true)
@@ -88,7 +97,8 @@ export default function DocumentTextPanel({ doc, fragment = null, manages = fals
           {showFragment && (range ? (
             <div role="status" className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle bg-primary-soft px-4 py-2.5">
               <p className="flex items-center gap-2 text-sm font-medium text-primary-fg">
-                <Highlighter className="h-4 w-4 shrink-0" aria-hidden="true" /> Показан фрагмент, на который сослался ИИ
+                <Highlighter className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {quote ? 'Выделена цитата, на которую сослался ИИ; вокруг — весь фрагмент' : 'Показан фрагмент, на который сослался ИИ'}
               </p>
               <Button variant="ghost" size="sm" onClick={clearMark}>Снять выделение</Button>
             </div>
@@ -118,12 +128,26 @@ export default function DocumentTextPanel({ doc, fragment = null, manages = fals
               {range ? (
                 <>
                   {highlightPlaceholders(data.text.slice(0, range.from), 'before')}
-                  <mark
-                    ref={markRef}
-                    className="scroll-mt-24 rounded bg-warning-soft text-inherit ring-2 ring-warning/40"
-                  >
-                    {highlightPlaceholders(data.text.slice(range.from, range.to), 'fragment')}
-                  </mark>
+                  {quote ? (
+                    // The fragment lightly, the quote strongly: both readable in the light and the dark theme.
+                    <mark className="rounded bg-warning/10 text-inherit">
+                      {highlightPlaceholders(data.text.slice(range.from, quote.from), 'fragment-start')}
+                      <mark
+                        ref={markRef}
+                        className="scroll-mt-24 rounded bg-warning/35 font-medium text-inherit ring-2 ring-warning/60"
+                      >
+                        {highlightPlaceholders(data.text.slice(quote.from, quote.to), 'quote')}
+                      </mark>
+                      {highlightPlaceholders(data.text.slice(quote.to, range.to), 'fragment-end')}
+                    </mark>
+                  ) : (
+                    <mark
+                      ref={markRef}
+                      className="scroll-mt-24 rounded bg-warning/20 text-inherit ring-2 ring-warning/50"
+                    >
+                      {highlightPlaceholders(data.text.slice(range.from, range.to), 'fragment')}
+                    </mark>
+                  )}
                   {highlightPlaceholders(data.text.slice(range.to), 'after')}
                 </>
               ) : highlightPlaceholders(data.text, 'text')}

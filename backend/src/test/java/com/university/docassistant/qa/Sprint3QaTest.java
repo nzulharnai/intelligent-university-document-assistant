@@ -853,6 +853,8 @@ class Sprint3QaTest {
                 continue;
             }
             hits.add(new ChunkHit() {
+                public Integer getWeekNumber() { return null; }
+                public java.time.LocalDateTime getUploadedAt() { return null; }
                 public Long getDocumentId() { return id; }
                 public String getDocumentName() { return document.getOriginalFileName(); }
                 public Long getCourseId() { return 1L; }
