@@ -1,14 +1,17 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { AlertTriangle, ArrowRight, Bot, CalendarClock, ChevronDown, ClipboardList, FileText, GraduationCap, Info, ListChecks, Loader2, Quote, RotateCw, SearchX, SendHorizontal, Sparkles, TextSearch, User } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Bot, CalendarClock, ChevronDown, ClipboardList, FileText, GraduationCap, Info, ListChecks, Loader2, MessageSquarePlus, Quote, RotateCw, SearchX, SendHorizontal, Sparkles, TextSearch, User } from 'lucide-react'
 import api, { describeError } from '../api/axios'
 import { useToast } from '../context/ToastContext'
 import { useAuth } from '../context/AuthContext'
 import { ROLE_STUDENT } from '../constants/roles'
 import useAiStatus from '../hooks/useAiStatus'
+import useConfirm from '../hooks/useConfirm'
+import { chatStorageKey, clearChat, loadChat, saveChat } from '../utils/chatHistory'
 import { formatDateTime } from '../utils/dates'
 import { fragmentLink } from '../utils/fragments'
 import MarkdownText from './MarkdownText'
+import Button from './ui/Button'
 
 const MAX_QUESTION_LENGTH = 1000 // DocumentQuestionRequest: @Size(max = 1000)
 // The backend waits for the model (read timeout 90 s); the default axios timeout of 15 s would cut it off.
@@ -52,7 +55,8 @@ function messagesOf(turns) {
  * Q&A chat over a document or a course (RAG). Answers cite fragments as [n] and the course's current assignments as
  * [задание N]; clicking a citation opens that fragment or points at that assignment. POST /ai/ask saves every
  * question in a conversation (US-14): the chat sends its conversationId back, so later questions continue it and the
- * model understands follow-ups. Other endpoints (the document chat) keep the history only while mounted.
+ * model understands follow-ups. The messages on screen are kept in sessionStorage per endpoint, course or document
+ * and user, so following a source and coming back shows the same chat; "Новый разговор" starts over.
  *
  * @param endpoint   POST endpoint taking { question } and returning { answer, hasAnswer, sources, assignments,
  *                   citedExplicitly }
@@ -64,16 +68,28 @@ function messagesOf(turns) {
  * @param onConversation optional (id) => called when the backend saved the first question in a new conversation
  * @param onAnswered     optional () => called after every answer (e.g. to refresh the history or the limits)
  * @param scopeHint      optional text of the empty chat: what the AI answers from
+ * @param onReset        optional () => called after "Новый разговор" cleared the chat
  */
-export default function AiChat({
-  endpoint, courseId, title, subtitle, placeholder, suggestions = [], showDocuments = false, disabledReason,
-  sourceAction, conversation, onConversation, onAnswered, scopeHint,
-}) {
+export default function AiChat(props) {
   const { user } = useAuth()
+  const storageKey = chatStorageKey({ endpoint: props.endpoint, courseId: props.courseId, userId: user?.id })
+  // Another course, document or user is another chat: remount, so it loads its own saved messages.
+  return <Chat key={storageKey} storageKey={storageKey} student={user?.role === ROLE_STUDENT} {...props} />
+}
+
+function Chat({
+  storageKey, student, endpoint, courseId, title, subtitle, placeholder, suggestions = [], showDocuments = false,
+  disabledReason, sourceAction, conversation, onConversation, onAnswered, scopeHint, onReset,
+}) {
   const aiAvailable = useAiStatus()
   const { notifyError } = useToast()
-  const [messages, setMessages] = useState(() => messagesOf(conversation?.turns))
-  const [conversationId, setConversationId] = useState(conversation?.id ?? null)
+  const [confirm, confirmDialog] = useConfirm()
+  // A conversation opened from "История" wins over what this tab kept; otherwise the kept chat comes back.
+  const [initial] = useState(() => (conversation
+    ? { messages: messagesOf(conversation.turns), conversationId: conversation.id }
+    : loadChat(storageKey) ?? { messages: [], conversationId: null }))
+  const [messages, setMessages] = useState(initial.messages)
+  const [conversationId, setConversationId] = useState(initial.conversationId)
   const [question, setQuestion] = useState('')
   const [loading, setLoading] = useState(false)
   const scrollRef = useRef(null)
@@ -85,6 +101,27 @@ export default function AiChat({
     const element = scrollRef.current
     if (element) element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' })
   }, [messages, loading])
+
+  useEffect(() => {
+    saveChat(storageKey, { messages, conversationId })
+  }, [storageKey, messages, conversationId])
+
+  const startOver = async () => {
+    const confirmed = await confirm({
+      title: 'Начать новый разговор?',
+      message: endpoint === '/ai/ask'
+        ? 'Чат очистится. Этот разговор останется в «Истории» на странице «ИИ-ассистент».'
+        : 'Вопросы и ответы этого чата исчезнут с экрана.',
+      confirmLabel: 'Начать новый',
+      tone: 'primary',
+    })
+    if (!confirmed) return
+    setMessages([])
+    setConversationId(null)
+    setQuestion('')
+    clearChat(storageKey)
+    onReset?.()
+  }
 
   // Sends a question whose user bubble is already in the conversation; failures leave an error bubble with a retry.
   const send = async (trimmed, id) => {
@@ -143,15 +180,29 @@ export default function AiChat({
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary text-on-primary">
           <Sparkles className="h-5 w-5" aria-hidden="true" />
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold text-fg">{title}</h2>
           <p className="truncate text-xs text-fg-muted">{subtitle}</p>
         </div>
+        {messages.length > 0 && (
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={MessageSquarePlus}
+            onClick={startOver}
+            disabled={loading}
+            className="shrink-0"
+            aria-label="Новый разговор"
+            title="Новый разговор"
+          >
+            <span className="hidden sm:inline">Новый разговор</span>
+          </Button>
+        )}
       </header>
 
       <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
         {messages.length === 0 && !loading && (
-          <EmptyState blockedReason={blockedReason} suggestions={suggestions} onPick={ask} scopeHint={scopeHint ?? scopeHintFor(user?.role === ROLE_STUDENT)} />
+          <EmptyState blockedReason={blockedReason} suggestions={suggestions} onPick={ask} scopeHint={scopeHint ?? scopeHintFor(student)} />
         )}
         {messages.map((message) => (
           message.role === 'user'
@@ -200,6 +251,7 @@ export default function AiChat({
           <span>{question.length}/{MAX_QUESTION_LENGTH}</span>
         </p>
       </form>
+      {confirmDialog}
     </section>
   )
 }

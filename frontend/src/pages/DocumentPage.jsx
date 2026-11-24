@@ -38,6 +38,7 @@ function backTarget(state) {
   const from = safeInternalPath(state?.from)
   if (from?.startsWith('/courses/')) return { to: from, label: 'К курсу' }
   if (from === '/dashboard') return { to: from, label: 'Панель' }
+  if (from === '/assistant') return { to: from, label: 'К ИИ-ассистенту' }
   return { to: '/documents', label: 'Хранилище документов' }
 }
 

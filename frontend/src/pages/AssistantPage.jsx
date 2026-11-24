@@ -15,6 +15,7 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import useConfirm from '../hooks/useConfirm'
 import { ROLE_STUDENT } from '../constants/roles'
+import { chatStorageKey, clearChat, loadAssistantScope, loadChat, saveAssistantScope } from '../utils/chatHistory'
 import { formatDateTime } from '../utils/dates'
 import { pluralRu } from '../utils/plural'
 
@@ -39,10 +40,13 @@ export default function AssistantPage() {
   const [courseCount, setCourseCount] = useState(null) // null while loading
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
-  const [scope, setScope] = useState(ALL_COURSES)
+  // The scope and the chat on screen come back after "Показать в документе" and the way back (sessionStorage).
+  const [scope, setScopeState] = useState(() => loadAssistantScope(user.id) ?? ALL_COURSES)
   // The chat on screen: a new one, or a saved conversation { id, turns }. A new session key remounts the chat.
   const [session, setSession] = useState({ key: 'new-0', conversation: null })
-  const [activeId, setActiveId] = useState(null)
+  const [activeId, setActiveId] = useState(() => loadChat(chatStorageKey({
+    endpoint: '/ai/ask', courseId: scope.value ? Number(scope.value) : undefined, userId: user.id,
+  }))?.conversationId ?? null)
   const [openingId, setOpeningId] = useState(null)
   const [history, setHistory] = useState(null) // the first page of GET /ai/conversations; null while loading
   const [historyVersion, setHistoryVersion] = useState(0)
@@ -87,7 +91,16 @@ export default function AssistantPage() {
       return term ? courses : [ALL_COURSES, ...courses]
     }), [])
 
+  const setScope = (nextScope) => {
+    setScopeState(nextScope)
+    saveAssistantScope(user.id, nextScope)
+  }
+
+  // A new conversation: the chat kept for that scope is dropped, so the chat starts empty.
   const startNew = (nextScope = scope) => {
+    clearChat(chatStorageKey({
+      endpoint: '/ai/ask', courseId: nextScope.value ? Number(nextScope.value) : undefined, userId: user.id,
+    }))
     setScope(nextScope)
     setActiveId(null)
     setSession({ key: `new-${Date.now()}`, conversation: null })
@@ -202,6 +215,7 @@ export default function AssistantPage() {
                     refreshHistory()
                   }}
                   onAnswered={refreshHistory}
+                  onReset={() => setActiveId(null)}
                   title={courseId ? `Вопрос по курсу «${scope.label}»` : 'Вопрос по всем моим курсам'}
                   subtitle={courseId
                     ? 'Поиск по доступным вам документам и заданиям этого курса'

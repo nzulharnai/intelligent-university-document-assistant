@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import api, { TOKEN_KEY } from '../api/axios'
 import { normalizeRole } from '../constants/roles'
+import { clearAllChats } from '../utils/chatHistory'
 
 const AuthContext = createContext(null)
 
@@ -14,6 +15,8 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
 
   const clearSession = useCallback(() => {
+    // The AI chats kept in this tab belong to the user who is leaving.
+    clearAllChats()
     localStorage.removeItem(TOKEN_KEY)
     setToken(null)
     setUser(null)
