@@ -677,7 +677,8 @@ function SourceCard({ source, open, onToggle, showDocument, termPattern, action 
           )}
           {!open && <span className="line-clamp-2 text-xs text-fg-muted">{highlight(preview, termPattern)}</span>}
           <span className="mt-0.5 block text-[11px] text-fg-muted">
-            Фрагмент №{source.chunkIndex + 1} · символы {source.startOffset.toLocaleString('ru-RU')}–{source.endOffset.toLocaleString('ru-RU')}
+            {/* The fragment's place in its document; the character offsets stay in the link only. */}
+            Фрагмент {source.chunkIndex + 1}
           </span>
         </span>
         <ChevronDown className={`mt-0.5 h-4 w-4 shrink-0 text-fg-muted transition-transform ${open ? 'rotate-180' : ''}`} />
