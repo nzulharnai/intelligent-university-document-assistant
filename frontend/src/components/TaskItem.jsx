@@ -7,6 +7,7 @@ import TaskStateBadge, { taskState } from './TaskStateBadge'
 import Badge from './ui/Badge'
 import Button from './ui/Button'
 import { badgeClass } from './ui/styles'
+import FileName from './FileName'
 
 /**
  * One task - or course assignment - with type and deadline tags. With {@code onStatusChange} the status is a select
@@ -78,10 +79,9 @@ export default function TaskItem({ task, onStatusChange, onDelete, actions = nul
           to={`/documents/${documentId}`}
           state={{ from: location.pathname }}
           className="inline-flex min-w-0 items-center gap-1 rounded-sm text-[11px] font-medium text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          title={documentName}
         >
           <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
-          <span className="max-w-48 truncate">{documentName}</span>
+          <FileName name={documentName} max={32} className="max-w-56 truncate" />
         </Link>
       )}
     </>

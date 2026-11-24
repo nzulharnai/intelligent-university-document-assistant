@@ -25,6 +25,7 @@ import PageHeader from '../components/ui/PageHeader'
 import Skeleton, { SkeletonLines } from '../components/ui/Skeleton'
 import { badgeClass, tableHeadClass, tableRowClass } from '../components/ui/styles'
 import { isOriginalRestricted } from '../utils/privacy'
+import FileName from '../components/FileName'
 
 const PAGE_SIZE = 20
 
@@ -256,8 +257,8 @@ function DocumentRow({ doc, busy, onDownload, onDelete, onUpdated }) {
             <FormatIcon className="h-4 w-4" />
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-medium text-fg group-hover:text-primary-fg group-hover:underline" title={doc.originalFileName}>
-              {doc.originalFileName}
+            <span className="block truncate font-medium text-fg group-hover:text-primary-fg group-hover:underline">
+              <FileName name={doc.originalFileName} max={48} />
             </span>
             <DocumentBadges doc={doc} format={format} />
           </span>
@@ -316,8 +317,8 @@ function DocumentCard({ doc, busy, onDownload, onDelete, onUpdated }) {
           <FormatIcon className="h-4 w-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-fg group-hover:text-primary-fg" title={doc.originalFileName}>
-            {doc.originalFileName}
+          <span className="block truncate text-sm font-medium text-fg group-hover:text-primary-fg">
+            <FileName name={doc.originalFileName} max={40} />
           </span>
           <DocumentBadges doc={doc} format={format} />
           <span className="mt-1 block truncate text-xs tabular-nums text-fg-secondary">

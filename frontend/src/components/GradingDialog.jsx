@@ -10,6 +10,7 @@ import TaskStateBadge from './TaskStateBadge'
 import Button from './ui/Button'
 import Dialog, { DialogActions } from './ui/Dialog'
 import { controlClass, controlErrorClass, errorTextClass, hintClass, labelClass } from './ui/styles'
+import FileName from './FileName'
 
 const MAX_FEEDBACK = 2000
 // The backend's limit without a max score (GradingService.DEFAULT_MAX_SCORE).
@@ -152,7 +153,7 @@ export default function GradingDialog({ student, maxScore, deadline, assignmentS
               {student.files.map((file) => (
                 <li key={file.id} className="flex items-center gap-2 px-3 py-2 text-sm">
                   <FileText className="h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
-                  <span className="min-w-0 flex-1 truncate text-fg" title={file.originalFileName}>{file.originalFileName}</span>
+                  <FileName name={file.originalFileName} max={40} className="min-w-0 flex-1 truncate text-fg" />
                   <span className="shrink-0 text-small tabular-nums text-fg-muted">{formatSize(file.fileSize)}</span>
                   <Button variant="ghost" size="sm" iconOnly icon={Download} onClick={() => download(file)} aria-label={`Скачать ${file.originalFileName}`} />
                 </li>

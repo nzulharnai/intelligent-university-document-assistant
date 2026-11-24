@@ -11,6 +11,7 @@ import PiiBadge from './PiiBadge'
 import OcrBadge from './OcrBadge'
 import ReclassifyButton from './ReclassifyButton'
 import Button from './ui/Button'
+import FileName from './FileName'
 
 /**
  * One document of "Документы курса", in both views ("Списком" and "По неделям"). With {@code weeksCount} (US-16, the
@@ -30,7 +31,7 @@ export default function CourseDocumentRow({ doc, courseId, weeksCount, onUpdated
         <Link to={`/documents/${doc.id}`} state={{ from: `/courses/${courseId}` }} className="group flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:pl-6">
           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${format.tile}`}><FormatIcon className="h-4 w-4" aria-hidden="true" /></span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium text-fg group-hover:text-primary-fg">{doc.originalFileName}</span>
+            <FileName name={doc.originalFileName} max={44} className="block truncate text-sm font-medium text-fg group-hover:text-primary-fg" />
             <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-fg-muted">
               <DocumentAiBadge doc={doc} />
               <PiiBadge doc={doc} />

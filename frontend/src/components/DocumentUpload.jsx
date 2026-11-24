@@ -11,6 +11,7 @@ import useDocumentStatus, { initialPhase } from '../hooks/useDocumentStatus'
 import CategoryBadge from './CategoryBadge'
 import SearchSelect from './SearchSelect'
 import { countAssignments } from '../utils/plural'
+import FileName from './FileName'
 
 // Must match DocumentService.MAX_DOCUMENT_BYTES and spring.servlet.multipart on the backend.
 const MAX_FILE_SIZE = 20 * 1024 * 1024
@@ -415,14 +416,14 @@ function UploadResult({ result, viewOf, deadlineNotices, assignmentsLink, onClos
         {result.uploaded.map(({ document }) => (
           <li key={document.id} className="flex items-center gap-2 text-xs">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" />
-            <span className="min-w-0 flex-1 truncate text-fg" title={document.originalFileName}>{document.originalFileName}</span>
+            <FileName name={document.originalFileName} max={44} className="min-w-0 flex-1 truncate text-fg" />
             <DocumentStatus view={viewOf(document)} />
           </li>
         ))}
         {result.skipped.map((item, index) => (
           <li key={`skipped-${index}`} className="flex items-start gap-2 text-xs">
             <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger" />
-            <span className="min-w-0 flex-1 truncate text-fg-muted" title={item.fileName}>{item.fileName}</span>
+            <FileName name={item.fileName} max={44} className="min-w-0 flex-1 truncate text-fg-muted" />
             <span className="shrink-0 text-danger-fg">{item.reason}</span>
           </li>
         ))}

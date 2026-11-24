@@ -9,6 +9,7 @@ import { formatSize } from '../utils/fileTypes'
 import { formatDateTime } from '../utils/dates'
 import { downloadSubmission } from '../utils/submissions'
 import { isPastDeadline } from '../utils/tasks'
+import FileName from '../components/FileName'
 
 // Must match SubmissionService.MAX_FILES_PER_SUBMISSION and DocumentService.MAX_DOCUMENT_BYTES.
 const MAX_FILES = 10
@@ -137,7 +138,7 @@ export default function useTaskSubmissions({ task, assignmentId, onSubmitted }) 
 
   const fileRow = (item) => (
     <li key={item.id} className="flex items-center gap-2 text-[11px]">
-      <span className="min-w-0 flex-1 truncate text-fg-secondary" title={item.originalFileName}>{item.originalFileName}</span>
+      <FileName name={item.originalFileName} max={36} className="min-w-0 flex-1 truncate text-fg-secondary" />
       <span className="shrink-0 tabular-nums text-fg-muted">{formatSize(item.fileSize)}</span>
       <button type="button" onClick={() => download(item)} className="shrink-0 rounded p-1 text-fg-muted hover:text-primary-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={`Скачать ${item.originalFileName}`}>
         <Download className="h-3.5 w-3.5" aria-hidden="true" />

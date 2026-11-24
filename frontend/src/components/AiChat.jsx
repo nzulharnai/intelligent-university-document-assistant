@@ -12,6 +12,7 @@ import { formatDate, formatDateTime } from '../utils/dates'
 import { fragmentLink } from '../utils/fragments'
 import MarkdownText from './MarkdownText'
 import Button from './ui/Button'
+import FileName from './FileName'
 
 const MAX_QUESTION_LENGTH = 1000 // DocumentQuestionRequest: @Size(max = 1000)
 // The backend waits for the model (read timeout 90 s); the default axios timeout of 15 s would cut it off.
@@ -712,7 +713,7 @@ function SourceCard({ source, open, onToggle, showDocument, termPattern, action 
             <span className="mb-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
               <span className="inline-flex min-w-0 items-center gap-1 font-semibold text-fg">
                 <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span className="truncate" title={source.documentName}>{source.documentName}</span>
+                <FileName name={source.documentName} max={36} className="truncate" />
               </span>
               {source.courseTitle && (
                 <span className="inline-flex min-w-0 items-center gap-1 text-fg-muted">
