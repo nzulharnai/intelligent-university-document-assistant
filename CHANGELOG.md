@@ -1,5 +1,70 @@
 # Changelog
 
+## Sprint 5 — UX fixes, second review
+
+The teacher's next remarks: sources the user can check, quick scrolling, a shorter dashboard, a clearer task card,
+long file names. Manual checks: "UX fixes, second review" in
+[docs/sprint5-manual-test-checklist.md](docs/sprint5-manual-test-checklist.md).
+
+### Checkable sources (US-15)
+
+- **A quote per cited fragment.** The system prompt (rule 11) asks the model to back every statement citing [n] with
+  an exact word-for-word quote from that fragment, at most 300 characters, and to answer as JSON
+  `{"answer": "…", "citations": [{"fragment": n, "quote": "…"}]}`. The reply is read leniently
+  (`DocumentQnaService.parseReply`): a ```` ```json ```` fence or text around the object is fine; plain text, broken
+  JSON or an object without `answer` is the answer itself, without quotes, as before. A fragment the model quoted is a
+  source even when it forgot the [n] in the text. The request still goes through `chat` (not JSON mode), so a model
+  that answers in plain text keeps working.
+- **The server checks each quote** (`checkQuote`): it must occur in the fragment's text, ignoring case and runs of
+  spaces and line breaks; quotation marks and an ellipsis at the ends are dropped. `SourceSnippetDto` has `quote` (the
+  fragment's own text when found; the model's text, masked, when not), `quoteVerified`, `quoteStart` / `quoteEnd`
+  (in the masked text, like the fragment's offsets), and the document's `weekNumber` and `uploadedAt` (the chunk
+  queries select them). Answers saved before read with `quoteVerified: false`.
+- **The source card** shows the quote marked inside the fragment and "✓ Цитата найдена в документе", or "Не удалось
+  подтвердить цитату — проверьте источник сами" (with the model's quote, "в тексте фрагмента её нет"); under the name:
+  the course, "Фрагмент N", "Неделя N", "загружен ДД.ММ.ГГГГ". "Открыть документ" became "Открыть файл" (the document's
+  "Просмотр", with the same rights as before).
+- **"Показать в документе"** adds `qfrom` / `qto` to the address: the "Текст" tab marks the quote strongly and the rest
+  of the fragment lightly ("Выделена цитата, на которую сослался ИИ; вокруг — весь фрагмент"); the marks are readable
+  in the dark theme too. Without a confirmed quote the whole fragment is marked as before.
+
+### Pages
+
+- **"Наверх" / "Вниз"** (`components/ScrollButtons.jsx`, on every page): only on a page longer than two screens;
+  "Наверх" after scrolling half a screen, "Вниз" until the end. Bottom right, above the chat input (it is marked
+  `data-scroll-avoid` and the buttons rise above it), aria-labels, the focus ring, no animation under
+  `prefers-reduced-motion`. The AI chat has "К последнему сообщению" when its history is scrolled up.
+- **Tasks.** The dashboard shows "Ближайшие задачи": the 5 nearest still to hand in and "Все задачи (N)". The new page
+  `/tasks` (students; also "Задачи" in the menu) has "Все", "К сдаче", "Просрочено", "Сдано", "Оценено" in the address
+  (`?state=`), the course and a search over title, description and course (in the browser, over at most 1 000 loaded
+  tasks). The dashboard's cards and the AI chat's task cards open it. The right column of the student's dashboard is
+  sticky. "Ближайшие дедлайны" (the same tasks again) is gone.
+- **Task card.** One row: the status on the left, "Сдать" / "Сдать заново" on the right (the reason it is blocked under
+  it). The student's own status select says "отмечаете сами; «Сдано» и «Оценено» поставит система". "Моё решение: 1"
+  is "Мои сдачи (1)", shown once something is handed in. The submissions logic moved to `hooks/useTaskSubmissions`.
+- **File names** are cut in the middle with the extension kept ("Силлабус INF210…данных.docx",
+  `utils/fileNames.js`, `components/FileName.jsx`); the full name is the tooltip and what a screen reader reads.
+- **Self-audit fixes:** the menu labels from 1024 px; no keyboard hint under the chat input on a phone; "Курсы" shows
+  "Не удалось загрузить курсы" with "Повторить" instead of a toast over an empty page; the upload's course field is red
+  only after a try without a course; a week picked by hand says where the document went; an empty course says what
+  to do; "Практическая работа 4" instead of "Practice 04".
+
+### Tests
+
+650 backend tests with PostgreSQL (`doc_assistant_test`), 0 failures, 1 skipped (the real-Tesseract smoke test); 36
+frontend unit tests (`npm test`). New: `DocumentQnaServiceTest` (a real quote is confirmed with its place, across
+line breaks and spaces; an invented one is not; a quoted fragment is a source; replies without quotes, broken JSON and
+plain text read as before; the prompt asks for quotes), `DocumentQnaPostgresTest` (the chunk query gives the upload
+date and week), `utils/fragments.test.js` (qfrom/qto), `utils/fileNames.test.js`. The `ChunkHit` stubs of three test
+classes got the two new getters; no expectation changed.
+
+### Known limitations
+
+- Whether the model really gives quotes depends on the model; without them every source says "Не удалось подтвердить
+  цитату — проверьте источник сами".
+- A quote is looked for inside its fragment only, not across two neighbouring fragments.
+- The task search runs in the browser over the tasks loaded for the filter (at most 1 000).
+
 ## Sprint 5 — UX fixes after review
 
 The teacher did not accept Sprint 5 (US-14, US-15, US-16): the site was hard to use. This section fixes the UI and UX

@@ -200,3 +200,65 @@ frontend on the branch first. Each block is checked at 375 px and in the dark th
 - [ ] Register: within a second «Отправка писем не настроена на сервере. Обратитесь в деканат»; the account is not
       created (the same email can register later). «Отправить код повторно» and «Забыли пароль?» answer the same.
 - [ ] With real mail: registration sends the code as before, even when SMTP takes 20–30 s.
+
+## UX fixes, second review
+
+Accounts of the demo data (README «Демо-данные»): **S** = student@demo.kz, **T** = teacher@demo.kz, **D** =
+admin@demo.kz. Each block also at 375 px, in the dark theme and with the keyboard only.
+
+### 1. Checkable sources — S, then T
+
+- [ ] `/assistant`, INF210: «Когда сдавать лабораторную 2?». Open a source: a part of the fragment is marked and the
+      card says «✓ Цитата найдена в документе»; under the name: course, «Фрагмент N», «Неделя N» (if the document has
+      one) and «загружен …».
+- [ ] «Показать в документе»: the «Текст» tab marks the quote strongly and the rest of the fragment lightly; the bar
+      says «Выделена цитата…»; the quote is scrolled into view. Dark theme: both marks are visible.
+- [ ] «Открыть файл» opens the document's «Просмотр»; T sees the original, S what they saw before (same rights).
+- [ ] A source whose quote is not in the text (rare; e.g. ask for a paraphrase): «Не удалось подтвердить цитату —
+      проверьте источник сами» and the model's quote under the fragment.
+- [ ] Open an old conversation from «История» (asked before this change): its sources show the warning label, nothing
+      breaks.
+
+### 2. Quick scrolling — S, T, D
+
+- [ ] A long page (`/tasks`, «Документы», a course's «Материалы» with weeks open): «Вниз» at the start, «Наверх» after
+      scrolling, both until the end, where «Вниз» goes. A short page (`/notifications` with few items): no buttons.
+- [ ] Tab reaches them; the focus ring is visible; Enter scrolls. With «Reduce motion» on in the OS: no animation.
+- [ ] The course tab «Вопрос ИИ» scrolled so the chat input is at the bottom: the buttons sit above the input, never on
+      it or on the send button. A toast does not hide them for long.
+- [ ] In a chat with many answers scroll the history up: «К последнему сообщению» appears and brings you down.
+
+### 3. Tasks — S
+
+- [ ] The dashboard: «Ближайшие задачи» has at most 5 tasks and «Все задачи (N)»; the right column stays in view while
+      scrolling past the list (from 1024 px).
+- [ ] «Все задачи» → `/tasks`: «Все», «К сдаче», «Просрочено», «Сдано», «Оценено»; each changes the address
+      (`?state=`) and the list; a reload keeps it. The search finds by part of the title or the course code; «Сбросить
+      фильтры» when nothing is found.
+- [ ] The dashboard cards «Ближайший дедлайн» and «Просрочено» open `/tasks` with «К сдаче» / «Просрочено»; «К моим
+      задачам» in an AI answer opens `/tasks`. The menu has «Задачи» (S only).
+- [ ] T and D open `/tasks`: «Доступ запрещён» with «Вернуться в личный кабинет».
+
+### 4. Task card — S
+
+- [ ] A task to hand in: the status on the left, «Сдать» on the right of the same row; after a hand-in «Сдать заново»
+      and «Мои сдачи (1)» under the tags, opening the files.
+- [ ] «Не начато / В работе»: the select says «отмечаете сами; «Сдано» и «Оценено» поставит система».
+- [ ] A closed assignment or work after the deadline without late hand-ins: the button is disabled, the reason under it.
+- [ ] 375 px: the row wraps without overlapping.
+- [ ] T: «Решения студентов» on an assignment looks as before.
+
+### 5. Long file names — S, T
+
+- [ ] Rename a file to a long name (e.g. «Силлабус INF210 Базы данных и проектирование информационных систем.docx») and
+      upload it: «Документы», the course's «Материалы», an AI source and a hand-in show «Силлабус INF210…систем.docx»;
+      hovering shows the full name.
+
+### 6. Self-audit fixes — S, T, D
+
+- [ ] 1024–1279 px: the menu shows the labels, not icons only.
+- [ ] A phone: no «Enter — отправить» under the chat input.
+- [ ] Stop the backend, open «Курсы»: «Не удалось загрузить курсы» with «Повторить», which works after the start.
+- [ ] T, «Документы»: the course field is not red until you try to upload without a course.
+- [ ] T: picking a week in a document's select shows ««…» — неделя N».
+- [ ] T, a new empty course: «Документов в курсе пока нет» says to upload a syllabus; S sees what to expect.
