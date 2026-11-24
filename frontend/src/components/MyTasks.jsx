@@ -6,7 +6,7 @@ import { useToast } from '../context/ToastContext'
 import { TASK_FILTERS } from '../constants/taskFilters'
 import ErrorState from './ErrorState'
 import TaskItem from './TaskItem'
-import TaskSubmissions from './TaskSubmissions'
+import useTaskSubmissions from '../hooks/useTaskSubmissions'
 import Button from './ui/Button'
 import EmptyState from './ui/EmptyState'
 import Skeleton from './ui/Skeleton'
@@ -199,18 +199,17 @@ export default function MyTasks({ preview = false, filter: filterProp, onFilterC
 
   const list = (items) => (
     <ul className={`mt-4 space-y-2 transition-opacity ${loading ? 'opacity-60' : ''}`}>
-      {items.map((task) => (
-        <TaskItem
+      {items.map((task) => (task.assignmentId ? (
+        <OwnTaskItem
           key={task.id}
           task={task}
-          showDocument
           onStatusChange={changeStatus}
           updating={updatingId === task.id}
-          extra={task.assignmentId && (
-            <TaskSubmissions task={task} onSubmitted={(changes) => replaceTask({ ...task, ...changes })} />
-          )}
+          onSubmitted={(changes) => replaceTask({ ...task, ...changes })}
         />
-      ))}
+      ) : (
+        <TaskItem key={task.id} task={task} showDocument onStatusChange={changeStatus} updating={updatingId === task.id} />
+      )))}
     </ul>
   )
 
@@ -345,5 +344,26 @@ export default function MyTasks({ preview = false, filter: filterProp, onFilterC
         </>
       )}
     </section>
+  )
+}
+
+/** A task of a course assignment: "Сдать" next to the status, "Мои сдачи (N)" under the tags. */
+function OwnTaskItem({ task, onStatusChange, updating, onSubmitted }) {
+  const { action, toggle, panel, dialog } = useTaskSubmissions({ task, onSubmitted })
+  return (
+    <TaskItem
+      task={task}
+      showDocument
+      onStatusChange={onStatusChange}
+      updating={updating}
+      headerAction={action}
+      extra={(toggle || panel || dialog) && (
+        <div className="mt-2">
+          {toggle}
+          {panel}
+          {dialog}
+        </div>
+      )}
+    />
   )
 }
