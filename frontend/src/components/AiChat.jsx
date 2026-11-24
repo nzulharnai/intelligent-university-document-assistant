@@ -515,7 +515,7 @@ function TaskCard({ task, active }) {
           </span>
         </span>
         <Link
-          to="/dashboard#my-tasks"
+          to="/tasks"
           className="mt-1 inline-flex items-center gap-1 rounded-sm text-xs font-medium text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           К моим задачам <ArrowRight className="h-3 w-3" aria-hidden="true" />

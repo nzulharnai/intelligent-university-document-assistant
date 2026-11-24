@@ -4,10 +4,11 @@ import { ToastProvider } from './context/ToastContext'
 import { PublicOnlyRoute } from './components/RouteGuards'
 import ProtectedRoute from './components/ProtectedRoute'
 import ScrollButtons from './components/ScrollButtons'
-import { ALL_ROLES, ROLE_ADMIN, ROLE_TEACHER } from './constants/roles'
+import { ALL_ROLES, ROLE_ADMIN, ROLE_STUDENT, ROLE_TEACHER } from './constants/roles'
 import AdminPage from './pages/AdminPage'
 import AssignmentGradingPage from './pages/AssignmentGradingPage'
 import AssistantPage from './pages/AssistantPage'
+import TasksPage from './pages/TasksPage'
 import AuthPage from './pages/AuthPage'
 import CoursePage from './pages/CoursePage'
 import JoinCoursePage from './pages/JoinCoursePage'
@@ -37,6 +38,10 @@ export default function App() {
               <Route path="/join/:code" element={<JoinCoursePage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
               <Route path="/assistant" element={<AssistantPage />} />
+            </Route>
+            {/* Only a student has tasks of their own. */}
+            <Route element={<ProtectedRoute allowedRoles={[ROLE_STUDENT]} />}>
+              <Route path="/tasks" element={<TasksPage />} />
             </Route>
             <Route element={<ProtectedRoute allowedRoles={[ROLE_TEACHER, ROLE_ADMIN]} />}>
               <Route path="/courses/:courseId/assignments/:id" element={<AssignmentGradingPage />} />

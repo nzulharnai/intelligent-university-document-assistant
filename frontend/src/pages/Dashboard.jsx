@@ -12,7 +12,6 @@ import { ROLES, ROLE_ADMIN, ROLE_STUDENT, roleLabel } from '../constants/roles'
 import { formatDateTime } from '../utils/dates'
 import Navbar from '../components/Navbar'
 import MyTasks from '../components/MyTasks'
-import UpcomingDeadlines from '../components/UpcomingDeadlines'
 
 // Examples on the "Спросить ИИ-ассистента" card: questions the assistant answers from assignments and tasks.
 const ASSISTANT_EXAMPLES = {
@@ -33,13 +32,9 @@ export default function Dashboard() {
   const isStudent = user.role === ROLE_STUDENT
   const isAdmin = user.role === ROLE_ADMIN
   const documentsText = DOCUMENTS_TEXT[user.role] ?? DOCUMENTS_TEXT.ROLE_STUDENT
-  // A status change in "Мои задачи": shown in "Ближайшие дедлайны" at once, then that list is reloaded.
-  const [taskStatuses, setTaskStatuses] = useState({})
+  // A status change or a hand-in in "Ближайшие задачи" reloads the cards above.
   const [deadlinesVersion, setDeadlinesVersion] = useState(0)
-  const onTaskStatusChanged = (task) => {
-    setTaskStatuses((current) => ({ ...current, [task.id]: task.status }))
-    setDeadlinesVersion((value) => value + 1)
-  }
+  const onTaskStatusChanged = () => setDeadlinesVersion((value) => value + 1)
 
   const RoleIcon = ROLES.find((role) => role.value === user.role)?.icon ?? User
   const initials = (user.fullName || user.email)
@@ -101,12 +96,11 @@ export default function Dashboard() {
         </section>
 
         {isStudent ? (
-          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="space-y-6">
-              <UpcomingDeadlines refreshKey={deadlinesVersion} statusOverrides={taskStatuses} />
-              <MyTasks onStatusChanged={onTaskStatusChanged} />
-            </div>
-            <div className="space-y-6">
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+            {/* The 5 nearest tasks; "Все задачи (N)" opens /tasks with the filters and the search. */}
+            <MyTasks preview onStatusChanged={onTaskStatusChanged} />
+            {/* Sticky, so the right column stays in view next to a long list instead of leaving a gap. */}
+            <div className="space-y-6 lg:sticky lg:top-24">
               <AskAssistantCard role={user.role} />
               <MyCourses title="Мои курсы" empty="Вы пока не записаны ни на один курс." />
             </div>
@@ -274,7 +268,7 @@ const STUDENT_CARDS = (data) => [
     description: data.upcoming?.[0]
       ? `до ${formatDateTime(data.upcoming[0].deadline)}${data.upcoming[0].courseCode ? ` · ${data.upcoming[0].courseCode}` : ''}`
       : 'Ближайших сроков по вашим задачам нет',
-    to: '#my-tasks',
+    to: '/tasks?state=TO_DO',
   },
   {
     key: 'overdue',
@@ -283,7 +277,7 @@ const STUDENT_CARDS = (data) => [
     label: 'Просрочено',
     value: data.summary?.overdue ?? '—',
     description: data.summary?.overdue > 0 ? 'Задачи с прошедшим сроком' : 'Просроченных задач нет',
-    to: '#my-tasks',
+    to: '/tasks?state=OVERDUE',
   },
   {
     key: 'courses',
@@ -399,11 +393,9 @@ function DashboardCards({ role, refreshKey }) {
 }
 
 function StatusCard({ icon: Icon, iconClass, label, value, description, to }) {
-  // "#my-tasks" is on this page: a plain anchor jumps to it.
-  const Tag = to.startsWith('#') ? 'a' : Link
   return (
-    <Tag
-      {...(to.startsWith('#') ? { href: to } : { to })}
+    <Link
+      to={to}
       className="group block rounded-card border border-line bg-surface p-5 shadow-soft transition hover:border-primary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
     >
       <span className={`flex h-10 w-10 items-center justify-center rounded-control ${iconClass}`}>
@@ -412,7 +404,7 @@ function StatusCard({ icon: Icon, iconClass, label, value, description, to }) {
       <span className="mt-4 block text-xs font-semibold uppercase tracking-wide text-fg-muted">{label}</span>
       <span className="mt-1 block break-words text-lg font-semibold tabular-nums text-fg">{value}</span>
       <span className="mt-1 block text-small text-fg-muted">{description}</span>
-    </Tag>
+    </Link>
   )
 }
 
