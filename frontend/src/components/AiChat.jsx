@@ -70,6 +70,8 @@ function messagesOf(turns) {
  * @param onAnswered     optional () => called after every answer (e.g. to refresh the history or the limits)
  * @param scopeHint      optional text of the empty chat: what the AI answers from
  * @param onReset        optional () => called after "Новый разговор" cleared the chat
+ * @param limitNote      optional small text under the input, e.g. "Осталось 3 вопроса из 30 в этот час"
+ * @param limitReason    optional: no question left; the input is blocked and shows this text
  */
 export default function AiChat(props) {
   const { user } = useAuth()
@@ -80,7 +82,7 @@ export default function AiChat(props) {
 
 function Chat({
   storageKey, student, endpoint, courseId, title, subtitle, placeholder, suggestions = [], showDocuments = false,
-  disabledReason, sourceAction, conversation, onConversation, onAnswered, scopeHint, onReset,
+  disabledReason, sourceAction, conversation, onConversation, onAnswered, scopeHint, onReset, limitNote, limitReason,
 }) {
   const aiAvailable = useAiStatus()
   const { notifyError } = useToast()
@@ -108,6 +110,7 @@ function Chat({
 
   const blockedReason = disabledReason
     ?? (aiAvailable === false ? 'ИИ-ассистент не подключён на сервере. Обратитесь в деканат.' : null)
+    ?? limitReason ?? null
 
   useEffect(() => {
     const element = scrollRef.current
@@ -157,6 +160,8 @@ function Chat({
     } catch (err) {
       const { status, message } = describeError(err)
       if (status === 503 || status === 403) notifyError(err)
+      // Over the limit: the page fetches the limits again and blocks the input with the wait.
+      if (status === 429) onAnswered?.()
       if (CONVERSATION_RESET_CODES.has(err?.response?.data?.code)) setConversationId(null)
       setMessages((current) => [...current, { id: id + 1, role: 'error', text: message, status, question: trimmed }])
       // Keep the question: put it back if the input is still empty (the user may have started typing another one).
@@ -249,7 +254,7 @@ function Chat({
           ask(question)
         }}
       >
-        {blockedReason && messages.length > 0 && (
+        {blockedReason && messages.length > 0 && blockedReason !== limitReason && (
           <p className="mb-2 flex items-center gap-1.5 text-xs text-warning-fg">
             <AlertTriangle className="h-3.5 w-3.5" /> {blockedReason}
           </p>
@@ -261,9 +266,10 @@ function Chat({
             onKeyDown={handleKeyDown}
             rows={2}
             disabled={Boolean(blockedReason)}
-            placeholder={blockedReason ? 'Чат недоступен' : placeholder}
+            placeholder={blockedReason ?? placeholder}
+            title={blockedReason ?? undefined}
             aria-label="Вопрос ИИ-ассистенту"
-            className="min-h-[2.75rem] flex-1 resize-none rounded-xl border border-line-strong bg-surface px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-fg-muted focus:border-primary focus:ring-4 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+            className="min-h-[2.75rem] flex-1 resize-none rounded-xl border border-line-strong bg-surface px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-fg-muted focus:border-primary focus:ring-4 focus:ring-ring disabled:cursor-not-allowed disabled:bg-page-alt"
           />
           <button
             type="submit"
@@ -274,9 +280,15 @@ function Chat({
             {loading ? <Loader2 className="h-4.5 w-4.5 animate-spin" /> : <SendHorizontal className="h-4.5 w-4.5" />}
           </button>
         </div>
-        <p className="mt-1.5 flex justify-between text-[11px] text-fg-muted">
-          <span className="hidden sm:inline">Enter — отправить, Shift+Enter — новая строка</span>
-          <span className="sm:hidden" aria-hidden="true" />
+        <p className="mt-1.5 flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-[11px] text-fg-muted">
+          {limitNote && !blockedReason ? (
+            <span role="status">{limitNote}</span>
+          ) : (
+            <>
+              <span className="hidden sm:inline">Enter — отправить, Shift+Enter — новая строка</span>
+              <span className="sm:hidden" aria-hidden="true" />
+            </>
+          )}
           <span>{question.length}/{MAX_QUESTION_LENGTH}</span>
         </p>
       </form>

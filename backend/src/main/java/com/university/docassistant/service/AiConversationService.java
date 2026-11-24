@@ -179,7 +179,8 @@ public class AiConversationService {
     public LimitsResponse limits(String email) {
         User user = access.currentUser(email);
         AiQuestionLimiter.Remaining remaining = limiter.remaining(user.getId());
-        return new LimitsResponse(remaining.hour(), remaining.day(), remaining.perHour(), remaining.perDay());
+        return new LimitsResponse(remaining.hour(), remaining.day(), remaining.perHour(), remaining.perDay(),
+                remaining.retryAfterSeconds());
     }
 
     /** The conversation name: the first question on one line, shortened to {@value AiConversation#MAX_TITLE_LENGTH}. */

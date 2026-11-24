@@ -100,29 +100,46 @@ public class AiQuestionLimiter {
         return () -> giveBack(userId, now);
     }
 
-    /** Remaining questions in the current hour and day; -1 for a limit that is off. */
+    /**
+     * Remaining questions in the current hour and day; -1 for a limit that is off. {@code retryAfterSeconds}: when a
+     * limit is reached, how long until the next question is allowed (as the 429 says), otherwise 0.
+     */
     public Remaining remaining(Long userId) {
         Instant now = clock.instant();
         Deque<Instant> times = questions.get(userId);
         int inHour = 0;
         int inDay = 0;
+        Instant oldestInHour = null;
+        Instant oldestInDay = null;
         if (times != null) {
             synchronized (times) {
                 for (Instant time : times) {
                     if (time.isAfter(now.minus(DAY))) {
                         inDay++;
+                        if (oldestInDay == null) {
+                            oldestInDay = time;
+                        }
                         if (time.isAfter(now.minus(HOUR))) {
                             inHour++;
+                            if (oldestInHour == null) {
+                                oldestInHour = time;
+                            }
                         }
                     }
                 }
             }
         }
+        long wait = 0;
+        if (perDay > 0 && inDay >= perDay) {
+            wait = Duration.between(now, oldestInDay.plus(DAY)).toSeconds();
+        } else if (perHour > 0 && inHour >= perHour) {
+            wait = Duration.between(now, oldestInHour.plus(HOUR)).toSeconds();
+        }
         return new Remaining(perHour == 0 ? -1 : Math.max(0, perHour - inHour),
-                perDay == 0 ? -1 : Math.max(0, perDay - inDay), perHour, perDay);
+                perDay == 0 ? -1 : Math.max(0, perDay - inDay), perHour, perDay, Math.max(0, wait));
     }
 
-    public record Remaining(int hour, int day, int perHour, int perDay) {
+    public record Remaining(int hour, int day, int perHour, int perDay, long retryAfterSeconds) {
     }
 
     private void giveBack(Long userId, Instant time) {

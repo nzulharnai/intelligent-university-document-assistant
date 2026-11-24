@@ -59,8 +59,11 @@ class AiQuestionLimiterTest {
         assertThat(limit.getRetryAfterSeconds()).isEqualTo(50L * 60);
         assertThat(limit.getMessage()).isEqualTo(
                 "Лимит вопросов к ИИ: 3 в час. Следующий вопрос можно задать через 50 мин.");
+        // /ai/limits tells the same wait, so the page can say it before the next question.
+        assertThat(limiter.remaining(1L).retryAfterSeconds()).isEqualTo(50L * 60);
         // Another user is not affected.
         limiter.acquire(2L);
+        assertThat(limiter.remaining(2L).retryAfterSeconds()).isZero();
 
         clock.advance(Duration.ofMinutes(50));
         limiter.acquire(1L);
@@ -77,7 +80,7 @@ class AiQuestionLimiterTest {
         ApiException limit = catchThrowableOfType(() -> limiter.acquire(1L), ApiException.class);
         assertThat(limit.getMessage()).isEqualTo(
                 "Лимит вопросов к ИИ: 2 в сутки. Следующий вопрос можно задать через 19 ч.");
-        assertThat(limiter.remaining(1L)).isEqualTo(new AiQuestionLimiter.Remaining(-1, 0, 0, 2));
+        assertThat(limiter.remaining(1L)).isEqualTo(new AiQuestionLimiter.Remaining(-1, 0, 0, 2, 19L * 3600));
 
         clock.advance(Duration.ofHours(19));
         limiter.acquire(1L);
@@ -97,7 +100,7 @@ class AiQuestionLimiterTest {
         for (int i = 0; i < 500; i++) {
             limiter.acquire(1L);
         }
-        assertThat(limiter.remaining(1L)).isEqualTo(new AiQuestionLimiter.Remaining(-1, -1, 0, 0));
+        assertThat(limiter.remaining(1L)).isEqualTo(new AiQuestionLimiter.Remaining(-1, -1, 0, 0, 0));
     }
 
     @Test

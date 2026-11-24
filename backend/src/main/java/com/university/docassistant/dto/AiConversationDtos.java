@@ -48,7 +48,11 @@ public final class AiConversationDtos {
     public record TurnView(Long id, String question, LocalDateTime createdAt, DocumentAnswerResponse answer) {
     }
 
-    /** GET /ai/limits: questions left in the current hour and day; -1 when that limit is off. */
-    public record LimitsResponse(int remainingThisHour, int remainingToday, int perHour, int perDay) {
+    /**
+     * GET /ai/limits: questions left in the current hour and day; -1 when that limit is off. {@code retryAfterSeconds}:
+     * with a limit reached, the wait until the next question; otherwise 0.
+     */
+    public record LimitsResponse(int remainingThisHour, int remainingToday, int perHour, int perDay,
+                                 long retryAfterSeconds) {
     }
 }

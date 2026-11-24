@@ -32,7 +32,8 @@ const questionsWord = (count) => pluralRu(count, 'вопрос', 'вопроса
  * "ИИ-ассистент": questions in plain language over all of the user's courses (POST /ai/ask) or one of them
  * (courseId in the body). The backend searches only the courses the user may access. US-14: every question is saved;
  * "История" lists the user's conversations, opens one to read and continue it (in its own scope) and deletes it.
- * The remaining questions of the hour come from GET /ai/limits.
+ * GET /ai/limits: with 5 questions or fewer left the chat says so under its input; with none left the input is
+ * blocked until the time the server gives, and the limits are fetched again every minute meanwhile.
  */
 export default function AssistantPage() {
   const { user } = useAuth()
@@ -53,6 +54,7 @@ export default function AssistantPage() {
   const [history, setHistory] = useState(null) // the first page of GET /ai/conversations; null while loading
   const [historyVersion, setHistoryVersion] = useState(0)
   const [limits, setLimits] = useState(null)
+  const [limitsVersion, setLimitsVersion] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -73,13 +75,28 @@ export default function AssistantPage() {
     api.get('/ai/conversations', { params: { size: HISTORY_SIZE } })
       .then(({ data }) => !cancelled && setHistory(data))
       .catch(() => !cancelled && setHistory({ content: [], totalElements: 0, failed: true }))
+    return () => {
+      cancelled = true
+    }
+  }, [historyVersion])
+
+  useEffect(() => {
+    let cancelled = false
     api.get('/ai/limits')
       .then(({ data }) => !cancelled && setLimits(data))
       .catch(() => !cancelled && setLimits(null))
     return () => {
       cancelled = true
     }
-  }, [historyVersion])
+  }, [historyVersion, limitsVersion])
+
+  // While the limit is reached: ask again each minute (the "через N мин" shrinks) and when the wait is over.
+  const waitSeconds = limits?.retryAfterSeconds ?? 0
+  useEffect(() => {
+    if (waitSeconds <= 0) return undefined
+    const timer = setTimeout(() => setLimitsVersion((value) => value + 1), Math.min(waitSeconds, 60) * 1000 + 500)
+    return () => clearTimeout(timer)
+  }, [waitSeconds, limits])
 
   const refreshHistory = useCallback(() => setHistoryVersion((value) => value + 1), [])
 
@@ -190,8 +207,7 @@ export default function AssistantPage() {
                 onNew={() => startNew(ALL_COURSES)}
               />
               <div className="min-w-0 space-y-4">
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                  <div className="w-full max-w-sm">
+                <div className="w-full max-w-sm">
                     <label htmlFor="assistant-scope" className={labelClass}>Где искать ответ</label>
                     <SearchSelect
                       id="assistant-scope"
@@ -204,8 +220,6 @@ export default function AssistantPage() {
                       emptyText="Курсы не найдены"
                       ariaLabel="Где искать ответ"
                     />
-                  </div>
-                  <LimitsNote limits={limits} />
                 </div>
                 <AiChat
                   key={session.key}
@@ -225,6 +239,8 @@ export default function AssistantPage() {
                   placeholder="Например: когда сдавать лабораторную 2?"
                   suggestions={isStudent ? STUDENT_SUGGESTIONS : SUGGESTIONS}
                   showDocuments
+                  limitNote={limitNote(limits)}
+                  limitReason={limitReason(limits)}
                 />
               </div>
             </div>
@@ -236,18 +252,33 @@ export default function AssistantPage() {
   )
 }
 
-/** US-14 AC-5: how many questions are left this hour; a warning once few are left. */
-function LimitsNote({ limits }) {
-  if (!limits || limits.remainingThisHour < 0) return null
-  const left = limits.remainingThisHour
-  const low = left <= 3
-  return (
-    <p role="status" className={`text-xs ${low ? 'font-medium text-warning-fg' : 'text-fg-muted'}`}>
-      {left === 0
-        ? 'Лимит вопросов на этот час исчерпан'
-        : `Осталось ${left} ${questionsWord(left)} из ${limits.perHour} в этот час`}
-    </p>
-  )
+// US-14 AC-5. The note shows only when few questions are left; most users never see it.
+const LOW_LIMIT = 5
+
+/** The limit that runs out first: { left, per, period }; null when both are off. */
+function tightest(limits) {
+  if (!limits) return null
+  const options = [
+    limits.remainingThisHour >= 0 && { left: limits.remainingThisHour, per: limits.perHour, period: 'в этот час' },
+    limits.remainingToday >= 0 && { left: limits.remainingToday, per: limits.perDay, period: 'сегодня' },
+  ].filter(Boolean)
+  return options.sort((a, b) => a.left - b.left)[0] ?? null
+}
+
+/** "Осталось 3 вопроса из 30 в этот час" with 5 or fewer left (and some left); otherwise null. */
+function limitNote(limits) {
+  const limit = tightest(limits)
+  if (!limit || limit.left === 0 || limit.left > LOW_LIMIT) return null
+  return `Осталось ${limit.left} ${questionsWord(limit.left)} из ${limit.per} ${limit.period}`
+}
+
+/** With no question left: the text the blocked input shows; otherwise null. */
+function limitReason(limits) {
+  const limit = tightest(limits)
+  if (!limit || limit.left > 0) return null
+  const minutes = Math.max(1, Math.ceil((limits.retryAfterSeconds ?? 0) / 60))
+  const wait = minutes < 60 ? `${minutes} мин.` : `${Math.ceil(minutes / 60)} ч.`
+  return `Лимит вопросов исчерпан. Новые вопросы можно задать через ${wait}`
 }
 
 /** "История": the user's saved conversations, the latest first; open one to continue it, or delete it. */
