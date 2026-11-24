@@ -530,7 +530,7 @@ function AssignmentCard({ assignment, active }) {
         </span>
         {assignment.courseId != null && (
           <Link
-            to={`/courses/${assignment.courseId}#assignments`}
+            to={`/courses/${assignment.courseId}?tab=assignments`}
             className="mt-1 inline-flex items-center gap-1 rounded-sm text-xs font-medium text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             К заданиям курса <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -691,14 +691,14 @@ function SourceCard({ source, open, onToggle, showDocument, termPattern, action 
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               <Link
                 to={fragmentLink(source)}
-                state={{ from: location.pathname, fragmentText: source.text }}
+                state={{ from: `${location.pathname}${location.search}`, fragmentText: source.text }}
                 className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Показать в документе <TextSearch className="h-3 w-3" aria-hidden="true" />
               </Link>
               <Link
                 to={`/documents/${source.documentId}`}
-                state={{ from: location.pathname }}
+                state={{ from: `${location.pathname}${location.search}` }}
                 className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-fg-secondary hover:text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Открыть документ <FileText className="h-3 w-3" aria-hidden="true" />

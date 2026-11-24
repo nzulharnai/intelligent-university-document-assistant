@@ -62,7 +62,7 @@ export default function CourseAssignments({ courseId, canManage, version = 0 }) 
     setAttempt((value) => value + 1)
   }
 
-  // Coming from an upload's "К заданиям курса" link (/courses/:id#assignments): scroll here once the list is in.
+  // An old link /courses/:id#assignments (it opens the "Задания" tab): scroll here once the list is in.
   const loaded = page !== null
   useEffect(() => {
     if (loaded && window.location.hash === '#assignments') {

@@ -320,7 +320,7 @@ export default function DocumentUpload({ course, onUploaded }) {
           result={result}
           viewOf={viewOf}
           deadlineNotices={deadlineNotices}
-          assignmentsLink={(document) => (course ? '#assignments' : `/courses/${document.courseId}#assignments`)}
+          assignmentsLink={(document) => `/courses/${course?.id ?? document.courseId}?tab=assignments`}
           onClose={() => setResult(null)}
         />
       )}

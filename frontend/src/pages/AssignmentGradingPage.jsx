@@ -94,7 +94,7 @@ export default function AssignmentGradingPage() {
     <div className="min-h-screen bg-page">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        <Link to={`/courses/${courseId}#assignments`} className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-fg-muted hover:text-primary-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <Link to={`/courses/${courseId}?tab=assignments`} className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-fg-muted hover:text-primary-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> К курсу
         </Link>
 

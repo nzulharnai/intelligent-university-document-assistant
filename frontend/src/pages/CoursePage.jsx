@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, Copy, GraduationCap, RefreshCw, ShieldAlert, UserRound, Users } from 'lucide-react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, Check, ClipboardList, Copy, FolderOpen, GraduationCap, RefreshCw, ShieldAlert, Sparkles, UserRound, Users } from 'lucide-react'
 import api, { describeError } from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -12,14 +12,22 @@ import CourseChat from '../components/CourseChat'
 import CourseAssignments from '../components/CourseAssignments'
 import CourseDocuments from '../components/CourseDocuments'
 import CourseStudents from '../components/CourseStudents'
+import CourseTabs, { tabPanelProps } from '../components/CourseTabs'
 import DocumentUpload from '../components/DocumentUpload'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import Skeleton, { SkeletonLines } from '../components/ui/Skeleton'
 
+/**
+ * A course: its header, then the tabs "Материалы" (upload and documents by week), "Задания", "Студенты" (the course's
+ * teacher and ADMIN) and "Вопрос ИИ". The tab is in the address (?tab=assignments), so links from the AI chat and
+ * the grading page open it; the old /courses/{id}#assignments still opens "Задания".
+ */
 export default function CoursePage() {
   const { id } = useParams()
   const { role } = useAuth()
+  const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [details, setDetails] = useState(null)
   const [error, setError] = useState(null)
   const [docsVersion, setDocsVersion] = useState(0) // Bumped after an upload to reload the list.
@@ -41,6 +49,22 @@ export default function CoursePage() {
   const canManage = Boolean(details?.canManage)
   // The backend answers 403 to anyone who is neither enrolled in the course nor teaches it.
   const notMember = error?.status === 403
+
+  const tabs = [
+    { id: 'materials', label: 'Материалы', icon: FolderOpen },
+    { id: 'assignments', label: 'Задания', icon: ClipboardList },
+    ...(canManage ? [{ id: 'students', label: 'Студенты', icon: Users }] : []),
+    { id: 'ai', label: 'Вопрос ИИ', icon: Sparkles },
+  ]
+  const requestedTab = searchParams.get('tab') ?? (location.hash === '#assignments' ? 'assignments' : null)
+  const activeTab = tabs.some((tab) => tab.id === requestedTab) ? requestedTab : 'materials'
+  // Replaces the entry: moving through the tabs with the arrows should not fill the history.
+  const selectTab = (tabId) => setSearchParams((current) => {
+    const next = new URLSearchParams(current)
+    if (tabId === 'materials') next.delete('tab')
+    else next.set('tab', tabId)
+    return next
+  }, { replace: true })
 
   return (
     <div className="min-h-screen bg-page">
@@ -108,14 +132,22 @@ export default function CoursePage() {
               )}
             </section>
 
-            <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-              <div className="space-y-6">
+            <div className="mt-6">
+              <CourseTabs label="Разделы курса" tabs={tabs} active={activeTab} onSelect={selectTab} />
+              {/* Every panel stays mounted: a question in flight or a half-filled form survives a tab switch. */}
+              <div {...tabPanelProps('materials', activeTab)}>
                 {canManage && <DocumentUpload course={course} onUploaded={() => setDocsVersion((version) => version + 1)} />}
                 <CourseDocuments courseId={course.id} canManage={canManage} version={docsVersion} />
-                <CourseAssignments courseId={course.id} canManage={canManage} version={docsVersion} />
-                {canManage && <CourseStudents courseId={course.id} onChange={() => loadDetails().catch(() => {})} />}
               </div>
-              <div className="lg:sticky lg:top-24 lg:self-start">
+              <div {...tabPanelProps('assignments', activeTab)}>
+                <CourseAssignments courseId={course.id} canManage={canManage} version={docsVersion} />
+              </div>
+              {canManage && (
+                <div {...tabPanelProps('students', activeTab)}>
+                  <CourseStudents courseId={course.id} onChange={() => loadDetails().catch(() => {})} />
+                </div>
+              )}
+              <div {...tabPanelProps('ai', activeTab)}>
                 <CourseChat course={course} />
               </div>
             </div>
