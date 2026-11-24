@@ -107,6 +107,14 @@ cd backend
 
 Пароль `postgres_password` — тот же, что в `docker-compose.yml`, для локального контейнера.
 
+**Если PostgreSQL установлен прямо в Windows** (не в контейнере), создайте тестовую базу с локалью UTF-8: с
+`LC_CTYPE=C` полнотекстовый поиск не распознаёт кириллицу, и тесты поиска и ИИ-ассистента падают (в контейнере
+локаль уже правильная).
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -c "CREATE DATABASE doc_assistant_test TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'en-US' LC_CTYPE 'en-US'"
+```
+
 **Если порт 5432 занят** локально установленным PostgreSQL, контейнер docker-compose на нём не запустится. Тогда
 поднимите тот же сервис на порту 5433. Обычный контейнер `doc_assistant_postgres` в это время должен быть остановлен:
 оба используют один том с данными.

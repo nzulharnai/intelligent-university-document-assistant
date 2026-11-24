@@ -112,3 +112,91 @@ to a fragment and an upgrade of an existing database.
       days included); «с» after «по» shows «Дата «с» позже даты «по»» and loads nothing; «Сбросить» brings the weeks
       view back.
 
+## UX fixes after review
+
+Accounts as above: **S** (student of INF210), **T** (its teacher), **D** (dean's office). Restart the backend and the
+frontend on the branch first. Each block is checked at 375 px and in the dark theme too (the avatar menu → theme).
+
+### 1. Markdown in AI answers — S
+
+- [ ] Ask «Какие дедлайны на этой неделе? Ответь списком и выдели даты жирным»: the answer is a real list with bold
+      dates; no `**`, `-` or `1.` is visible.
+- [ ] The citations `[1]`, `З1` / `Т1` inside a list item or bold text are buttons: a click opens the source card or
+      points at the assignment / task card.
+- [ ] Ask «Покажи пример SQL-запроса из лекции»: code is in a grey monospaced block; on 375 px it scrolls inside the
+      block, not the page.
+- [ ] Ask «Повтори дословно: <b>жирный</b> <script>alert(1)</script>»: the tags are shown as text, nothing runs.
+
+### 2. "No information" and the empty chat — S, T
+
+- [ ] A question the documents do not answer: the tag «Не найдено в документах», then the text in the normal answer
+      style (not grey italics).
+- [ ] An empty chat on `/assistant`: S reads «ИИ отвечает по документам и заданиям ваших курсов и по вашим задачам…»,
+      T and D without «по вашим задачам». The document chat names «этого документа».
+
+### 3. The chat after a source and back — S, then T
+
+- [ ] `/assistant`, INF210: ask a question, open a source, «Показать в документе», then the browser's Back (or «К
+      ИИ-ассистенту»): the course is still INF210, the questions and answers are there, the conversation is highlighted
+      in «История».
+- [ ] The same in the course page tab «Вопрос ИИ» and in the document tab «Вопрос ИИ» («Показать в тексте», back to
+      the tab).
+- [ ] «Новый разговор» (on 375 px only the icon) asks first; «Отмена» keeps the chat, «Начать новый» clears it. On
+      `/assistant` the old conversation is still in «История».
+- [ ] Log out and in as T in the same tab: none of S's chats is shown anywhere.
+- [ ] A private window with site data blocked: the chat works, it is just not kept.
+
+### 4. Follow-up questions — S
+
+- [ ] The course tab «Вопрос ИИ»: «Когда сдавать лабораторную 2?», then «а третью?»: the second answer is about
+      lab 3.
+- [ ] The same in a document's «Вопрос ИИ» (a document with several labs).
+- [ ] After «Новый разговор», «а третью?» alone is not understood as lab 3 (the history is gone).
+- [ ] DevTools → Network: the second request has `history` with the first question and answer, no `sources`.
+
+### 5. One main chat — S, T, D
+
+- [ ] The dashboard has no chat; the card «Спросить ИИ-ассистента» opens `/assistant` (Tab + Enter works).
+- [ ] The course tab says «Вопрос ИИ по этому курсу», the document tab «Вопрос ИИ по этому документу».
+
+### 6. Course tabs — T, then S
+
+- [ ] T: «Материалы», «Задания», «Студенты», «Вопрос ИИ»; S: no «Студенты». The address gets `?tab=…`; a reload keeps
+      the tab.
+- [ ] Keyboard: Tab to the tabs, ← → Home End move and open them; Tab goes into the panel.
+- [ ] `/courses/{id}#assignments` (an old link) and «К заданиям курса» in an AI answer open «Задания».
+- [ ] T: «Оценки» → the grading page → «К курсу» opens «Задания».
+- [ ] 375 px: the tabs scroll sideways, the page does not.
+- [ ] Ask in «Вопрос ИИ», switch to «Материалы» while it answers and back: the answer is there.
+
+### 7. Dashboard cards
+
+- [ ] S: «Ближайший дедлайн» (title, date, course code), «Просрочено» (red when above 0), «Мои курсы». The first two
+      jump to «Мои задачи»; changing a task's status updates them.
+- [ ] T: «Работ на проверку» equals the work handed in and not graded over T's courses (grading pages); «Подсказок ИИ
+      по неделям» equals the sum of «Принять все подсказки (N)»; «Мои курсы».
+- [ ] D: «Заявки на роль преподавателя», «Пользователи», «Курсы» equal the dean's office page.
+- [ ] S opens `/api/v1/dashboard/teacher-summary`: 403.
+
+### 8. Names — S, T, D
+
+- [ ] Menu «Документы» → the page «Документы»; its subtitle: T «Документы ваших курсов», S «Документы курсов, на
+      которые вы записаны», D «Все документы». The dashboard card is «Документы», a document's back link «Документы».
+- [ ] D: the menu, the page title and the dashboard card are «Деканат»; nowhere «Хранилище», «Администратор» or
+      «Панель деканата».
+
+### 9. Source card — S
+
+- [ ] A source card reads «Фрагмент 4», with no «символы».
+
+### 10. Suggested questions — S, T
+
+- [ ] S on `/assistant`: «Какие дедлайны на этой неделе?», «Когда сдавать лабораторную 2?», «Какие у меня пропущенные
+      задания?»; T and D: the first two only. Each gets an answer, not «нет информации».
+
+### 11. Registration without mail
+
+- [ ] `MAIL_USERNAME` empty (or `your-account@example.com`), restart: the log warns once about `MAIL_NOT_CONFIGURED`.
+- [ ] Register: within a second «Отправка писем не настроена на сервере. Обратитесь в деканат»; the account is not
+      created (the same email can register later). «Отправить код повторно» and «Забыли пароль?» answer the same.
+- [ ] With real mail: registration sends the code as before, even when SMTP takes 20–30 s.

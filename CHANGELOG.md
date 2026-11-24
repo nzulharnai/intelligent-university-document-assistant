@@ -1,5 +1,124 @@
 # Changelog
 
+## Sprint 5 — UX fixes after review
+
+The teacher did not accept Sprint 5 (US-14, US-15, US-16): the site was hard to use. This section fixes the UI and UX
+problems found in the review. Manual browser checks per role: the "UX fixes after review" section of
+[docs/sprint5-manual-test-checklist.md](docs/sprint5-manual-test-checklist.md).
+
+| # | Problem | Now |
+|---|---|---|
+| 1 | AI answers showed `**`, `-` and `1.` as text | Markdown rendered safely; citations stay clickable inside it |
+| 2 | A "no information" answer was grey italics; the empty chat said the AI reads documents only | an answer like any other (with the tag "Не найдено в документах"); the empty chat names documents, assignments and the student's tasks |
+| 3 | The chat was gone after "Показать в документе" and back | kept in the browser tab; "Новый разговор" starts over |
+| 4 | "а третья?" after "когда сдавать лабораторную 2?" was not understood outside a saved conversation | every chat sends its last messages; they reach the AI as separate messages |
+| 5 | Four AI chats, three with the same look and different names | one main chat on "ИИ-ассистент"; the dashboard links to it; the course and document chats say their scope |
+| 6 | The course page was one long column | tabs "Материалы", "Задания", "Студенты", "Вопрос ИИ", kept in the address |
+| 7 | Dashboard cards "Всего файлов", "Доступ", "Текущие права доступа" said nothing useful | per role, what needs attention now |
+| 8 | "Хранилище", "Хранилище документов", "Документы", "Панель деканата", "Деканат" for the same places | one name per place |
+| 9 | "Фрагмент №4 · символы 2 389–3 367" | "Фрагмент 4" |
+| 10 | Suggested questions that often got "нет информации" | questions answered from assignments and tasks |
+| 11 | Registration without mail waited 15 s for "Сервер не ответил вовремя" | 503 `MAIL_NOT_CONFIGURED` at once with a clear text |
+
+### AI chat (US-14, US-15)
+
+- **Markdown (1).** `components/MarkdownText.jsx` with the parser `utils/markdown.js`, no new dependencies and no
+  `dangerouslySetInnerHTML`: paragraphs, bulleted and numbered lists with one nested level, `**bold**`, `*italic*`,
+  `_italic_`, `` `code` ``, fenced code blocks, headings and a rule. It builds React elements, so HTML in an answer is
+  shown as text. Bracketed text is never parsed for emphasis, so `[1]`, `[2, 3]`, `[file_2.pdf, фрагмент 3]`,
+  `[задание N]` and `[задача N]` stay buttons inside bold text and list items. Unit tests: `npm test` (Node's built-in
+  runner, also in CI).
+- **"No information" (2)** has the normal answer style; the tag "Не найдено в документах" stays. The empty chat says
+  "ИИ отвечает по документам и заданиям ваших курсов" (a student: "… и по вашим задачам") "Под ответом видно, откуда он
+  взят"; the document chat names its document.
+- **The chat survives a source and the way back (3).** `utils/chatHistory.js` keeps the chat on screen in
+  `sessionStorage` under "endpoint | course or all | user id", at most the last 30 messages, every access in
+  try/catch (a blocked or full storage just means the chat is not kept). The assistant page also keeps the course
+  picked in "Где искать ответ". "Новый разговор" in the chat header asks first (ConfirmDialog), then clears the chat;
+  a saved conversation stays in "История". Logging out, or a 401, removes every kept chat. A document opened from the
+  assistant page links back "К ИИ-ассистенту".
+- **Follow-ups everywhere (4).**
+  - `POST /ai/ask`, `/courses/{id}/ask` and `/documents/{id}/ask` take an optional `history`: `[{role: "user" |
+    "assistant", text}]`. The server keeps the last 6 messages with a known role and a text, each cut to 2 000
+    characters; other messages are dropped, never an error.
+  - A saved conversation's own turns win over the sent history (they are what was really answered).
+  - The earlier turns go to the AI as separate `user` / `assistant` messages between the system prompt and the
+    question (`AiClientService.chat(system, history, user)`), both masked like the question
+    (`DocumentPrivacyService.maskQuestion`). The system prompt then ends with `[ПРЕДЫДУЩИЕ СООБЩЕНИЯ ДИАЛОГА]`: they
+    only explain the question, facts and citations come from the blocks of this prompt. This replaces the
+    `[ПРЕДЫДУЩИЕ ВОПРОСЫ ЭТОГО ДИАЛОГА]` block in the user message and its 600-character answers.
+  - The fragment search adds the previous question's words, now in the document chat too.
+  - The user, the course (`authorizeCourse`) or the document (`getViewable`) and the scope are checked before any
+    of this, so the history never widens what is searched or sent.
+  - The frontend sends the conversation's questions and answers, without sources and without failed questions.
+- **One main chat (5).** The dashboard has no chat; the card "Спросить ИИ-ассистента" opens `/assistant`. The course
+  chat is "Вопрос ИИ по этому курсу" (the "Вопрос ИИ" tab), the document chat "Вопрос ИИ по этому документу" (the
+  document tab "Вопрос ИИ").
+- **Source card (9):** "Фрагмент 4"; the character offsets are only in the link.
+- **Suggested questions (10)** on "ИИ-ассистент": "Какие дедлайны на этой неделе?", "Когда сдавать лабораторную 2?" and,
+  for a student, "Какие у меня пропущенные задания?".
+
+### Course page (US-16) and dashboard
+
+- **Tabs (6).** "Материалы" (upload and documents by week), "Задания", "Студенты" (the course's teacher and ADMIN only)
+  and "Вопрос ИИ", in `?tab=`; the old `/courses/{id}#assignments` opens "Задания". WAI-ARIA tabs: the arrows, Home and
+  End move between them; the panels stay mounted, so a question in flight or a half-filled form survives a switch.
+  Links from the AI chat, an upload and the grading page open "Задания"; a document opened from a tab links back to it.
+- **Dashboard cards (7)**, each a link to where to act:
+  - student: "Ближайший дедлайн" (title and date), "Просрочено", "Мои курсы";
+  - teacher: "Работ на проверку" (handed in, not graded, students still enrolled), "Подсказок ИИ по неделям" (not
+    accepted), "Мои курсы";
+  - dean's office: "Заявки на роль преподавателя", "Пользователи", "Курсы".
+
+  New `GET /api/v1/dashboard/teacher-summary` → `{toReview, weekSuggestions, courses}` for the teacher's cards:
+  `GRADE_WORK` (403 for a student), over the courses of `AccessControlService.scope` (taught ones; all for ADMIN).
+  The other cards use `/tasks/upcoming`, `/tasks/my/summary`, `/courses`, `/admin/teacher-requests` and `/admin/stats`.
+- **Names (8).** "Документы" for the menu item, the page, its back link and the dashboard card (no "Хранилище"); its
+  subtitle is "Документы ваших курсов" (teacher), "Документы курсов, на которые вы записаны" (student), "Все документы"
+  (dean's office). The admin page and its card are "Деканат", as in the menu and the role name; "Курсы" on the
+  dashboard and the join page.
+
+### Registration without mail (11)
+
+- `EmailService.requireConfigured()`: when `MAIL_USERNAME` is empty or the example value (`your-…`,
+  `…@example.com/.org/.net`), registration, a new verification code and password reset answer at once with 503
+  `MAIL_NOT_CONFIGURED` "Отправка писем не настроена на сервере. Обратитесь в деканат", before anything is written. The
+  startup log warns once. Password reset answers the same for every address, so it still reveals no accounts.
+- The frontend waits 45 s (not 15 s) for registration and a new code, which go through SMTP.
+
+### API and error codes
+
+| Change | Who |
+|---|---|
+| `history` (optional) in `POST /ai/ask`, `/courses/{id}/ask`, `/documents/{id}/ask` | as before for each endpoint |
+| `GET /api/v1/dashboard/teacher-summary` | TEACHER, ADMIN; 403 for STUDENT |
+| `MAIL_NOT_CONFIGURED` (503), Russian text in `CODE_MESSAGES` | registration, new code, password reset |
+
+No database changes.
+
+### Tests
+
+644 backend tests with PostgreSQL (`doc_assistant_test`), 0 failures, 1 skipped (the real-Tesseract smoke test); 29
+frontend unit tests (`npm test`). New: `utils/markdown.test.js`, `utils/chatHistory.test.js`, `MailNotConfiguredTest`,
+`DashboardServiceTest`; new cases in `DocumentQnaServiceTest` (history as separate masked messages, the 6 messages and
+2 000 characters, document follow-ups, no other course through the history, a foreign course refused before any
+search), `AiConversationServiceTest` (the sent history for a new conversation, saved turns win), `AiClientServiceTest`
+(the messages of the request), `GradingPostgresTest` and `CourseWeeksPostgresTest` (the dashboard counts).
+
+Changed expectations of existing tests (item 4 changes the prompt format):
+`DocumentQnaServiceTest.aFollowUpIsSearchedWithThePreviousQuestionAndSeesTheEarlierTurnsMasked` became
+`…AndSendsTheEarlierTurnsAsMaskedMessages` (the turns are separate messages, not a block in the user message), and
+`withoutHistoryThePromptIsTheQuestionAlone` became `withoutHistoryTheQuestionIsTheOnlyMessage` (no two-argument
+`userPrompt`; the 600-character limit is now 2 000).
+
+### Known limitations
+
+- The chat kept for "Показать в документе" lives in the browser tab (`sessionStorage`): another tab or a closed
+  browser starts empty; saved conversations are still in "История".
+- An answer that arrives after the user left the page is not kept (the question is).
+- The local PostgreSQL tests need `doc_assistant_test` with a UTF-8 locale (see README): with `LC_CTYPE=C` the Russian
+  full-text search finds nothing and 4 Sprint 5 search tests fail.
+
 ## Sprint 5 — acceptance review
 
 The Sprint 5 stories checked against their acceptance criteria in `UniDocs_UserStories_Sprints.xlsx`; what the
