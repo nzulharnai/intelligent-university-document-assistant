@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
 import { PublicOnlyRoute } from './components/RouteGuards'
 import ProtectedRoute from './components/ProtectedRoute'
+import ScrollButtons from './components/ScrollButtons'
 import { ALL_ROLES, ROLE_ADMIN, ROLE_TEACHER } from './constants/roles'
 import AdminPage from './pages/AdminPage'
 import AssignmentGradingPage from './pages/AssignmentGradingPage'
@@ -46,6 +47,8 @@ export default function App() {
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
+          {/* "Наверх" / "Вниз" on every page that is longer than two screens. */}
+          <ScrollButtons />
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

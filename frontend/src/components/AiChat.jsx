@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { AlertTriangle, ArrowRight, Bot, CalendarClock, Check, ChevronDown, ClipboardList, FileText, GraduationCap, Info, ListChecks, Loader2, MessageSquarePlus, Quote, RotateCw, SearchX, SendHorizontal, Sparkles, TextSearch, User } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowRight, Bot, CalendarClock, Check, ChevronDown, ClipboardList, FileText, GraduationCap, Info, ListChecks, Loader2, MessageSquarePlus, Quote, RotateCw, SearchX, SendHorizontal, Sparkles, TextSearch, User } from 'lucide-react'
 import api, { describeError } from '../api/axios'
 import { useToast } from '../context/ToastContext'
 import { useAuth } from '../context/AuthContext'
@@ -93,6 +93,17 @@ function Chat({
   const [question, setQuestion] = useState('')
   const [loading, setLoading] = useState(false)
   const scrollRef = useRef(null)
+  // The user scrolled the history up: "К последнему сообщению" brings them back.
+  const [awayFromEnd, setAwayFromEnd] = useState(false)
+  const onHistoryScroll = (event) => {
+    const element = event.currentTarget
+    setAwayFromEnd(element.scrollHeight - element.scrollTop - element.clientHeight > 120)
+  }
+  const toLatest = () => {
+    const element = scrollRef.current
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    element?.scrollTo({ top: element.scrollHeight, behavior: reduce ? 'auto' : 'smooth' })
+  }
 
   const blockedReason = disabledReason
     ?? (aiAvailable === false ? 'ИИ-ассистент не подключён на сервере. Обратитесь в деканат.' : null)
@@ -178,7 +189,7 @@ function Chat({
   }
 
   return (
-    <section className="flex h-[38rem] max-h-[80vh] flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card">
+    <section className="relative flex h-[38rem] max-h-[80vh] flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card">
       <header className="flex items-center gap-3 border-b border-line-subtle px-5 py-4 sm:px-6">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary text-on-primary">
           <Sparkles className="h-5 w-5" aria-hidden="true" />
@@ -203,7 +214,7 @@ function Chat({
         )}
       </header>
 
-      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
+      <div ref={scrollRef} onScroll={onHistoryScroll} className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
         {messages.length === 0 && !loading && (
           <EmptyState blockedReason={blockedReason} suggestions={suggestions} onPick={ask} scopeHint={scopeHint ?? scopeHintFor(student)} />
         )}
@@ -216,8 +227,21 @@ function Chat({
         ))}
         {loading && <ThinkingBubble />}
       </div>
+      {awayFromEnd && messages.length > 0 && (
+        <div className="pointer-events-none relative">
+          <button
+            type="button"
+            onClick={toLatest}
+            className="pointer-events-auto absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-primary-fg shadow-card transition hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+          >
+            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" /> К последнему сообщению
+          </button>
+        </div>
+      )}
 
       <form
+        // The page's "Наверх" / "Вниз" buttons move up rather than cover this input.
+        data-scroll-avoid
         className="border-t border-line-subtle bg-page p-3 sm:p-4"
         onSubmit={(event) => {
           event.preventDefault()
