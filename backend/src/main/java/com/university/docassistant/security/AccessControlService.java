@@ -60,6 +60,13 @@ public class AccessControlService {
                 .orElseThrow(() -> ApiException.unauthorized(ErrorCodes.ACCOUNT_NOT_FOUND, "User no longer exists"));
     }
 
+    /** 403 ACCESS_DENIED unless the user's role has {@code permission} at all (no course involved). */
+    public void requirePermission(User user, Permission permission) {
+        if (!Permission.granted(user.getRole(), permission)) {
+            throw ApiException.forbidden(ErrorCodes.ACCESS_DENIED, "Access denied");
+        }
+    }
+
     /** Allowed course ids: enrolled ones for a STUDENT, taught ones for a TEACHER, all of them for ADMIN. */
     public Scope scope(User user) {
         return switch (user.getRole()) {

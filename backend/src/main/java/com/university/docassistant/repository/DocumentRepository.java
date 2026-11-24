@@ -391,6 +391,13 @@ public interface DocumentRepository extends JpaRepository<Document, Long> {
             """)
     long countPendingSuggestions(@Param("courseId") Long courseId);
 
+    /** Dashboard "Подсказок ИИ по неделям": the hints not accepted yet in all of these courses. */
+    @Query("""
+            SELECT COUNT(d) FROM Document d
+            WHERE d.course.id IN :courseIds AND d.weekNumber IS NULL AND d.suggestedWeek IS NOT NULL
+            """)
+    long countPendingSuggestionsInCourses(@Param("courseIds") List<Long> courseIds);
+
     /** The highest week a document of the course is in; null when none has a week. */
     @Query("SELECT MAX(d.weekNumber) FROM Document d WHERE d.course.id = :courseId")
     Integer findMaxWeek(@Param("courseId") Long courseId);

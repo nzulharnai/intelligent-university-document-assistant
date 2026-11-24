@@ -107,6 +107,13 @@ class GradingPostgresTest {
     }
 
     @Test
+    void theDashboardCountsHandedInWorkNotGradedYetOfEnrolledStudents() {
+        // Анна and Борис; not Вера (nothing handed in), Глеб (graded) or Яна (left the course).
+        assertThat(tasks.countToReview(List.of(course.getId()))).isEqualTo(2);
+        assertThat(tasks.countToReview(List.of(-1L))).as("another course").isZero();
+    }
+
+    @Test
     void theProgressLineCountsTheSameStudents() {
         assertThat(tasks.summarizeGrading(lab.getId())).isEqualTo(new GradingSummary(4, 3, 1, 1));
     }

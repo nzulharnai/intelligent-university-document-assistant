@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BadgeCheck, BookOpen, CircleAlert, FileUp, Files, FolderLock, GraduationCap, Hourglass, LockKeyhole, Mail, Plus, ShieldCheck, Sparkles, User } from 'lucide-react'
+import { AlarmClock, ArrowRight, BadgeCheck, BookOpen, CalendarClock, CircleAlert, ClipboardCheck, FileUp, FolderLock, GraduationCap, Hourglass, Mail, Plus, ShieldCheck, Sparkles, User, UserPlus, Users, WandSparkles } from 'lucide-react'
 import api, { describeError } from '../api/axios'
 import ErrorState from '../components/ErrorState'
 import Badge from '../components/ui/Badge'
@@ -9,6 +9,7 @@ import Skeleton from '../components/ui/Skeleton'
 import { linkClass } from '../components/ui/styles'
 import { useAuth } from '../context/AuthContext'
 import { ROLES, ROLE_ADMIN, ROLE_STUDENT, roleLabel } from '../constants/roles'
+import { formatDateTime } from '../utils/dates'
 import Navbar from '../components/Navbar'
 import MyTasks from '../components/MyTasks'
 import UpcomingDeadlines from '../components/UpcomingDeadlines'
@@ -20,19 +21,18 @@ const ASSISTANT_EXAMPLES = {
   ROLE_ADMIN: ['Какие дедлайны на этой неделе?', 'Когда сдавать лабораторную 2?'],
 }
 
-// What each role's dashboard says about access, after the core rule.
-const ACCESS_TEXT = {
-  ROLE_STUDENT: { files: 'Документы ваших курсов', access: 'Только ваши курсы', hint: 'Курсы, на которые вы записаны, и их документы' },
-  ROLE_TEACHER: { files: 'Документы ваших курсов', access: 'Ваши курсы', hint: 'Вы управляете курсами, которые ведёте, и их документами' },
-  ROLE_ADMIN: { files: 'Все документы системы', access: 'Вся система', hint: 'Пользователи, курсы, роли и системный журнал' },
+// The documents quick action names what the role sees.
+const DOCUMENTS_TEXT = {
+  ROLE_STUDENT: 'Документы курсов, на которые вы записаны',
+  ROLE_TEACHER: 'Документы ваших курсов',
+  ROLE_ADMIN: 'Все документы',
 }
 
 export default function Dashboard() {
   const { user } = useAuth()
   const isStudent = user.role === ROLE_STUDENT
   const isAdmin = user.role === ROLE_ADMIN
-  const access = ACCESS_TEXT[user.role] ?? ACCESS_TEXT.ROLE_STUDENT
-  const [documentCount, setDocumentCount] = useState(null) // null while loading, undefined if the request failed
+  const documentsText = DOCUMENTS_TEXT[user.role] ?? DOCUMENTS_TEXT.ROLE_STUDENT
   // A status change in "Мои задачи": shown in "Ближайшие дедлайны" at once, then that list is reloaded.
   const [taskStatuses, setTaskStatuses] = useState({})
   const [deadlinesVersion, setDeadlinesVersion] = useState(0)
@@ -40,16 +40,6 @@ export default function Dashboard() {
     setTaskStatuses((current) => ({ ...current, [task.id]: task.status }))
     setDeadlinesVersion((value) => value + 1)
   }
-
-  useEffect(() => {
-    let cancelled = false
-    api.get('/documents', { params: { size: 1 } })
-      .then(({ data }) => !cancelled && setDocumentCount(data.totalElements))
-      .catch(() => !cancelled && setDocumentCount(undefined))
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   const RoleIcon = ROLES.find((role) => role.value === user.role)?.icon ?? User
   const initials = (user.fullName || user.email)
@@ -95,16 +85,12 @@ export default function Dashboard() {
           </p>
         )}
 
-        <section className="mt-8 grid gap-4 md:grid-cols-3">
-          <StatusCard icon={Files} iconClass="bg-primary-soft text-primary" label="Всего файлов" value={documentCount === null ? '…' : documentCount ?? '—'} description={access.files} />
-          <StatusCard icon={LockKeyhole} iconClass="bg-success-soft text-success" label="Доступ" value={access.access} description={access.hint} />
-          <StatusCard icon={RoleIcon} iconClass="bg-accent-soft text-accent-fg" label="Текущие права доступа" value={roleLabel(user.role)} description="Доступ определяется вашей ролью" />
-        </section>
+        <DashboardCards role={user.role} refreshKey={deadlinesVersion} />
 
         <h2 className="mt-10 text-small font-semibold uppercase tracking-wide text-fg-muted">Быстрые действия</h2>
         <section className="mt-3 grid gap-4 sm:grid-cols-3">
           <QuickAction to="/courses" icon={GraduationCap} title={isAdmin ? 'Все курсы' : 'Мои курсы'} description="Документы, задания и чат с ИИ" />
-          <QuickAction to="/documents" icon={FolderLock} title="Хранилище" description={access.files} />
+          <QuickAction to="/documents" icon={FolderLock} title="Хранилище" description={documentsText} />
           {isStudent ? (
             <QuickAction to="/courses" icon={Plus} title="Записаться на курс" description="По ссылке-приглашению от преподавателя" />
           ) : isAdmin ? (
@@ -273,16 +259,160 @@ function InfoItem({ icon: Icon, label, value }) {
   )
 }
 
-function StatusCard({ icon: Icon, iconClass, label, value, description }) {
+// GET requests whose failure leaves a card with "—" instead of breaking the dashboard.
+function settle(request) {
+  return request.then(({ data }) => data).catch(() => undefined)
+}
+
+const STUDENT_CARDS = (data) => [
+  {
+    key: 'deadline',
+    icon: CalendarClock,
+    iconClass: 'bg-primary-soft text-primary',
+    label: 'Ближайший дедлайн',
+    value: data.upcoming === undefined ? '—' : data.upcoming[0]?.title ?? 'Сроков нет',
+    description: data.upcoming?.[0]
+      ? `до ${formatDateTime(data.upcoming[0].deadline)}${data.upcoming[0].courseCode ? ` · ${data.upcoming[0].courseCode}` : ''}`
+      : 'Ближайших сроков по вашим задачам нет',
+    to: '#my-tasks',
+  },
+  {
+    key: 'overdue',
+    icon: AlarmClock,
+    iconClass: data.summary?.overdue > 0 ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success',
+    label: 'Просрочено',
+    value: data.summary?.overdue ?? '—',
+    description: data.summary?.overdue > 0 ? 'Задачи с прошедшим сроком' : 'Просроченных задач нет',
+    to: '#my-tasks',
+  },
+  {
+    key: 'courses',
+    icon: GraduationCap,
+    iconClass: 'bg-accent-soft text-accent-fg',
+    label: 'Мои курсы',
+    value: data.courses?.totalElements ?? '—',
+    description: 'Курсы, на которые вы записаны',
+    to: '/courses',
+  },
+]
+
+const TEACHER_CARDS = (data) => [
+  {
+    key: 'review',
+    icon: ClipboardCheck,
+    iconClass: data.teacher?.toReview > 0 ? 'bg-warning-soft text-warning' : 'bg-success-soft text-success',
+    label: 'Работ на проверку',
+    value: data.teacher?.toReview ?? '—',
+    description: 'Сданы студентами и ещё не оценены',
+    to: '/courses',
+  },
+  {
+    key: 'weeks',
+    icon: WandSparkles,
+    iconClass: 'bg-primary-soft text-primary',
+    label: 'Подсказок ИИ по неделям',
+    value: data.teacher?.weekSuggestions ?? '—',
+    description: 'Ждут, чтобы вы их приняли или выбрали другую неделю',
+    to: '/courses',
+  },
+  {
+    key: 'courses',
+    icon: GraduationCap,
+    iconClass: 'bg-accent-soft text-accent-fg',
+    label: 'Мои курсы',
+    value: data.teacher?.courses ?? '—',
+    description: 'Курсы, которые вы ведёте',
+    to: '/courses',
+  },
+]
+
+const ADMIN_CARDS = (data) => [
+  {
+    key: 'requests',
+    icon: UserPlus,
+    iconClass: data.requests?.totalElements > 0 ? 'bg-warning-soft text-warning' : 'bg-success-soft text-success',
+    label: 'Заявки на роль преподавателя',
+    value: data.requests?.totalElements ?? '—',
+    description: 'Ждут решения деканата',
+    to: '/admin',
+  },
+  {
+    key: 'users',
+    icon: Users,
+    iconClass: 'bg-primary-soft text-primary',
+    label: 'Пользователи',
+    value: data.stats?.totalUsers ?? '—',
+    description: 'Студенты, преподаватели и деканат',
+    to: '/admin',
+  },
+  {
+    key: 'courses',
+    icon: GraduationCap,
+    iconClass: 'bg-accent-soft text-accent-fg',
+    label: 'Курсы',
+    value: data.stats?.totalCourses ?? '—',
+    description: 'Все курсы университета',
+    to: '/courses',
+  },
+]
+
+/** The three cards of the role: what needs attention now. {@code refreshKey} reloads them (a task status changed). */
+function DashboardCards({ role, refreshKey }) {
+  const [data, setData] = useState(null) // null while loading
+
+  useEffect(() => {
+    let cancelled = false
+    const requests = role === ROLE_STUDENT
+      ? {
+        upcoming: settle(api.get('/tasks/upcoming', { params: { limit: 1 } })),
+        summary: settle(api.get('/tasks/my/summary')),
+        courses: settle(api.get('/courses', { params: { size: 1 } })),
+      }
+      : role === ROLE_ADMIN
+        ? {
+          requests: settle(api.get('/admin/teacher-requests', { params: { page: 0, size: 1 } })),
+          stats: settle(api.get('/admin/stats')),
+        }
+        : { teacher: settle(api.get('/dashboard/teacher-summary')) }
+    Promise.all(Object.entries(requests).map(([key, promise]) => promise.then((value) => [key, value])))
+      .then((entries) => !cancelled && setData(Object.fromEntries(entries)))
+    return () => {
+      cancelled = true
+    }
+  }, [role, refreshKey])
+
+  const cards = data && (role === ROLE_STUDENT ? STUDENT_CARDS : role === ROLE_ADMIN ? ADMIN_CARDS : TEACHER_CARDS)(data)
   return (
-    <div className="rounded-card border border-line bg-surface p-5 shadow-soft">
+    <section aria-label="Главное сейчас" className="mt-8 grid gap-4 md:grid-cols-3">
+      {cards
+        ? cards.map(({ key, ...card }) => <StatusCard key={key} {...card} />)
+        : [0, 1, 2].map((index) => (
+          <div key={index} role={index === 0 ? 'status' : undefined} className="rounded-card border border-line bg-surface p-5 shadow-soft">
+            {index === 0 && <span className="sr-only">Загрузка…</span>}
+            <Skeleton className="h-10 w-10" rounded="rounded-control" />
+            <Skeleton className="mt-4 h-3 w-24" />
+            <Skeleton className="mt-2 h-6 w-16" />
+          </div>
+        ))}
+    </section>
+  )
+}
+
+function StatusCard({ icon: Icon, iconClass, label, value, description, to }) {
+  // "#my-tasks" is on this page: a plain anchor jumps to it.
+  const Tag = to.startsWith('#') ? 'a' : Link
+  return (
+    <Tag
+      {...(to.startsWith('#') ? { href: to } : { to })}
+      className="group block rounded-card border border-line bg-surface p-5 shadow-soft transition hover:border-primary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+    >
       <span className={`flex h-10 w-10 items-center justify-center rounded-control ${iconClass}`}>
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
-      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-fg-muted">{label}</p>
-      <p className="mt-1 text-lg font-semibold tabular-nums text-fg">{value}</p>
-      <p className="mt-1 text-small text-fg-muted">{description}</p>
-    </div>
+      <span className="mt-4 block text-xs font-semibold uppercase tracking-wide text-fg-muted">{label}</span>
+      <span className="mt-1 block break-words text-lg font-semibold tabular-nums text-fg">{value}</span>
+      <span className="mt-1 block text-small text-fg-muted">{description}</span>
+    </Tag>
   )
 }
 

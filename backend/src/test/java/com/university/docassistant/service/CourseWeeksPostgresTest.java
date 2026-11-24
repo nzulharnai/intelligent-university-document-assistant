@@ -196,6 +196,22 @@ class CourseWeeksPostgresTest {
     }
 
     @Test
+    void theDashboardCountsOpenSuggestionsOfTheGivenCoursesOnly() {
+        Course other = persist(Course.builder().title("Другой курс").code("XX").teacher(teacher).build());
+        document("notes.pdf", DocumentCategory.OTHER, DocumentVisibility.COURSE_STUDENTS, null, 3);
+        document("slides.pdf", DocumentCategory.LECTURE, DocumentVisibility.TEACHER_ONLY, null, 4);
+        document("fixed.pdf", DocumentCategory.LECTURE, DocumentVisibility.COURSE_STUDENTS, 1, 2);
+        document("plain.pdf", DocumentCategory.LECTURE, DocumentVisibility.COURSE_STUDENTS, null, null);
+        Document elsewhere = document("other.pdf", DocumentCategory.LECTURE, DocumentVisibility.COURSE_STUDENTS, null, 5);
+        elsewhere.setCourse(other);
+        flushAndClear();
+
+        assertThat(documents.countPendingSuggestionsInCourses(List.of(course.getId()))).isEqualTo(2);
+        assertThat(documents.countPendingSuggestionsInCourses(List.of(course.getId(), other.getId()))).isEqualTo(3);
+        assertThat(documents.countPendingSuggestionsInCourses(List.of(-1L))).isZero();
+    }
+
+    @Test
     void theWeeksCountCannotGoBelowAWeekInUse() {
         document("lecture-10.pdf", DocumentCategory.LECTURE, DocumentVisibility.COURSE_STUDENTS, 10, null);
         Document hinted = document("notes.pdf", DocumentCategory.OTHER, DocumentVisibility.COURSE_STUDENTS, null, 12);

@@ -265,6 +265,14 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             + "FROM Task t JOIN t.user u WHERE t.id = :id")
     Optional<GradingRow> findGradingRowById(@Param("id") Long id);
 
+    /**
+     * Dashboard "Работ на проверку": handed-in work of the courses' assignments that is not graded yet, over the
+     * students still enrolled (as the grading page counts them).
+     */
+    @Query("SELECT COUNT(t) FROM Task t WHERE t.assignment.course.id IN :courseIds AND t.submittedAt IS NOT NULL"
+            + " AND t.status <> com.university.docassistant.entity.TaskStatus.GRADED AND " + ENROLLED)
+    long countToReview(@Param("courseIds") List<Long> courseIds);
+
     /** Counts for the progress line, over the same students as {@link #findGradingRows}. */
     @Query("""
             SELECT new com.university.docassistant.dto.GradingDtos$GradingSummary(
