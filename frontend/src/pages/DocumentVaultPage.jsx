@@ -282,7 +282,7 @@ function DocumentRow({ doc, busy, onDownload, onDelete, onUpdated }) {
           </Link>
           {doc.hasExtractedText && (
             <Link to={`/documents/${doc.id}?tab=chat`} className={`${actionClass} border-primary/40 text-primary-fg hover:bg-primary-soft`}>
-              <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" /> Чат с ИИ
+              <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" /> Вопрос ИИ
             </Link>
           )}
           {!isOriginalRestricted(doc) && (
@@ -327,7 +327,7 @@ function DocumentCard({ doc, busy, onDownload, onDelete, onUpdated }) {
       </Link>
       <div className="mt-2 flex flex-wrap justify-end gap-2">
         {doc.hasExtractedText && (
-          <Link to={`/documents/${doc.id}?tab=chat`} aria-label="Чат с ИИ" title="Чат с ИИ" className={`${iconActionClass} border-primary/40 text-primary-fg hover:bg-primary-soft`}>
+          <Link to={`/documents/${doc.id}?tab=chat`} aria-label="Вопрос ИИ по документу" title="Вопрос ИИ по документу" className={`${iconActionClass} border-primary/40 text-primary-fg hover:bg-primary-soft`}>
             <MessageSquareText className="h-4 w-4" />
           </Link>
         )}

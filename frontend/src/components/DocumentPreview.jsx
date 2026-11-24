@@ -92,7 +92,7 @@ function MetadataCard({ doc, format, error }) {
           {error || 'Предпросмотр доступен для PDF и изображений'}
         </p>
         <p className="mt-1 text-xs text-fg-muted">
-          Скачайте файл или задайте вопрос по его тексту во вкладке «Чат с ИИ».
+          Скачайте файл или задайте вопрос по его тексту во вкладке «Вопрос ИИ».
         </p>
       </div>
       <dl className="mx-auto mt-6 grid max-w-2xl gap-3 sm:grid-cols-3">

@@ -9,8 +9,8 @@ export default function CourseChat({ course }) {
     <AiChat
       endpoint="/ai/ask"
       courseId={course.id}
-      title="Задать вопрос по курсу"
-      subtitle={`Поиск по всем доступным вам документам курса «${course.title}»`}
+      title="Вопрос ИИ по этому курсу"
+      subtitle={`Только документы и задания курса «${course.title}»`}
       placeholder="Например: какие темы будут на экзамене?"
       suggestions={SUGGESTIONS}
       showDocuments

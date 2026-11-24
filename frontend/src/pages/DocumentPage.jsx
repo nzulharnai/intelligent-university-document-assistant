@@ -29,7 +29,7 @@ const TABS = [
   { id: 'preview', label: 'Просмотр', icon: Eye },
   { id: 'text', label: 'Текст', icon: FileText },
   { id: 'analysis', label: 'Анализ ИИ и задачи', icon: Sparkles },
-  { id: 'chat', label: 'Чат с ИИ', icon: MessageSquareText },
+  { id: 'chat', label: 'Вопрос ИИ', icon: MessageSquareText },
 ]
 
 // Where the document was opened from (state.from of the link): a course page, the dashboard or the vault.

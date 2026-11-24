@@ -8,7 +8,7 @@ export default function DocumentChat({ doc, onShowSource }) {
   return (
     <AiChat
       endpoint={`/documents/${doc.id}/ask`}
-      title="Чат с ИИ по документу"
+      title="Вопрос ИИ по этому документу"
       subtitle={doc.originalFileName}
       placeholder="Например: когда сдавать лабораторную работу 2?"
       suggestions={SUGGESTIONS}

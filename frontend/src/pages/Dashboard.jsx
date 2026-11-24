@@ -10,11 +10,15 @@ import { linkClass } from '../components/ui/styles'
 import { useAuth } from '../context/AuthContext'
 import { ROLES, ROLE_ADMIN, ROLE_STUDENT, roleLabel } from '../constants/roles'
 import Navbar from '../components/Navbar'
-import AiChat from '../components/AiChat'
 import MyTasks from '../components/MyTasks'
 import UpcomingDeadlines from '../components/UpcomingDeadlines'
 
-const CHAT_SUGGESTIONS = ['Какие дедлайны на этой неделе?', 'Какие лабораторные нужно сдать?', 'Как выставляется итоговая оценка?']
+// Examples on the "Спросить ИИ-ассистента" card: questions the assistant answers from assignments and tasks.
+const ASSISTANT_EXAMPLES = {
+  ROLE_STUDENT: ['Какие дедлайны на этой неделе?', 'Какие у меня пропущенные задания?'],
+  ROLE_TEACHER: ['Какие дедлайны на этой неделе?', 'Когда сдавать лабораторную 2?'],
+  ROLE_ADMIN: ['Какие дедлайны на этой неделе?', 'Когда сдавать лабораторную 2?'],
+}
 
 // What each role's dashboard says about access, after the core rule.
 const ACCESS_TEXT = {
@@ -98,10 +102,9 @@ export default function Dashboard() {
         </section>
 
         <h2 className="mt-10 text-small font-semibold uppercase tracking-wide text-fg-muted">Быстрые действия</h2>
-        <section className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-3 grid gap-4 sm:grid-cols-3">
           <QuickAction to="/courses" icon={GraduationCap} title={isAdmin ? 'Все курсы' : 'Мои курсы'} description="Документы, задания и чат с ИИ" />
           <QuickAction to="/documents" icon={FolderLock} title="Хранилище" description={access.files} />
-          <QuickAction to="/assistant" icon={Sparkles} title="ИИ-ассистент" description="Вопросы по всем вашим курсам обычным языком" />
           {isStudent ? (
             <QuickAction to="/courses" icon={Plus} title="Записаться на курс" description="По ссылке-приглашению от преподавателя" />
           ) : isAdmin ? (
@@ -118,28 +121,18 @@ export default function Dashboard() {
               <MyTasks onStatusChanged={onTaskStatusChanged} />
             </div>
             <div className="space-y-6">
+              <AskAssistantCard role={user.role} />
               <MyCourses title="Мои курсы" empty="Вы пока не записаны ни на один курс." />
-              <AiChat
-                endpoint="/ai/ask"
-                title="Чат с ИИ по моим курсам"
-                subtitle="Ответы только по документам курсов, на которые вы записаны"
-                placeholder="Например: когда сдавать Practice 04?"
-                suggestions={CHAT_SUGGESTIONS}
-                showDocuments
-              />
             </div>
           </div>
-        ) : !isAdmin && (
+        ) : isAdmin ? (
+          <div className="mt-10">
+            <AskAssistantCard role={user.role} />
+          </div>
+        ) : (
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <MyCourses title="Мои курсы" empty="Вы пока не ведёте курсов. Создайте курс на странице «Курсы»." />
-            <AiChat
-              endpoint="/ai/ask"
-              title="Чат с ИИ по моим курсам"
-              subtitle="Поиск по документам курсов, которые вы ведёте"
-              placeholder="Например: какие темы в силлабусе?"
-              suggestions={CHAT_SUGGESTIONS}
-              showDocuments
-            />
+            <AskAssistantCard role={user.role} />
           </div>
         )}
 
@@ -227,6 +220,42 @@ function MyCourses({ title, empty }) {
         </ul>
       )}
     </section>
+  )
+}
+
+/** The one way into the AI assistant from the dashboard: the chat itself lives on /assistant. */
+function AskAssistantCard({ role }) {
+  const examples = ASSISTANT_EXAMPLES[role] ?? ASSISTANT_EXAMPLES.ROLE_STUDENT
+  return (
+    <Link
+      to="/assistant"
+      className="group block rounded-card border border-primary/30 bg-gradient-to-br from-primary-soft via-surface to-accent-soft p-5 shadow-card transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring sm:p-6"
+    >
+      <span className="flex items-start gap-4">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-primary text-on-primary shadow-soft">
+          <Sparkles className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-semibold text-fg">Спросить ИИ-ассистента</span>
+          <span className="mt-1 block text-sm text-fg-secondary">
+            {role === ROLE_STUDENT
+              ? 'Вопросы обычным языком по документам и заданиям ваших курсов и по вашим задачам. В ответе — ссылки на источники.'
+              : 'Вопросы обычным языком по документам и заданиям ваших курсов. В ответе — ссылки на источники.'}
+          </span>
+        </span>
+      </span>
+      <span className="mt-4 flex flex-wrap gap-2" aria-hidden="true">
+        {examples.map((example) => (
+          <span key={example} className="rounded-full border border-primary/25 bg-surface px-3 py-1 text-xs font-medium text-primary-fg">
+            «{example}»
+          </span>
+        ))}
+      </span>
+      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-fg">
+        Открыть ИИ-ассистента
+        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+      </span>
+    </Link>
   )
 }
 
