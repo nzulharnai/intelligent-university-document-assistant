@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom'
 import { AlertTriangle, ArrowRight, Bot, CalendarClock, ChevronDown, ClipboardList, FileText, GraduationCap, Info, ListChecks, Loader2, Quote, RotateCw, SearchX, SendHorizontal, Sparkles, TextSearch, User } from 'lucide-react'
 import api, { describeError } from '../api/axios'
 import { useToast } from '../context/ToastContext'
+import { useAuth } from '../context/AuthContext'
+import { ROLE_STUDENT } from '../constants/roles'
 import useAiStatus from '../hooks/useAiStatus'
 import { formatDateTime } from '../utils/dates'
 import { fragmentLink } from '../utils/fragments'
@@ -30,6 +32,11 @@ const TASK_STATE_LABELS = {
   CLOSED: 'Задание закрыто',
 }
 
+// What the AI answers from (the backend prompt: document fragments, current assignments, a student's own tasks).
+const scopeHintFor = (student) => (student
+  ? 'ИИ отвечает по документам и заданиям ваших курсов и по вашим задачам. Под ответом видно, откуда он взят.'
+  : 'ИИ отвечает по документам и заданиям ваших курсов. Под ответом видно, откуда он взят.')
+
 // The saved conversation is gone or full: the next question starts a new one.
 const CONVERSATION_RESET_CODES = new Set(['CONVERSATION_NOT_FOUND', 'CONVERSATION_FULL'])
 
@@ -56,11 +63,13 @@ function messagesOf(turns) {
  * @param conversation   optional saved conversation to continue: { id, turns } (remount the chat to switch)
  * @param onConversation optional (id) => called when the backend saved the first question in a new conversation
  * @param onAnswered     optional () => called after every answer (e.g. to refresh the history or the limits)
+ * @param scopeHint      optional text of the empty chat: what the AI answers from
  */
 export default function AiChat({
   endpoint, courseId, title, subtitle, placeholder, suggestions = [], showDocuments = false, disabledReason,
-  sourceAction, conversation, onConversation, onAnswered,
+  sourceAction, conversation, onConversation, onAnswered, scopeHint,
 }) {
+  const { user } = useAuth()
   const aiAvailable = useAiStatus()
   const { notifyError } = useToast()
   const [messages, setMessages] = useState(() => messagesOf(conversation?.turns))
@@ -142,7 +151,7 @@ export default function AiChat({
 
       <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
         {messages.length === 0 && !loading && (
-          <EmptyState blockedReason={blockedReason} suggestions={suggestions} onPick={ask} />
+          <EmptyState blockedReason={blockedReason} suggestions={suggestions} onPick={ask} scopeHint={scopeHint ?? scopeHintFor(user?.role === ROLE_STUDENT)} />
         )}
         {messages.map((message) => (
           message.role === 'user'
@@ -195,7 +204,7 @@ export default function AiChat({
   )
 }
 
-function EmptyState({ blockedReason, suggestions, onPick }) {
+function EmptyState({ blockedReason, suggestions, onPick, scopeHint }) {
   if (blockedReason) {
     return (
       <div className="mx-auto mt-8 flex max-w-sm flex-col items-center text-center">
@@ -211,10 +220,8 @@ function EmptyState({ blockedReason, suggestions, onPick }) {
       <span className="flex h-12 w-12 items-center justify-center rounded-card bg-primary-soft text-primary-fg">
         <Bot className="h-6 w-6" />
       </span>
-      <p className="mt-3 text-sm font-medium text-fg">Задайте вопрос по содержанию</p>
-      <p className="mt-1 text-xs text-fg-muted">
-        ИИ отвечает только по тексту документов и указывает фрагменты-источники.
-      </p>
+      <p className="mt-3 text-sm font-medium text-fg">Задайте вопрос обычным языком</p>
+      <p className="mt-1 text-xs text-fg-muted">{scopeHint}</p>
       {suggestions.length > 0 && (
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {suggestions.map((suggestion) => (
@@ -331,12 +338,7 @@ function AnswerBubble({ message, showDocuments, sourceAction }) {
             <SearchX className="h-3 w-3" aria-hidden="true" /> Не найдено в документах
           </p>
         )}
-        <div className={`rounded-card rounded-tl-sm border px-4 py-2.5 text-sm leading-6 ${
-          message.hasAnswer
-            ? 'border-line bg-page-alt text-fg'
-            : 'border-line bg-surface italic text-fg-muted'
-        }`}
-        >
+        <div className="rounded-card rounded-tl-sm border border-line bg-page-alt px-4 py-2.5 text-sm leading-6 text-fg">
           <MarkdownText
             text={message.answer}
             renderText={(text, key) => (

@@ -12,6 +12,7 @@ export default function DocumentChat({ doc, onShowSource }) {
       subtitle={doc.originalFileName}
       placeholder="Например: когда сдавать лабораторную работу 2?"
       suggestions={SUGGESTIONS}
+      scopeHint="ИИ отвечает по тексту этого документа и найденным в нём заданиям. Под ответом видно, из какого фрагмента он взят."
       disabledReason={doc.hasExtractedText ? undefined : 'В документе нет распознанного текста — ИИ не сможет ответить по нему.'}
       sourceAction={onShowSource && ((source) => (
         <button
