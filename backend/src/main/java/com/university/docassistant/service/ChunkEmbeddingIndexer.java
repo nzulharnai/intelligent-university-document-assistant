@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * </ul>
  * Chunks are read in batches by id; the vector comes from the chunk's content, which is cut from masked_text, so no
  * personal data is embedded either. Progress goes to the log, and at the end how many chunks have embeddings.
- * Without the model (OnnxTextEmbedder.load() false) nothing runs and Q&A stays full-text only.
+ * Without the model (TextEmbedder.load() false) nothing runs and Q&A stays full-text only.
  */
 @Slf4j
 @Component
@@ -36,14 +36,14 @@ public class ChunkEmbeddingIndexer {
     private static final int MAX_FAILED_BATCHES_IN_A_ROW = 3;
 
     private final JdbcTemplate jdbc;
-    private final OnnxTextEmbedder embedder;
+    private final TextEmbedder embedder;
     private final TaskExecutor executor;
     private final int batchSize;
     private final AtomicBoolean running = new AtomicBoolean();
     private final AtomicBoolean requested = new AtomicBoolean();
     private final AtomicBoolean firstRun = new AtomicBoolean(true);
 
-    public ChunkEmbeddingIndexer(JdbcTemplate jdbc, OnnxTextEmbedder embedder,
+    public ChunkEmbeddingIndexer(JdbcTemplate jdbc, TextEmbedder embedder,
                                  @Qualifier(AsyncConfig.EMBEDDING_EXECUTOR) TaskExecutor executor,
                                  @Value("${app.embedding.batch-size:32}") int batchSize) {
         this.jdbc = jdbc;

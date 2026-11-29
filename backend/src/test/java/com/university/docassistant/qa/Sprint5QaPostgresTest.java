@@ -31,6 +31,8 @@ import com.university.docassistant.repository.UserRepository;
 import com.university.docassistant.security.AccessControlService;
 import com.university.docassistant.security.JoinAttemptLimiter;
 import com.university.docassistant.service.AiClientService;
+import com.university.docassistant.service.OnnxTextEmbedder;
+import com.university.docassistant.service.SemanticChunkSearch;
 import com.university.docassistant.service.AssignmentEvents;
 import com.university.docassistant.service.AssignmentService;
 import com.university.docassistant.service.AuditService;
@@ -110,7 +112,8 @@ import static org.mockito.Mockito.when;
 @Import({JpaSettings.class, Sprint5QaPostgresTest.Fixed.class, AccessControlService.class, AuditService.class,
         DocumentPrivacyService.class, AssignmentService.class, AssignmentEvents.class, NotificationService.class,
         NotificationEvents.class, JoinAttemptLimiter.class, DocumentService.class, DocumentChunkService.class,
-        DocumentChunker.class, DocumentQnaService.class, CourseWeekService.class, CourseWeekPlanService.class,
+        DocumentChunker.class, DocumentQnaService.class, SemanticChunkSearch.class, OnnxTextEmbedder.class,
+        CourseWeekService.class, CourseWeekPlanService.class,
         WeekSuggestionService.class})
 class Sprint5QaPostgresTest {
 

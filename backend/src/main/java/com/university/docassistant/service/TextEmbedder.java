@@ -10,6 +10,11 @@ import java.util.Optional;
  */
 public interface TextEmbedder {
 
+    /** Prepares the model if needed (slow: call it in the background) and returns {@link #isReady()}. Never throws. */
+    default boolean load() {
+        return isReady();
+    }
+
     /** The model is loaded and can embed; false means search is full-text only. */
     boolean isReady();
 

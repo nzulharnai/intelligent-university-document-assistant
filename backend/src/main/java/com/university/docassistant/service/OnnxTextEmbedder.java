@@ -43,6 +43,7 @@ public class OnnxTextEmbedder implements TextEmbedder {
     }
 
     /** Loads the model once; later calls return the first outcome. Never throws. */
+    @Override
     public synchronized boolean load() {
         if (loadAttempted) {
             return model != null;
