@@ -13,3 +13,6 @@ node_modules/
 backend/uploads/
 
 *.log
+
+# Embedding model for semantic search (scripts/download-model.*): ~470 MB, never committed
+backend/models/
