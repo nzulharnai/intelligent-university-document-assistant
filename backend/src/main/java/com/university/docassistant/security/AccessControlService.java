@@ -67,6 +67,16 @@ public class AccessControlService {
         }
     }
 
+    /**
+     * 403 ACCESS_DENIED unless the user may manage the whole system (ADMIN, the dean's office); a refusal is written
+     * to the journal as ACCESS_DENIED with {@code attempt}. For the journal of actions (US-19) and similar pages.
+     */
+    public void requireSystemAdmin(User user, String attempt) {
+        if (!Permission.granted(user.getRole(), Permission.MANAGE_SYSTEM)) {
+            throw deny(user, attempt, ErrorCodes.ACCESS_DENIED, "Access denied");
+        }
+    }
+
     /** Allowed course ids: enrolled ones for a STUDENT, taught ones for a TEACHER, all of them for ADMIN. */
     public Scope scope(User user) {
         return switch (user.getRole()) {
