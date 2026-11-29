@@ -72,9 +72,10 @@ public class GradingService {
         BigDecimal score = validScore(request.score(), target.maxScore());
         String feedback = request.feedback() == null || request.feedback().isBlank() ? null : request.feedback().strip();
         taskRepository.grade(taskId, score, feedback, LocalDateTime.now(clock), grader);
-        auditService.record(grader.getEmail(), AuditService.TASK_GRADED, "Task " + taskId + " of "
+        auditService.record(grader.getEmail(), AuditService.GRADE_SET, "Task " + taskId + " of "
                 + target.studentEmail() + " (assignment " + target.assignmentId() + "): "
-                + scoreText(target.status() == TaskStatus.GRADED ? target.score() : null) + " -> " + scoreText(score));
+                + scoreText(target.status() == TaskStatus.GRADED ? target.score() : null) + " -> " + scoreText(score),
+                AuditTarget.task(taskId, target.courseId()));
         log.info("User {} graded task {} of assignment {}: {}", grader.getEmail(), taskId, target.assignmentId(), score);
         notificationEvents.taskGraded(taskId);
         return view(taskId);
@@ -90,9 +91,10 @@ public class GradingService {
         if (target.status() == TaskStatus.GRADED) {
             TaskStatus back = target.submittedAt() != null ? TaskStatus.SUBMITTED : TaskStatus.PENDING;
             taskRepository.clearGrade(taskId, back);
-            auditService.record(user.getEmail(), AuditService.TASK_UNGRADED, "Task " + taskId + " of "
+            auditService.record(user.getEmail(), AuditService.GRADE_REMOVED, "Task " + taskId + " of "
                     + target.studentEmail() + " (assignment " + target.assignmentId() + "): "
-                    + scoreText(target.score()) + " removed, back to " + back);
+                    + scoreText(target.score()) + " removed, back to " + back,
+                    AuditTarget.task(taskId, target.courseId()));
             log.info("User {} took back the grade of task {}", user.getEmail(), taskId);
         }
         return view(taskId);

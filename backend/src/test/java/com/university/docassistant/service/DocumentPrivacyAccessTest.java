@@ -136,7 +136,7 @@ class DocumentPrivacyAccessTest {
             assertForbidden(() -> service.download(50L, "student@uni.kz"), ErrorCodes.PII_ORIGINAL_RESTRICTED);
 
             verify(storage, never()).load(anyString());
-            verify(audit, never()).record(anyString(), eq(AuditService.PII_ORIGINAL_VIEWED), anyString());
+            verify(audit, never()).record(anyString(), eq(AuditService.PII_ORIGINAL_VIEWED), anyString(), any());
         }
 
         @Test
@@ -144,8 +144,8 @@ class DocumentPrivacyAccessTest {
             service.setOriginalAllowedForStudents(50L, true, "teacher@uni.kz");
 
             assertThat(service.download(50L, "student@uni.kz").document()).isSameAs(document);
-            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.PII_ORIGINAL_ALLOWED), contains("Document 50"));
-            verify(audit).record(eq("student@uni.kz"), eq(AuditService.PII_ORIGINAL_VIEWED), contains("download"));
+            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.PII_ORIGINAL_ALLOWED), contains("Document 50"), any());
+            verify(audit).record(eq("student@uni.kz"), eq(AuditService.PII_ORIGINAL_VIEWED), contains("download"), any());
             // The text stays masked for students even then.
             assertThat(service.text(50L, "student@uni.kz").text()).doesNotContain(IIN);
         }
@@ -156,7 +156,7 @@ class DocumentPrivacyAccessTest {
             service.setOriginalAllowedForStudents(50L, false, "teacher@uni.kz");
 
             assertForbidden(() -> service.download(50L, "student@uni.kz"), ErrorCodes.PII_ORIGINAL_RESTRICTED);
-            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.PII_ORIGINAL_DENIED), anyString());
+            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.PII_ORIGINAL_DENIED), anyString(), any());
         }
 
         @Test
@@ -175,7 +175,7 @@ class DocumentPrivacyAccessTest {
             service.view(50L, "student@uni.kz");
 
             verify(storage).load("stored");
-            verify(audit, never()).record(anyString(), eq(AuditService.PII_ORIGINAL_VIEWED), anyString());
+            verify(audit, never()).record(anyString(), eq(AuditService.PII_ORIGINAL_VIEWED), anyString(), any());
         }
 
         @Test
@@ -203,7 +203,7 @@ class DocumentPrivacyAccessTest {
             assertThat(text.masked()).isFalse();
             assertThat(text.text()).isEqualTo(ORIGINAL);
             ArgumentCaptor<String> details = ArgumentCaptor.forClass(String.class);
-            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.PII_ORIGINAL_VIEWED), details.capture());
+            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.PII_ORIGINAL_VIEWED), details.capture(), any());
             assertThat(details.getValue()).contains("Document 50", "view", "IIN,PHONE");
         }
 
@@ -211,7 +211,7 @@ class DocumentPrivacyAccessTest {
         void adminDownloadIsAuditedToo() {
             service.download(50L, "dean@uni.kz");
 
-            verify(audit).record(eq("dean@uni.kz"), eq(AuditService.PII_ORIGINAL_VIEWED), contains("download"));
+            verify(audit).record(eq("dean@uni.kz"), eq(AuditService.PII_ORIGINAL_VIEWED), contains("download"), any());
         }
     }
 
@@ -245,7 +245,7 @@ class DocumentPrivacyAccessTest {
                     mock(com.university.docassistant.repository.AssignmentRepository.class),
                     mock(com.university.docassistant.repository.TaskRepository.class), access, ai,
                     new AiProperties(true, "k", "m", "http://x", Duration.ofSeconds(1), Duration.ofSeconds(1), 1, 1, 1, 2, 1),
-                    privacy, java.time.Clock.systemUTC());
+                    privacy, java.time.Clock.systemUTC(), mock(AuditService.class));
             document.setTextSnippet(DocumentParserService.snippet(document.getMaskedText()));
             when(viewable.getViewable(50L, "student@uni.kz")).thenReturn(document);
             when(ai.isConfigured()).thenReturn(true);
@@ -315,7 +315,7 @@ class DocumentPrivacyAccessTest {
                     mock(com.university.docassistant.repository.AssignmentRepository.class),
                     mock(com.university.docassistant.repository.TaskRepository.class), access, ai,
                     new AiProperties(true, "k", "m", "http://x", Duration.ofSeconds(1), Duration.ofSeconds(1), 1, 1, 1, 2, 1),
-                    privacy, java.time.Clock.systemUTC());
+                    privacy, java.time.Clock.systemUTC(), mock(AuditService.class));
             when(viewable.getViewable(eq(50L), anyString())).thenReturn(document);
             when(ai.isConfigured()).thenReturn(true);
             when(ai.chat(anyString(), anyString())).thenReturn(Optional.of("Ответ [" + NAME + ", фрагмент 1]"));

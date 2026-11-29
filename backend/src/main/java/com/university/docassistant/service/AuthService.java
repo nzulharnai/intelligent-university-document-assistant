@@ -139,6 +139,8 @@ public class AuthService {
         userRepository.save(user);
 
         log.info("Email verified for {}", user.getEmail());
+        auditService.record(user.getEmail(), AuditService.LOGIN_SUCCESS, "after e-mail verification",
+                AuditTarget.user(user.getId()));
         return toAuthResponse(user, jwtTokenProvider.generateToken(user.getEmail(), user.getRole()));
     }
 
@@ -184,11 +186,11 @@ public class AuthService {
         // which addresses are registered. Both count as failures.
         User user = userRepository.findByEmail(email).orElse(null);
         if (user == null) {
-            throw failedLogin(email, clientIp, invalidCredentials());
+            throw failedLogin(email, clientIp, "unknown e-mail", invalidCredentials());
         }
 
         if (user.getPassword() == null) {
-            throw failedLogin(email, clientIp,
+            throw failedLogin(email, clientIp, "a Google account tried with a password",
                     ApiException.badRequest(ErrorCodes.LOGIN_USE_GOOGLE, "Этот аккаунт зарегистрирован через Google. Войдите через Google."));
         }
 
@@ -196,14 +198,17 @@ public class AuthService {
         try {
             authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, request.password()));
         } catch (BadCredentialsException ex) {
-            throw failedLogin(email, clientIp, invalidCredentials());
+            throw failedLogin(email, clientIp, "wrong password", invalidCredentials());
         }
         loginAttemptLimiter.recordSuccess(email, clientIp);
 
         if (!user.isEmailVerified()) {
+            auditService.record(email, AuditService.LOGIN_FAILED, "e-mail not verified", AuditTarget.user(user.getId()),
+                    clientIp);
             throw new ApiException(HttpStatus.FORBIDDEN, EMAIL_NOT_VERIFIED, ErrorCodes.EMAIL_NOT_VERIFIED, null);
         }
 
+        auditService.record(email, AuditService.LOGIN_SUCCESS, "password", AuditTarget.user(user.getId()), clientIp);
         return toAuthResponse(user, jwtTokenProvider.generateToken(user.getEmail(), user.getRole()));
     }
 
@@ -300,19 +305,21 @@ public class AuthService {
 
     /**
      * Counts the failure and returns what to throw: {@code error} normally, 429 when this very failure locked the
-     * pair or the IP (the password was wrong, so this tells no more than the next attempt would). Lockouts are
-     * audited; ordinary failures are not.
+     * pair or the IP (the password was wrong, so this tells no more than the next attempt would). An ordinary
+     * failure is audited as LOGIN_FAILED with {@code reason}, the one that locks as LOGIN_LOCKED.
      */
-    private ApiException failedLogin(String email, String clientIp, ApiException error) {
+    private ApiException failedLogin(String email, String clientIp, String reason, ApiException error) {
         LoginAttemptLimiter.Outcome outcome = loginAttemptLimiter.recordFailure(email, clientIp);
         if (outcome == LoginAttemptLimiter.Outcome.COUNTED) {
+            auditService.record(email, AuditService.LOGIN_FAILED, reason, AuditTarget.NONE, clientIp);
             return error;
         }
         boolean ipLocked = outcome == LoginAttemptLimiter.Outcome.IP_LOCKED;
         auditService.record(email, AuditService.LOGIN_LOCKED, (ipLocked
                 ? "IP " + clientIp + " blocked after " + LoginAttemptLimiter.IP_MAX_FAILURES + " failed logins"
                 : "Email blocked from IP " + clientIp + " after " + LoginAttemptLimiter.PAIR_MAX_FAILURES
-                        + " failed logins") + " within " + LoginAttemptLimiter.WINDOW.toMinutes() + " min");
+                        + " failed logins") + " within " + LoginAttemptLimiter.WINDOW.toMinutes() + " min",
+                AuditTarget.NONE, clientIp);
         log.warn("Login {} blocked for {} min after repeated failures (email {}, IP {})",
                 ipLocked ? "from IP" : "for email and IP", LoginAttemptLimiter.BLOCK.toMinutes(), email, clientIp);
         return tooManyLoginAttempts(LoginAttemptLimiter.BLOCK.toSeconds());

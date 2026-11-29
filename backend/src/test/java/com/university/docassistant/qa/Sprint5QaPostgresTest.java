@@ -31,6 +31,7 @@ import com.university.docassistant.repository.UserRepository;
 import com.university.docassistant.security.AccessControlService;
 import com.university.docassistant.security.JoinAttemptLimiter;
 import com.university.docassistant.service.AiClientService;
+import com.university.docassistant.support.AuditLogTestSupport;
 import com.university.docassistant.service.OnnxTextEmbedder;
 import com.university.docassistant.service.SemanticChunkSearch;
 import com.university.docassistant.service.AssignmentEvents;
@@ -233,8 +234,10 @@ class Sprint5QaPostgresTest {
 
     @AfterEach
     void tearDown() {
-        jdbc.execute("TRUNCATE notifications, task_submissions, tasks, assignments, document_chunks, course_weeks, "
-                + "documents, course_students, courses, audit_log, users RESTART IDENTITY CASCADE");
+        // audit_log is append-only in the application: emptied with its triggers off, in tests only.
+        AuditLogTestSupport.withoutAppendOnlyTriggers(jdbc, () -> jdbc.execute("TRUNCATE notifications, "
+                + "task_submissions, tasks, assignments, document_chunks, course_weeks, documents, course_students, "
+                + "courses, audit_log, users RESTART IDENTITY CASCADE"));
     }
 
     @Nested

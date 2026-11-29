@@ -315,13 +315,16 @@ public interface DocumentRepository extends JpaRepository<Document, Long> {
      * What background classification needs from a document, without loading the entity and its associations.
      * {@code maskedText} is the copy without personal data (US-09).
      */
-    record ClassificationSource(Long id, String originalFileName, String maskedText, String ownerEmail) {
+    record ClassificationSource(Long id, String originalFileName, String maskedText, String ownerEmail, Long courseId) {
+        public ClassificationSource(Long id, String originalFileName, String maskedText, String ownerEmail) {
+            this(id, originalFileName, maskedText, ownerEmail, null);
+        }
     }
 
     @Query("""
             SELECT new com.university.docassistant.repository.DocumentRepository$ClassificationSource(
-                d.id, d.originalFileName, d.maskedText, o.email)
-            FROM Document d JOIN d.owner o WHERE d.id = :id
+                d.id, d.originalFileName, d.maskedText, o.email, c.id)
+            FROM Document d JOIN d.owner o LEFT JOIN d.course c WHERE d.id = :id
             """)
     Optional<ClassificationSource> findClassificationSource(@Param("id") Long id);
 

@@ -122,7 +122,7 @@ class DocumentOcrReviewTest {
 
             verify(documents).updateClassification(ID, DocumentCategory.LECTURE, DocumentType.LECTURE, AiStatus.MANUAL);
             verify(classifier).clearResult(ID); // The old AI result no longer matches.
-            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.DOCUMENT_CATEGORY_SET), contains("LECTURE"));
+            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.DOCUMENT_CATEGORY_SET), contains("LECTURE"), any());
             verify(analysis, never()).analyzeAndCreateTasksAsync(any());
         }
 
@@ -183,7 +183,7 @@ class DocumentOcrReviewTest {
             verify(documents).setAiStatus(ID, AiStatus.PENDING);
             verify(processing).processAsync(ID); // The job runs OCR first, then classifies.
             verify(processing, never()).ocrAsync(any());
-            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.OCR_RETRY_REQUESTED), contains("classified again"));
+            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.OCR_RETRY_REQUESTED), contains("classified again"), any());
         }
 
         @Test
@@ -219,7 +219,7 @@ class DocumentOcrReviewTest {
         void studentCannotRetry() {
             assertStatus(() -> service.retryOcr(ID, "student@uni.kz"), HttpStatus.FORBIDDEN, null);
             verify(documents, never()).changeOcrStatus(anyLong(), any(), any());
-            verify(audit, never()).record(anyString(), eq(AuditService.OCR_RETRY_REQUESTED), anyString());
+            verify(audit, never()).record(anyString(), eq(AuditService.OCR_RETRY_REQUESTED), anyString(), any());
         }
     }
 }

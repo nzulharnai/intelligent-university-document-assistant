@@ -86,7 +86,7 @@ class AssignmentDuplicateTest {
         assertThat(created).allSatisfy(assignment -> assertThat(assignment.getSourceDocument().getId()).isEqualTo(50L));
         verify(tasks).fanOut(10L);
         verify(events).published(10L, "Algorithms", List.of("Лаб. 1", "Лаб. 2"));
-        verify(audit).record(isNull(), eq(AuditService.ASSIGNMENT_PUBLISHED), anyString());
+        verify(audit).record(isNull(), eq(AuditService.ASSIGNMENT_PUBLISHED), anyString(), any());
     }
 
     @Test
@@ -96,7 +96,7 @@ class AssignmentDuplicateTest {
 
         assertThat(analyze(item("Лаб. работа 1", OCT_20.withHour(23).withMinute(59)))).isEmpty();
         verify(events, never()).published(anyLong(), anyString(), any());
-        verify(audit, never()).record(any(), eq(AuditService.ASSIGNMENT_PUBLISHED), anyString());
+        verify(audit, never()).record(any(), eq(AuditService.ASSIGNMENT_PUBLISHED), anyString(), any());
     }
 
     @Test

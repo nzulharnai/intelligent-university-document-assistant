@@ -139,7 +139,7 @@ class DocumentReviewVisibilityTest {
             }
             verify(storage, never()).load(anyString());
             verify(audit, org.mockito.Mockito.atLeastOnce()).record(eq("student@uni.kz"),
-                    eq(AuditService.ACCESS_DENIED), contains("scan not checked for personal data"));
+                    eq(AuditService.ACCESS_DENIED), contains("scan not checked for personal data"), any());
         }
 
         @Test
@@ -175,14 +175,14 @@ class DocumentReviewVisibilityTest {
 
             assertThat(service.download(50L, "student@uni.kz").document()).isSameAs(document);
             verify(audit).record(eq("student@uni.kz"), eq(AuditService.PII_ORIGINAL_VIEWED),
-                    contains("scan not checked for personal data"));
+                    contains("scan not checked for personal data"), any());
         }
 
         @Test
         void teacherAndAdminOpenItAndSeeTheFlag() {
             assertThat(service.view(50L, "teacher@uni.kz").document()).isSameAs(document);
             assertThat(service.download(50L, "dean@uni.kz").document()).isSameAs(document);
-            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.PII_ORIGINAL_VIEWED), contains("view"));
+            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.PII_ORIGINAL_VIEWED), contains("view"), any());
 
             assertThat(service.get(50L, "teacher@uni.kz").piiUnknown()).isTrue();
             assertThat(service.get(50L, "student@uni.kz").piiUnknown()).isTrue();

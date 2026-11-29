@@ -83,7 +83,7 @@ class LoginRateLimitTest {
         assertThat(lockout.getCode()).isEqualTo(ErrorCodes.TOO_MANY_LOGIN_ATTEMPTS);
         assertThat(lockout.getMessage()).isEqualTo("Слишком много неудачных попыток входа. Попробуйте снова через 15 мин.");
         assertThat(lockout.getRetryAfterSeconds()).isEqualTo(15 * 60);
-        verify(audit, times(1)).record(eq(EMAIL), eq(AuditService.LOGIN_LOCKED), contains(ATTACKER_IP));
+        verify(audit, times(1)).record(eq(EMAIL), eq(AuditService.LOGIN_LOCKED), contains(ATTACKER_IP), any(), any());
     }
 
     @Test
@@ -122,7 +122,7 @@ class LoginRateLimitTest {
             assertStatus(() -> login(EMAIL, password, OFFICE_IP), HttpStatus.UNAUTHORIZED);
         }
         assertThat(login(EMAIL, GOOD, OFFICE_IP).token()).isEqualTo("jwt");
-        verify(audit, never()).record(anyString(), eq(AuditService.LOGIN_LOCKED), anyString());
+        verify(audit, never()).record(anyString(), eq(AuditService.LOGIN_LOCKED), anyString(), any(), any());
     }
 
     @Test
@@ -154,7 +154,7 @@ class LoginRateLimitTest {
         }
         assertStatus(() -> login("user30@uni.kz", "x", ATTACKER_IP), HttpStatus.TOO_MANY_REQUESTS);
         assertStatus(() -> login("fresh@uni.kz", "x", ATTACKER_IP), HttpStatus.TOO_MANY_REQUESTS);
-        verify(audit).record(eq("user30@uni.kz"), eq(AuditService.LOGIN_LOCKED), contains("IP " + ATTACKER_IP));
+        verify(audit).record(eq("user30@uni.kz"), eq(AuditService.LOGIN_LOCKED), contains("IP " + ATTACKER_IP), any(), any());
 
         assertStatus(() -> login("fresh@uni.kz", "x", OFFICE_IP), HttpStatus.UNAUTHORIZED);
     }

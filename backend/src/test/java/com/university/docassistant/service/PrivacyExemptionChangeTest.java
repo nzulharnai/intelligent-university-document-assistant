@@ -82,7 +82,7 @@ class PrivacyExemptionChangeTest {
             assertThat(response.phone()).isEqualTo("77011234567");
             verify(remask).schedule(List.of(10L, 11L));
             ArgumentCaptor<String> details = ArgumentCaptor.forClass(String.class);
-            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.PROFILE_UPDATED), details.capture());
+            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.PROFILE_UPDATED), details.capture(), any());
             assertThat(details.getValue()).contains("name", "phone").doesNotContain("7011234567");
         }
 

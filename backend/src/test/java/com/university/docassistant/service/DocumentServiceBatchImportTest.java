@@ -110,7 +110,7 @@ class DocumentServiceBatchImportTest {
         });
         assertThat(response.batchImportId()).isEqualTo(7L);
         assertThat(response.uploaded()).hasSize(15);
-        verify(audit).record(eq(EMAIL), eq(AuditService.BATCH_IMPORTED), anyString());
+        verify(audit).record(eq(EMAIL), eq(AuditService.BATCH_IMPORTED), anyString(), any());
     }
 
     @Test

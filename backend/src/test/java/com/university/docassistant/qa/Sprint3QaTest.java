@@ -200,7 +200,7 @@ class Sprint3QaTest {
             assignments, privacy);
     private final DocumentQnaService qna = new DocumentQnaService(documentService, chunkRows,
             mock(com.university.docassistant.service.SemanticChunkSearch.class), assignmentRows, taskRows, access, ai,
-            AI_PROPERTIES, privacy, java.time.Clock.systemUTC());
+            AI_PROPERTIES, privacy, java.time.Clock.systemUTC(), audit);
 
     // In-memory tables.
     private final TreeMap<Long, Document> documentTable = new TreeMap<>();
@@ -283,7 +283,7 @@ class Sprint3QaTest {
                     .containsExactlyInAnyOrder("Лабораторная работа 1", "Лабораторная работа 2");
             assertThat(tasksOf(classmate)).hasSize(2);
             verify(events).published(eq(COURSE_ID), any(), eq(List.of("Лабораторная работа 1", "Лабораторная работа 2")));
-            verify(audit).record(isNull(), eq(AuditService.ASSIGNMENT_PUBLISHED), contains("4 student task(s)"));
+            verify(audit).record(isNull(), eq(AuditService.ASSIGNMENT_PUBLISHED), contains("4 student task(s)"), any());
 
             // The AI reads the syllabus again: nothing new, nothing handed out or announced twice.
             analysis.analyzeNow(syllabus, false);
@@ -309,7 +309,7 @@ class Sprint3QaTest {
             assertThat(taskOf(classmate, lab1).getDeadline()).isEqualTo(LAB1_NEW_DEADLINE);
             assertThat(taskOf(classmate, lab1).getStatus()).isEqualTo(TaskStatus.PENDING);
             verify(audit).record(eq(TEACHER_EMAIL), eq(AuditService.ASSIGNMENT_DEADLINE_CHANGED),
-                    contains("2026-11-01T23:59 -> 2026-11-08T23:59"));
+                    contains("2026-11-01T23:59 -> 2026-11-08T23:59"), any());
             verify(events).deadlineChanged(lab1, LAB1_DEADLINE, LAB1_NEW_DEADLINE);
 
             // The AI reads the syllabus again and still finds the old deadline: the teacher's edit wins.
@@ -438,9 +438,9 @@ class Sprint3QaTest {
             assertForbidden(() -> documentService.download(syllabus, STUDENT_EMAIL), ErrorCodes.PII_ORIGINAL_RESTRICTED);
 
             verify(storage, never()).load(documentTable.get(syllabus).getStoredFileName());
-            verify(audit).record(eq(STUDENT_EMAIL), eq(AuditService.ACCESS_DENIED), contains("(view): contains personal data"));
-            verify(audit).record(eq(STUDENT_EMAIL), eq(AuditService.ACCESS_DENIED), contains("(download): contains personal data"));
-            verify(audit, never()).record(eq(STUDENT_EMAIL), eq(AuditService.PII_ORIGINAL_VIEWED), anyString());
+            verify(audit).record(eq(STUDENT_EMAIL), eq(AuditService.ACCESS_DENIED), contains("(view): contains personal data"), any());
+            verify(audit).record(eq(STUDENT_EMAIL), eq(AuditService.ACCESS_DENIED), contains("(download): contains personal data"), any());
+            verify(audit, never()).record(eq(STUDENT_EMAIL), eq(AuditService.PII_ORIGINAL_VIEWED), anyString(), any());
         }
 
         @Test
@@ -450,8 +450,8 @@ class Sprint3QaTest {
             documentService.download(syllabus, DEAN_EMAIL);
 
             verify(audit).record(eq(TEACHER_EMAIL), eq(AuditService.PII_ORIGINAL_VIEWED),
-                    contains("(view, 3 personal data item(s): EMAIL,IIN,PHONE)"));
-            verify(audit).record(eq(DEAN_EMAIL), eq(AuditService.PII_ORIGINAL_VIEWED), contains("(download, 3"));
+                    contains("(view, 3 personal data item(s): EMAIL,IIN,PHONE)"), any());
+            verify(audit).record(eq(DEAN_EMAIL), eq(AuditService.PII_ORIGINAL_VIEWED), contains("(download, 3"), any());
         }
 
         @Test
@@ -559,7 +559,7 @@ class Sprint3QaTest {
             } finally {
                 TransactionSynchronizationManager.clearSynchronization();
             }
-            verify(audit).record(eq(TEACHER_EMAIL), eq(AuditService.OCR_RETRY_REQUESTED), contains("classified again"));
+            verify(audit).record(eq(TEACHER_EMAIL), eq(AuditService.OCR_RETRY_REQUESTED), contains("classified again"), any());
             assertThat(document.getOcrStatus()).isEqualTo(OcrStatus.PENDING);
             assertThat(queuedJobs).containsExactly(scan);
 

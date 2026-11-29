@@ -60,7 +60,8 @@ public class ProfileService {
         }
         if (!changed.isEmpty()) {
             // Which fields, never their values: a phone is personal data.
-            auditService.record(user.getEmail(), AuditService.PROFILE_UPDATED, "Changed " + String.join(", ", changed));
+            auditService.record(user.getEmail(), AuditService.PROFILE_UPDATED, "Changed " + String.join(", ", changed),
+                    AuditTarget.user(user.getId()));
         }
         return toResponse(user);
     }
@@ -72,7 +73,8 @@ public class ProfileService {
         if (user.isEmailNotifications() != request.emailNotifications()) {
             user.setEmailNotifications(request.emailNotifications());
             auditService.record(user.getEmail(), AuditService.PROFILE_UPDATED,
-                    "E-mail notifications " + (request.emailNotifications() ? "on" : "off"));
+                    "E-mail notifications " + (request.emailNotifications() ? "on" : "off"),
+                    AuditTarget.user(user.getId()));
         }
         return toResponse(user);
     }

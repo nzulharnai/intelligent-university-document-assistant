@@ -119,7 +119,7 @@ class SubmissionServiceTest {
         verify(submissions).saveAll(argThat(rows -> first(rows).getSubmittedAt().equals(NOW) && first(rows).getVersion() == 1));
         verify(tasks).lockById(7L);
         verify(tasks).markSubmitted(7L, NOW, false);
-        verify(audit).record(eq("s@uni.kz"), eq(AuditService.TASK_SUBMITTED), argThat(details -> !details.contains("late")));
+        verify(audit).record(eq("s@uni.kz"), eq(AuditService.SUBMISSION_UPLOADED), argThat(details -> !details.contains("late")), any());
     }
 
     @Test
@@ -129,7 +129,7 @@ class SubmissionServiceTest {
         service.submit(7L, files, "s@uni.kz");
 
         verify(tasks).markSubmitted(7L, NOW, true);
-        verify(audit).record(eq("s@uni.kz"), eq(AuditService.TASK_SUBMITTED), contains(", late"));
+        verify(audit).record(eq("s@uni.kz"), eq(AuditService.SUBMISSION_UPLOADED), contains(", late"), any());
     }
 
     @Test
@@ -184,7 +184,7 @@ class SubmissionServiceTest {
         verify(submissions, never()).deleteAll(any());
         verify(submissions, never()).deleteById(any());
         verify(storage, never()).delete(any());
-        verify(audit).record(eq("s@uni.kz"), eq(AuditService.TASK_SUBMITTED), contains("version 2"));
+        verify(audit).record(eq("s@uni.kz"), eq(AuditService.SUBMISSION_UPLOADED), contains("version 2"), any());
     }
 
     @Test

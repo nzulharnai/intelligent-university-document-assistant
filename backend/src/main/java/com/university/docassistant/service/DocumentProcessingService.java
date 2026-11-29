@@ -201,7 +201,8 @@ public class DocumentProcessingService {
         auditService.record(source.ownerEmail(), AuditService.DOCUMENT_CLASSIFIED,
                 "Document " + id + " classified by AI as " + category
                         + (result.confidence() == null ? "" : " (confidence " + result.confidence() + ")")
-                        + (forced ? ", visibility forced to TEACHER_ONLY" : ""));
+                        + (forced ? ", visibility forced to TEACHER_ONLY" : ""),
+                AuditTarget.document(id, source.courseId()));
         return category;
     }
 

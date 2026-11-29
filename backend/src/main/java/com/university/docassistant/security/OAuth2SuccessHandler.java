@@ -4,6 +4,8 @@ import com.university.docassistant.entity.AuthProvider;
 import com.university.docassistant.entity.Role;
 import com.university.docassistant.entity.User;
 import com.university.docassistant.repository.UserRepository;
+import com.university.docassistant.service.AuditService;
+import com.university.docassistant.service.AuditTarget;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -23,13 +25,16 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
     private final UserRepository userRepository;
     private final JwtTokenProvider jwtTokenProvider;
+    private final AuditService auditService;
     private final String redirectUri;
 
     public OAuth2SuccessHandler(UserRepository userRepository,
                                 JwtTokenProvider jwtTokenProvider,
+                                AuditService auditService,
                                 @Value("${app.frontend-url}") String frontendUrl) {
         this.userRepository = userRepository;
         this.jwtTokenProvider = jwtTokenProvider;
+        this.auditService = auditService;
         this.redirectUri = frontendUrl + "/oauth2/redirect";
     }
 
@@ -72,6 +77,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
                             .build());
                 });
 
+        auditService.record(user.getEmail(), AuditService.LOGIN_SUCCESS, "Google", AuditTarget.user(user.getId()));
         String token = jwtTokenProvider.generateToken(user.getEmail(), user.getRole());
         redirect(request, response, "token", token);
     }

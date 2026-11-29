@@ -128,9 +128,9 @@ public class SubmissionService {
             storedFileNames.forEach(storageService::delete);
             throw ex;
         }
-        auditService.record(student.getEmail(), AuditService.TASK_SUBMITTED, "version " + result.version() + ", "
+        auditService.record(student.getEmail(), AuditService.SUBMISSION_UPLOADED, "version " + result.version() + ", "
                 + result.ids().size() + " file(s) for task " + taskId + " (assignment " + task.assignmentId() + ")"
-                + (result.late() ? ", late" : ""));
+                + (result.late() ? ", late" : ""), AuditTarget.task(taskId, task.courseId()));
         log.info("Student {} submitted version {} ({} file(s){}) for task {} in course {}", student.getEmail(),
                 result.version(), result.ids().size(), result.late() ? ", late" : "", taskId, task.courseId());
         return submissionRepository.findViewsByIdIn(result.ids());

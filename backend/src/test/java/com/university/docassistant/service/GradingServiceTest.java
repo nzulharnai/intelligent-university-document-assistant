@@ -111,7 +111,7 @@ class GradingServiceTest {
 
         verify(tasks).lockById(7L);
         verify(tasks).grade(7L, new BigDecimal("8.5"), "Хорошо, но без выводов", NOW, teacher);
-        verify(audit).record(eq("t@uni.kz"), eq(AuditService.TASK_GRADED), contains("— -> 8.5"));
+        verify(audit).record(eq("t@uni.kz"), eq(AuditService.GRADE_SET), contains("— -> 8.5"), any());
         verify(notifications).taskGraded(7L);
     }
 
@@ -133,7 +133,7 @@ class GradingServiceTest {
         service.grade(7L, new GradeRequest(new BigDecimal("9"), null), "dean@uni.kz");
 
         verify(tasks).grade(7L, new BigDecimal("9"), null, NOW, admin);
-        verify(audit).record(eq("dean@uni.kz"), eq(AuditService.TASK_GRADED), contains("7 -> 9"));
+        verify(audit).record(eq("dean@uni.kz"), eq(AuditService.GRADE_SET), contains("7 -> 9"), any());
     }
 
     @Test
@@ -214,7 +214,7 @@ class GradingServiceTest {
         service.ungrade(7L, "t@uni.kz");
 
         verify(tasks).clearGrade(7L, TaskStatus.SUBMITTED);
-        verify(audit).record(eq("t@uni.kz"), eq(AuditService.TASK_UNGRADED), contains("back to SUBMITTED"));
+        verify(audit).record(eq("t@uni.kz"), eq(AuditService.GRADE_REMOVED), contains("back to SUBMITTED"), any());
     }
 
     @Test
@@ -233,7 +233,7 @@ class GradingServiceTest {
         service.ungrade(7L, "t@uni.kz");
 
         verify(tasks, never()).clearGrade(anyLong(), any());
-        verify(audit, never()).record(any(), eq(AuditService.TASK_UNGRADED), any());
+        verify(audit, never()).record(any(), eq(AuditService.GRADE_REMOVED), any(), any());
     }
 
     /** Task 7 of assignment 3 in course 10, handed in (unless PENDING) and in {@code status}. */

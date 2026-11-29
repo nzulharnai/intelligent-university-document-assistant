@@ -119,12 +119,12 @@ class CourseWeekServiceTest {
         assertThat(service.acceptSuggestion(50L, "teacher@uni.kz").weekNumber()).isEqualTo(4);
         verify(documents).setWeek(50L, 4);
         verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.DOCUMENT_WEEK_SET),
-                eq("Document 50 \"lecture-4.pdf\": week 4 (AI suggestion accepted)"));
+                eq("Document 50 \"lecture-4.pdf\": week 4 (AI suggestion accepted)"), any());
 
         service.setDocumentWeek(50L, 6, "teacher@uni.kz");
         verify(documents).setWeek(50L, 6);
         verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.DOCUMENT_WEEK_SET),
-                eq("Document 50 \"lecture-4.pdf\": week 6 (by hand, AI suggested week 4)"));
+                eq("Document 50 \"lecture-4.pdf\": week 6 (by hand, AI suggested week 4)"), any());
 
         service.setDocumentWeek(50L, null, "teacher@uni.kz");
         verify(documents).setWeek(50L, null);
@@ -166,7 +166,8 @@ class CourseWeekServiceTest {
         assertThat(overview.weeks()).hasSize(12);
         verify(weeks).deleteAbove(10L, 12);
         verify(documents).clearSuggestionsAbove(10L, 12);
-        verify(audit).record("teacher@uni.kz", AuditService.COURSE_WEEKS_CHANGED, "Course 10: weeks count 15 -> 12");
+        verify(audit).record("teacher@uni.kz", AuditService.COURSE_WEEKS_CHANGED, "Course 10: weeks count 15 -> 12",
+                AuditTarget.course(10L));
     }
 
     @Test
@@ -240,7 +241,7 @@ class CourseWeekServiceTest {
 
         assertThat(service.acceptAll(10L, "teacher@uni.kz").accepted()).isEqualTo(2);
         verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.DOCUMENT_WEEK_SET),
-                eq("Course 10: 2 AI week suggestion(s) accepted (document -> week): 50 -> 4, 51 -> 7"));
+                eq("Course 10: 2 AI week suggestion(s) accepted (document -> week): 50 -> 4, 51 -> 7"), any());
         verify(suggestions, never()).suggest(anyLong());
         verify(ai, never()).chatJson(anyString(), anyString());
     }

@@ -59,7 +59,7 @@ class DocumentProcessingServiceTest {
         verify(classifier).saveResult(ID, result);
         verify(documents, never()).forceTeacherOnly(anyLong());
         ArgumentCaptor<String> details = ArgumentCaptor.forClass(String.class);
-        verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.DOCUMENT_CLASSIFIED), details.capture());
+        verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.DOCUMENT_CLASSIFIED), details.capture(), any());
         assertThat(details.getValue()).contains("SYLLABUS", "0.93").doesNotContain("forced");
         // In this same thread, not through another @Async job.
         verify(analysis).analyzeNow(ID, true);
@@ -78,7 +78,7 @@ class DocumentProcessingServiceTest {
                 AiStatus.DONE);
         verify(documents).forceTeacherOnly(ID);
         ArgumentCaptor<String> details = ArgumentCaptor.forClass(String.class);
-        verify(audit).record(anyString(), eq(AuditService.DOCUMENT_CLASSIFIED), details.capture());
+        verify(audit).record(anyString(), eq(AuditService.DOCUMENT_CLASSIFIED), details.capture(), any());
         assertThat(details.getValue()).endsWith(", visibility forced to TEACHER_ONLY");
         verifyNoInteractions(analysis);
     }

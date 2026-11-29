@@ -234,7 +234,7 @@ class DocumentServiceTest {
 
     private String auditDetails() {
         ArgumentCaptor<String> details = ArgumentCaptor.forClass(String.class);
-        verify(audit).record(eq(EMAIL), eq(AuditService.DOCUMENT_UPLOADED), details.capture());
+        verify(audit).record(eq(EMAIL), eq(AuditService.DOCUMENT_UPLOADED), details.capture(), any());
         return details.getValue();
     }
 

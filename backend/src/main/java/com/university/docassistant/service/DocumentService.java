@@ -227,7 +227,7 @@ public class DocumentService {
             auditService.record(target.owner().getEmail(), AuditService.BATCH_IMPORTED,
                     "Archive \"" + archiveName + "\" (import " + batchImport.getId() + ") into course " + courseId
                             + ": " + uploaded.size() + " of " + batchImport.getTotalFiles() + " file(s) imported, "
-                            + skipped.size() + " skipped");
+                            + skipped.size() + " skipped", AuditTarget.inCourse(courseId));
         }
         log.info("User {} imported {} document(s) from archive '{}' into course {} ({} skipped, import {})",
                 target.owner().getEmail(), uploaded.size(), archiveName, courseId, skipped.size(),
@@ -265,7 +265,8 @@ public class DocumentService {
     private UploadTarget authorizeUpload(Long courseId, DocumentVisibility visibility, String email) {
         User owner = access.currentUser(email);
         if (!Permission.granted(owner.getRole(), Permission.UPLOAD_DOCUMENT)) {
-            auditService.record(owner.getEmail(), AuditService.ACCESS_DENIED, "UPLOAD_DOCUMENT on course " + courseId);
+            auditService.record(owner.getEmail(), AuditService.ACCESS_DENIED, "UPLOAD_DOCUMENT on course " + courseId,
+                    AuditTarget.course(courseId));
             if (owner.isTeacherRequested()) {
                 throw ApiException.forbidden(ErrorCodes.TEACHER_ROLE_PENDING, CourseService.TEACHER_ROLE_PENDING_MESSAGE);
             }
@@ -377,7 +378,8 @@ public class DocumentService {
                         + ") in course " + target.course().getId()
                         + (visibilityForced ? ", visibility forced to TEACHER_ONLY" : "")
                         + (masked.count() > 0 ? ", personal data masked: " + masked.count() + " (" + masked.typesText() + ")" : "")
-                        + (needsOcr ? ", queued for OCR" : ""));
+                        + (needsOcr ? ", queued for OCR" : ""),
+                AuditTarget.document(document.getId(), target.course().getId()));
 
         if (extracted.text() != null) {
             try {
@@ -424,7 +426,7 @@ public class DocumentService {
         boolean forced = category == DocumentCategory.EXAM_ANSWERS && documentRepository.forceTeacherOnly(id) > 0;
         auditService.record(user.getEmail(), AuditService.DOCUMENT_CATEGORY_SET, "Document " + id + " \""
                 + document.getOriginalFileName() + "\" set to " + category + " by hand"
-                + (forced ? ", visibility forced to TEACHER_ONLY" : ""));
+                + (forced ? ", visibility forced to TEACHER_ONLY" : ""), documentTarget(document));
         if (document.getMaskedText() != null && DocumentAnalysisService.AUTO_ANALYZED.contains(category)
                 && aiClientService.isConfigured()) {
             afterCommit(() -> submitAnalysis(id, false));
@@ -455,7 +457,7 @@ public class DocumentService {
             documentRepository.setAiStatus(id, AiStatus.PENDING);
         }
         auditService.record(user.getEmail(), AuditService.OCR_RETRY_REQUESTED, "Document " + id + " \""
-                + document.getOriginalFileName() + "\"" + (reclassify ? ", to be classified again" : ""));
+                + document.getOriginalFileName() + "\"" + (reclassify ? ", to be classified again" : ""), documentTarget(document));
         // Submitted only after commit, otherwise the job could read the old statuses.
         afterCommit(() -> {
             if (reclassify) {
@@ -828,6 +830,8 @@ public class DocumentService {
         boolean manages = access.can(user, document, Permission.MANAGE_COURSE);
         boolean original = manages && !maskedRequested;
         String text = original ? document.getExtractedText() : maskedText(document);
+        auditService.record(user.getEmail(), AuditService.DOCUMENT_VIEWED, "Document " + id + " \"" + document.getOriginalFileName()
+                + "\" (text" + (original ? ", original" : ", masked") + ")", documentTarget(document));
         return new DocumentTextResponse(document.getId(), fileName(document.getOriginalFileName(), manages),
                 text != null, document.isTextTruncated(), text, !original, document.getPiiCount());
     }
@@ -869,15 +873,20 @@ public class DocumentService {
         if (document.getPiiCount() > 0 || piiUnknown) {
             if (!managesCourse && !document.isOriginalAllowedForStudents()) {
                 auditService.record(user.getEmail(), AuditService.ACCESS_DENIED, "Original of document " + id
-                        + " (" + how + "): " + (piiUnknown ? "scan not checked for personal data" : "contains personal data"));
+                        + " (" + how + "): " + (piiUnknown ? "scan not checked for personal data" : "contains personal data"),
+                        documentTarget(document));
                 throw ApiException.forbidden(ErrorCodes.PII_ORIGINAL_RESTRICTED,
                         piiUnknown ? ORIGINAL_UNCHECKED : ORIGINAL_RESTRICTED);
             }
             auditService.record(user.getEmail(), AuditService.PII_ORIGINAL_VIEWED, "Document " + id + " \""
                     + document.getOriginalFileName() + "\" (" + how + ", "
                     + (piiUnknown ? "scan not checked for personal data"
-                        : document.getPiiCount() + " personal data item(s): " + document.getPiiTypes()) + ")");
+                        : document.getPiiCount() + " personal data item(s): " + document.getPiiTypes()) + ")",
+                    documentTarget(document));
         }
+        auditService.record(user.getEmail(), "download".equals(how) ? AuditService.DOCUMENT_DOWNLOADED : AuditService.DOCUMENT_VIEWED,
+                "Document " + id + " \"" + document.getOriginalFileName() + "\"" + ("download".equals(how) ? "" : " (preview)"),
+                documentTarget(document));
         // The name goes into Content-Disposition: masked like everywhere else for those who do not manage the course.
         return new DocumentContent(document, storageService.load(document.getStoredFileName()),
                 fileName(document.getOriginalFileName(), managesCourse));
@@ -897,7 +906,7 @@ public class DocumentService {
             auditService.record(user.getEmail(),
                     allowed ? AuditService.PII_ORIGINAL_ALLOWED : AuditService.PII_ORIGINAL_DENIED,
                     "Document " + id + " \"" + document.getOriginalFileName() + "\" ("
-                            + document.getPiiCount() + " personal data item(s))");
+                            + document.getPiiCount() + " personal data item(s))", documentTarget(document));
         }
         return toResponse(DocumentSummary.of(document, classificationService.findResult(id).orElse(null)), user,
                 access.can(user, document, Permission.DELETE_DOCUMENT));
@@ -926,7 +935,7 @@ public class DocumentService {
             }
         });
         auditService.record(user.getEmail(), AuditService.DOCUMENT_DELETED,
-                "Document " + id + " \"" + document.getOriginalFileName() + "\"");
+                "Document " + id + " \"" + document.getOriginalFileName() + "\"", documentTarget(document));
         log.info("User {} deleted document {}", user.getEmail(), id);
     }
 
@@ -984,6 +993,11 @@ public class DocumentService {
 
     // Keeps only the last path segment (browsers may send "C:\...\name.pdf") and bounds the length.
     /** US-09: the real file name for the course teacher and ADMIN, personal data masked for everyone else. */
+    /** The document and its course, for the journal (US-19). */
+    private static AuditTarget documentTarget(Document document) {
+        return AuditTarget.document(document.getId(), document.getCourse() == null ? null : document.getCourse().getId());
+    }
+
     private String fileName(String originalFileName, boolean real) {
         return real ? originalFileName : privacyService.maskFileName(originalFileName);
     }

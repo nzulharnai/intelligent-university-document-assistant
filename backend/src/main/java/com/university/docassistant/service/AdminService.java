@@ -91,7 +91,7 @@ public class AdminService {
                 courseRepository.detachTeacher(user.getId());
             }
             auditService.record(adminEmail, AuditService.ROLE_CHANGED,
-                    user.getEmail() + ": " + user.getRole() + " -> " + role);
+                    user.getEmail() + ": " + user.getRole() + " -> " + role, AuditTarget.user(user.getId()));
             user.setRole(role);
             if (role != Role.ROLE_STUDENT) {
                 user.setTeacherRequested(false); // A pending request is settled by any promotion.
@@ -119,7 +119,7 @@ public class AdminService {
     public AdminUserResponse approveTeacherRequest(Long id, String adminEmail) {
         User user = pendingTeacherRequest(id);
         AdminUserResponse response = updateRole(id, Role.ROLE_TEACHER, adminEmail);
-        auditService.record(adminEmail, AuditService.TEACHER_REQUEST_APPROVED, user.getEmail());
+        auditService.record(adminEmail, AuditService.TEACHER_REQUEST_APPROVED, user.getEmail(), AuditTarget.user(user.getId()));
         notificationService.notify(List.of(id), NotificationType.TEACHER_REQUEST_APPROVED,
                 "Заявка на роль преподавателя одобрена",
                 "Деканат подтвердил вашу роль преподавателя. Войдите заново, чтобы открылись возможности преподавателя.",
@@ -133,7 +133,7 @@ public class AdminService {
         User user = pendingTeacherRequest(id);
         user.setTeacherRequested(false);
         userRepository.save(user);
-        auditService.record(adminEmail, AuditService.TEACHER_REQUEST_REJECTED, user.getEmail());
+        auditService.record(adminEmail, AuditService.TEACHER_REQUEST_REJECTED, user.getEmail(), AuditTarget.user(user.getId()));
         notificationService.notify(List.of(id), NotificationType.TEACHER_REQUEST_REJECTED,
                 "Заявка на роль преподавателя отклонена",
                 "Деканат отклонил заявку. Аккаунт остаётся студенческим со всеми вашими курсами.",
@@ -180,7 +180,7 @@ public class AdminService {
         courseRepository.detachTeacher(userId);
         userRepository.delete(user);
         auditService.record(adminEmail, AuditService.USER_DELETED,
-                user.getEmail() + " with " + storedFileNames.size() + " document(s)");
+                user.getEmail() + " with " + storedFileNames.size() + " document(s)", AuditTarget.user(user.getId()));
 
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override

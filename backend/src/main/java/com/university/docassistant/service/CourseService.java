@@ -84,7 +84,8 @@ public class CourseService {
                 .teacher(teacher)
                 .build());
         auditService.record(user.getEmail(), AuditService.COURSE_CREATED,
-                "Course " + course.getId() + " \"" + course.getTitle() + "\" taught by " + teacher.getEmail());
+                "Course " + course.getId() + " \"" + course.getTitle() + "\" taught by " + teacher.getEmail(),
+                AuditTarget.course(course.getId()));
         log.info("User {} created course {} ({}) taught by {}", user.getEmail(), course.getId(), course.getCode(),
                 teacher.getEmail());
         return toResponse(course);
@@ -138,7 +139,8 @@ public class CourseService {
         User user = access.currentUser(email);
         if (studentId == null || studentId.equals(user.getId())) {
             if (user.getRole() == Role.ROLE_STUDENT) {
-                auditService.record(user.getEmail(), AuditService.ACCESS_DENIED, "self-enroll by id in course " + courseId);
+                auditService.record(user.getEmail(), AuditService.ACCESS_DENIED, "self-enroll by id in course " + courseId,
+                        AuditTarget.course(courseId));
                 throw ApiException.forbidden(ErrorCodes.ENROLL_BY_LINK_ONLY, JOIN_BY_LINK_ONLY);
             }
             throw ApiException.badRequest(ErrorCodes.NOT_A_STUDENT, "Only students can enroll in a course");
@@ -200,7 +202,7 @@ public class CourseService {
         Course course = access.authorizeCourse(user, courseId, Permission.MANAGE_COURSE);
         course.setInviteCode(InviteCodes.generate());
         courseRepository.save(course);
-        auditService.record(user.getEmail(), AuditService.COURSE_INVITE_REGENERATED, "Course " + courseId);
+        auditService.record(user.getEmail(), AuditService.COURSE_INVITE_REGENERATED, "Course " + courseId, AuditTarget.course(courseId));
         log.info("User {} regenerated the invitation link of course {}", user.getEmail(), courseId);
         return course.getInviteCode();
     }
@@ -210,7 +212,8 @@ public class CourseService {
         if (enrollmentRepository.enroll(course.getId(), student.getId(), LocalDateTime.now(clock)) > 0) {
             int tasks = assignmentService.handOut(course.getId());
             auditService.record(actor.getEmail(), AuditService.STUDENT_ENROLLED,
-                    student.getEmail() + " in course " + course.getId());
+                    student.getEmail() + " in course " + course.getId(),
+                    new AuditTarget(AuditTarget.USER, student.getId(), course.getId()));
             log.info("User {} enrolled {} in course {} ({} task(s) handed out)",
                     actor.getEmail(), student.getEmail(), course.getId(), tasks);
         }
@@ -231,7 +234,8 @@ public class CourseService {
         }
         if (enrollmentRepository.unenroll(courseId, studentId) > 0) {
             auditService.record(user.getEmail(), AuditService.STUDENT_UNENROLLED,
-                    "Student " + studentId + " from course " + courseId);
+                    "Student " + studentId + " from course " + courseId,
+                    new AuditTarget(AuditTarget.USER, studentId, courseId));
             log.info("User {} removed student {} from course {}", user.getEmail(), studentId, courseId);
         }
     }
@@ -252,7 +256,8 @@ public class CourseService {
             privacyRemask.schedule(List.of(courseId));
         }
         auditService.record(admin.getEmail(), AuditService.COURSE_TEACHER_CHANGED,
-                "Course " + courseId + " now taught by " + course.getTeacher().getEmail());
+                "Course " + courseId + " now taught by " + course.getTeacher().getEmail(),
+                AuditTarget.course(courseId));
         log.info("Admin {} assigned teacher {} to course {}", admin.getEmail(), teacherId, courseId);
         return toResponse(course);
     }

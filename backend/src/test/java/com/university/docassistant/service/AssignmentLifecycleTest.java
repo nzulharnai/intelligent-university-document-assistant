@@ -125,7 +125,7 @@ class AssignmentLifecycleTest {
             verify(tasks, never()).deleteByAssignmentIdIn(argThat(ids -> ids.contains(1L)));
             verify(assignments, never()).deleteAllByIdInBatch(argThat(ids -> iterableContains(ids, 1L)));
             // The analysis runs in the background: no signed-in user.
-            verify(audit).record(isNull(), eq(AuditService.ASSIGNMENT_CLOSED), contains("Assignment 1"));
+            verify(audit).record(isNull(), eq(AuditService.ASSIGNMENT_CLOSED), contains("Assignment 1"), any());
         }
 
         @Test
@@ -138,7 +138,7 @@ class AssignmentLifecycleTest {
 
             verify(tasks).deleteByAssignmentIdIn(List.of(1L));
             verify(assignments).deleteAllByIdInBatch(List.of(1L));
-            verify(audit, never()).record(any(), eq(AuditService.ASSIGNMENT_CLOSED), anyString());
+            verify(audit, never()).record(any(), eq(AuditService.ASSIGNMENT_CLOSED), anyString(), any());
         }
 
         @Test
@@ -150,7 +150,7 @@ class AssignmentLifecycleTest {
 
             service.replaceFromDocument(50L, 10L, List.of(reworded));
 
-            verify(audit, never()).record(any(), eq(AuditService.ASSIGNMENT_CLOSED), anyString());
+            verify(audit, never()).record(any(), eq(AuditService.ASSIGNMENT_CLOSED), anyString(), any());
             verify(tasks, never()).deleteByAssignmentIdIn(argThat(ids -> ids.contains(1L)));
         }
 
@@ -169,7 +169,7 @@ class AssignmentLifecycleTest {
             assertThat(untouched.getStatus()).isEqualTo(AssignmentStatus.ACTIVE);
             verify(tasks, never()).deleteByAssignmentIdIn(anyList());
             verify(assignments, never()).deleteAllByIdInBatch(any());
-            verify(audit, never()).record(any(), eq(AuditService.ASSIGNMENT_CLOSED), anyString());
+            verify(audit, never()).record(any(), eq(AuditService.ASSIGNMENT_CLOSED), anyString(), any());
             verify(assignments).saveAll(argThat((List<Assignment> saved) -> saved.size() == 1
                     && saved.get(0).getTitle().equals(reworded.title()) && saved.get(0).getId() == null));
         }
@@ -195,7 +195,7 @@ class AssignmentLifecycleTest {
             // Only the untouched one goes.
             verify(tasks).deleteByAssignmentIdIn(List.of(2L));
             verify(assignments).deleteAllByIdInBatch(List.of(2L));
-            verify(audit).record(eq(TEACHER), eq(AuditService.ASSIGNMENT_CLOSED), contains("Assignment 1"));
+            verify(audit).record(eq(TEACHER), eq(AuditService.ASSIGNMENT_CLOSED), contains("Assignment 1"), any());
         }
 
         @Test
@@ -208,7 +208,7 @@ class AssignmentLifecycleTest {
 
             verify(tasks).deleteByAssignmentIdIn(List.of(2L));
             verify(tasks, never()).detachDocumentFromAssignmentTasks(anyCollection());
-            verify(audit, never()).record(any(), eq(AuditService.ASSIGNMENT_CLOSED), anyString());
+            verify(audit, never()).record(any(), eq(AuditService.ASSIGNMENT_CLOSED), anyString(), any());
         }
 
         @Test
@@ -291,7 +291,7 @@ class AssignmentLifecycleTest {
 
             verify(tasks).deleteByAssignmentIdIn(List.of(1L));
             verify(assignments).deleteById(1L);
-            verify(audit).record(eq(TEACHER), eq(AuditService.ASSIGNMENT_DELETED), anyString());
+            verify(audit).record(eq(TEACHER), eq(AuditService.ASSIGNMENT_DELETED), anyString(), any());
         }
 
         @Test
@@ -303,7 +303,7 @@ class AssignmentLifecycleTest {
 
             assertThat(lab.getStatus()).isEqualTo(AssignmentStatus.CLOSED);
             verify(tasks, never()).deleteByAssignmentIdIn(anyCollection());
-            verify(audit).record(eq(TEACHER), eq(AuditService.ASSIGNMENT_CLOSED), contains("closed by hand"));
+            verify(audit).record(eq(TEACHER), eq(AuditService.ASSIGNMENT_CLOSED), contains("closed by hand"), any());
         }
 
         @Test
@@ -314,7 +314,7 @@ class AssignmentLifecycleTest {
             service.close(1L, TEACHER);
             service.close(1L, TEACHER);
 
-            verify(audit, times(1)).record(any(), eq(AuditService.ASSIGNMENT_CLOSED), anyString());
+            verify(audit, times(1)).record(any(), eq(AuditService.ASSIGNMENT_CLOSED), anyString(), any());
         }
     }
 
@@ -339,7 +339,7 @@ class AssignmentLifecycleTest {
 
             verify(tasks, never()).deleteByCourseIdAndUserId(anyLong(), anyLong());
             verify(tasks, never()).deleteByUserId(anyLong());
-            verify(audit).record(eq(TEACHER), eq(AuditService.STUDENT_UNENROLLED), anyString());
+            verify(audit).record(eq(TEACHER), eq(AuditService.STUDENT_UNENROLLED), anyString(), any());
         }
 
         @Test

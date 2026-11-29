@@ -69,7 +69,7 @@ import static org.mockito.Mockito.when;
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @EnabledIfSystemProperty(named = "it.db.url", matches = ".+")
-@Import({JpaSettings.class, DocumentQnaService.class, SemanticChunkSearch.class, OnnxTextEmbedder.class,
+@Import({JpaSettings.class, DocumentQnaService.class, SemanticChunkSearch.class, OnnxTextEmbedder.class, AuditService.class,
         DocumentPrivacyService.class, DocumentQnaPostgresTest.Beans.class})
 @EnableConfigurationProperties(PrivacyProperties.class)
 class DocumentQnaPostgresTest {

@@ -75,7 +75,7 @@ class CourseJoinTest {
 
         verify(enrollments).enroll(345L, 1L, LocalDateTime.ofInstant(clock.instant(), clock.getZone()));
         verify(assignments).handOut(345L);
-        verify(audit).record(eq("student@uni.kz"), eq(AuditService.STUDENT_ENROLLED), anyString());
+        verify(audit).record(eq("student@uni.kz"), eq(AuditService.STUDENT_ENROLLED), anyString(), any());
     }
 
     @Test
@@ -130,7 +130,7 @@ class CourseJoinTest {
         assertThatThrownBy(() -> service.enroll(345L, 1L, "student@uni.kz")) // Naming themselves does not help.
                 .isInstanceOf(ApiException.class);
         verify(enrollments, never()).enroll(anyLong(), anyLong(), any());
-        verify(audit, times(2)).record(eq("student@uni.kz"), eq(AuditService.ACCESS_DENIED), startsWith("self-enroll"));
+        verify(audit, times(2)).record(eq("student@uni.kz"), eq(AuditService.ACCESS_DENIED), startsWith("self-enroll"), any());
     }
 
     @Test
@@ -153,7 +153,8 @@ class CourseJoinTest {
 
         assertThat(fresh).isNotEqualTo(old).hasSize(InviteCodes.LENGTH).matches(InviteCodes.FORMAT);
         assertThat(service.inviteCode(345L, "teacher@uni.kz")).isEqualTo(fresh);
-        verify(audit).record("teacher@uni.kz", AuditService.COURSE_INVITE_REGENERATED, "Course 345");
+        verify(audit).record("teacher@uni.kz", AuditService.COURSE_INVITE_REGENERATED, "Course 345",
+                AuditTarget.course(345L));
 
         assertNotFound(old);
         when(enrollments.enroll(eq(345L), eq(1L), any())).thenReturn(1);

@@ -103,8 +103,8 @@ class TeacherRequestTest {
         assertThat(response.role()).isEqualTo(Role.ROLE_TEACHER);
         // Same path as any role change: the old student relations go, and both decisions are audited.
         verify(enrollments).deleteByStudentId(7L);
-        verify(audit).record(eq(ADMIN_EMAIL), eq(AuditService.ROLE_CHANGED), anyString());
-        verify(audit).record(ADMIN_EMAIL, AuditService.TEACHER_REQUEST_APPROVED, "applicant@uni.kz");
+        verify(audit).record(eq(ADMIN_EMAIL), eq(AuditService.ROLE_CHANGED), anyString(), any());
+        verify(audit).record(ADMIN_EMAIL, AuditService.TEACHER_REQUEST_APPROVED, "applicant@uni.kz", AuditTarget.user(7L));
         // US-13: the applicant, and only they, hears the decision.
         verify(notifications).notify(eq(List.of(7L)), eq(NotificationType.TEACHER_REQUEST_APPROVED), anyString(),
                 anyString(), eq("/courses"));
@@ -121,7 +121,7 @@ class TeacherRequestTest {
         assertThat(applicant.isTeacherRequested()).isFalse();
         verify(users).save(applicant);
         verify(enrollments, never()).deleteByStudentId(any());
-        verify(audit).record(ADMIN_EMAIL, AuditService.TEACHER_REQUEST_REJECTED, "applicant@uni.kz");
+        verify(audit).record(ADMIN_EMAIL, AuditService.TEACHER_REQUEST_REJECTED, "applicant@uni.kz", AuditTarget.user(7L));
         verify(notifications).notify(eq(List.of(7L)), eq(NotificationType.TEACHER_REQUEST_REJECTED), anyString(),
                 anyString(), anyString());
     }
@@ -144,7 +144,7 @@ class TeacherRequestTest {
         when(jwt.generateToken(anyString(), any())).thenReturn("token");
         when(users.findByEmail("new@gmail.com")).thenReturn(Optional.empty());
         when(users.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        OAuth2SuccessHandler handler = new OAuth2SuccessHandler(users, jwt, "http://localhost:5173");
+        OAuth2SuccessHandler handler = new OAuth2SuccessHandler(users, jwt, mock(com.university.docassistant.service.AuditService.class), "http://localhost:5173");
         DefaultOAuth2User google = new DefaultOAuth2User(List.of(),
                 Map.of("sub", "1", "email", "New@gmail.com", "name", "Новый", "email_verified", true), "sub");
 

@@ -193,7 +193,7 @@ class Sprint2QaTest {
 
             verifyNoInteractions(storage, processing);
             verify(documents, never()).save(any());
-            verify(audit).record(eq(STUDENT_EMAIL), eq(AuditService.ACCESS_DENIED), startsWith("UPLOAD_DOCUMENT"));
+            verify(audit).record(eq(STUDENT_EMAIL), eq(AuditService.ACCESS_DENIED), startsWith("UPLOAD_DOCUMENT"), any());
         }
     }
 
@@ -383,7 +383,7 @@ class Sprint2QaTest {
                 assertThat(document.getType()).isEqualTo(DocumentType.EXAM_ANSWERS);
             });
             verify(audit).record(eq(TEACHER_EMAIL), eq(AuditService.DOCUMENT_UPLOADED),
-                    argThat(details -> details.endsWith("visibility forced to TEACHER_ONLY")));
+                    argThat(details -> details.endsWith("visibility forced to TEACHER_ONLY")), any());
         }
 
         @Test

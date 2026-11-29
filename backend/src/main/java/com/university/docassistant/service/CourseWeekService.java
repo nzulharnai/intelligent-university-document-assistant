@@ -88,7 +88,8 @@ public class CourseWeekService {
         documentRepository.clearSuggestionsAbove(courseId, weeksCount);
         if (previous != weeksCount) {
             auditService.record(user.getEmail(), AuditService.COURSE_WEEKS_CHANGED,
-                    "Course " + courseId + ": weeks count " + previous + " -> " + weeksCount);
+                    "Course " + courseId + ": weeks count " + previous + " -> " + weeksCount,
+                    AuditTarget.course(courseId));
         }
         return overview(course, true);
     }
@@ -110,7 +111,8 @@ public class CourseWeekService {
         row.setEditedByTeacher(true);
         weekRepository.save(row);
         auditService.record(user.getEmail(), AuditService.COURSE_WEEKS_CHANGED, "Course " + courseId + ": week "
-                + week + (value == null ? " topic cleared" : " topic set to \"" + value + "\""));
+                + week + (value == null ? " topic cleared" : " topic set to \"" + value + "\""),
+                AuditTarget.course(courseId));
         long documents = counts(courseId, true).getOrDefault(week, 0L);
         long assignments = assignmentCounts(courseId).getOrDefault(week, 0L);
         return new WeekView(week, value, documents, true, assignments, row.isHidden());
@@ -131,7 +133,8 @@ public class CourseWeekService {
             row.setHidden(hidden);
             weekRepository.save(row);
             auditService.record(user.getEmail(), AuditService.COURSE_WEEKS_CHANGED, "Course " + courseId + ": week "
-                    + week + (hidden ? " hidden from students" : " shown to students"));
+                    + week + (hidden ? " hidden from students" : " shown to students"),
+                    AuditTarget.course(courseId));
         }
         long documents = counts(courseId, true).getOrDefault(week, 0L);
         long assignments = assignmentCounts(courseId).getOrDefault(week, 0L);
@@ -151,7 +154,8 @@ public class CourseWeekService {
         auditService.record(user.getEmail(), AuditService.DOCUMENT_WEEK_SET, "Document " + documentId + " \""
                 + document.getOriginalFileName() + "\": " + (week == null ? "week cleared" : "week " + week)
                 + " (by hand" + (document.getSuggestedWeek() == null ? "" : ", AI suggested week "
-                + document.getSuggestedWeek()) + ")");
+                + document.getSuggestedWeek()) + ")",
+                AuditTarget.document(documentId, document.getCourse() == null ? null : document.getCourse().getId()));
         return new DocumentWeekResponse(documentId, week, null);
     }
 
@@ -167,7 +171,8 @@ public class CourseWeekService {
         requireWeek(suggested, weeksCountOf(document));
         documentRepository.setWeek(documentId, suggested);
         auditService.record(user.getEmail(), AuditService.DOCUMENT_WEEK_SET, "Document " + documentId + " \""
-                + document.getOriginalFileName() + "\": week " + suggested + " (AI suggestion accepted)");
+                + document.getOriginalFileName() + "\": week " + suggested + " (AI suggestion accepted)",
+                AuditTarget.document(documentId, document.getCourse() == null ? null : document.getCourse().getId()));
         return new DocumentWeekResponse(documentId, suggested, null);
     }
 
@@ -181,7 +186,8 @@ public class CourseWeekService {
         if (accepted > 0) {
             String moves = pending.stream().map(row -> row[0] + " -> " + row[1]).collect(Collectors.joining(", "));
             auditService.record(user.getEmail(), AuditService.DOCUMENT_WEEK_SET, "Course " + courseId + ": "
-                    + accepted + " AI week suggestion(s) accepted (document -> week): " + moves);
+                    + accepted + " AI week suggestion(s) accepted (document -> week): " + moves,
+                    AuditTarget.course(courseId));
         }
         return new AcceptAllResponse(accepted);
     }

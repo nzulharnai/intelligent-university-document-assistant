@@ -121,7 +121,7 @@ class AssignmentEditTest {
             service.update(1L, edit("Lab 1", NEW_DEADLINE), "teacher@uni.kz");
 
             verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.ASSIGNMENT_DEADLINE_CHANGED),
-                    contains("2026-11-01T18:00 -> 2026-11-08T23:59"));
+                    contains("2026-11-01T18:00 -> 2026-11-08T23:59"), any());
             verify(events).deadlineChanged(lab, OLD_DEADLINE, NEW_DEADLINE);
         }
 
@@ -129,7 +129,7 @@ class AssignmentEditTest {
         void sameDeadlineIsNotADeadlineChange() {
             service.update(1L, edit("Lab 1 renamed", OLD_DEADLINE), "teacher@uni.kz");
 
-            verify(audit, never()).record(anyString(), eq(AuditService.ASSIGNMENT_DEADLINE_CHANGED), anyString());
+            verify(audit, never()).record(anyString(), eq(AuditService.ASSIGNMENT_DEADLINE_CHANGED), anyString(), any());
             verify(events, never()).deadlineChanged(any(), any(), any());
         }
 
@@ -255,14 +255,14 @@ class AssignmentEditTest {
 
             assertThat(lab.getStatus()).isEqualTo(AssignmentStatus.ACTIVE);
             verify(tasks).fanOut(10L);
-            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.ASSIGNMENT_REOPENED), contains("2 new student task(s)"));
+            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.ASSIGNMENT_REOPENED), contains("2 new student task(s)"), any());
         }
 
         @Test
         void reopeningAnActiveAssignmentIsANoOp() {
             service.reopen(1L, "teacher@uni.kz");
             verify(tasks, never()).fanOut(anyLong());
-            verify(audit, never()).record(anyString(), eq(AuditService.ASSIGNMENT_REOPENED), anyString());
+            verify(audit, never()).record(anyString(), eq(AuditService.ASSIGNMENT_REOPENED), anyString(), any());
         }
     }
 
@@ -310,11 +310,11 @@ class AssignmentEditTest {
             assertThat(lab.getWeekNumber()).isEqualTo(4);
             // Placed by the teacher: a re-analysis of its document still recognizes it.
             assertThat(lab.getAiMatchKey()).isNotNull();
-            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.ASSIGNMENT_WEEK_SET), contains("no week -> week 4"));
+            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.ASSIGNMENT_WEEK_SET), contains("no week -> week 4"), any());
 
             service.setWeek(1L, null, "teacher@uni.kz");
             assertThat(lab.getWeekNumber()).isNull();
-            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.ASSIGNMENT_WEEK_SET), contains("week 4 -> no week"));
+            verify(audit).record(eq("teacher@uni.kz"), eq(AuditService.ASSIGNMENT_WEEK_SET), contains("week 4 -> no week"), any());
             // Students' tasks are not touched.
             verify(tasks, never()).syncWithAssignments(any());
         }

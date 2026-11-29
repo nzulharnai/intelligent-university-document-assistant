@@ -122,7 +122,8 @@ public class AssignmentService {
         int handedOut = handOut(courseId);
         events.published(courseId, course.getTitle(), List.of(assignment.getTitle()));
         auditService.record(user.getEmail(), AuditService.ASSIGNMENT_CREATED,
-                "Assignment " + assignment.getId() + " \"" + assignment.getTitle() + "\" in course " + courseId);
+                "Assignment " + assignment.getId() + " \"" + assignment.getTitle() + "\" in course " + courseId,
+                AuditTarget.assignment(assignment.getId(), courseId));
         log.info("User {} created assignment {} in course {} ({} student task(s))",
                 user.getEmail(), assignment.getId(), courseId, handedOut);
         return assignmentRepository.findViewById(assignment.getId())
@@ -145,7 +146,7 @@ public class AssignmentService {
         taskRepository.deleteByAssignmentIdIn(List.of(id));
         assignmentRepository.deleteById(id);
         auditService.record(user.getEmail(), AuditService.ASSIGNMENT_DELETED,
-                "Assignment " + id + " of course " + courseId);
+                "Assignment " + id + " of course " + courseId, AuditTarget.assignment(id, courseId));
         log.info("User {} deleted assignment {} of course {}", user.getEmail(), id, courseId);
     }
 
@@ -181,7 +182,8 @@ public class AssignmentService {
         if (assignment.getStatus() == AssignmentStatus.ACTIVE && !Objects.equals(previousDeadline, request.deadline())) {
             auditService.record(user.getEmail(), AuditService.ASSIGNMENT_DEADLINE_CHANGED, "Assignment " + id + " \""
                     + assignment.getTitle() + "\" of course " + courseId + ": " + deadlineText(previousDeadline)
-                    + " -> " + deadlineText(request.deadline()));
+                    + " -> " + deadlineText(request.deadline()),
+                    AuditTarget.assignment(id, courseId));
             events.deadlineChanged(assignment, previousDeadline, request.deadline());
         }
         log.info("User {} edited assignment {} of course {}", user.getEmail(), id, courseId);
@@ -211,7 +213,8 @@ public class AssignmentService {
             auditService.record(user.getEmail(), AuditService.ASSIGNMENT_WEEK_SET, "Assignment " + id + " \""
                     + assignment.getTitle() + "\" of course " + course.getId() + ": "
                     + (previous == null ? "no week" : "week " + previous) + " -> "
-                    + (week == null ? "no week" : "week " + week));
+                    + (week == null ? "no week" : "week " + week),
+                    AuditTarget.assignment(id, course.getId()));
         }
         return assignmentRepository.findViewById(id)
                 .orElseThrow(() -> ApiException.notFound(ErrorCodes.ASSIGNMENT_NOT_FOUND, "Assignment not found"));
@@ -234,7 +237,8 @@ public class AssignmentService {
             assignmentRepository.saveAndFlush(assignment);
             int handedOut = handOut(courseId);
             auditService.record(user.getEmail(), AuditService.ASSIGNMENT_REOPENED, "Assignment " + id + " \""
-                    + assignment.getTitle() + "\" of course " + courseId + ", " + handedOut + " new student task(s)");
+                    + assignment.getTitle() + "\" of course " + courseId + ", " + handedOut + " new student task(s)",
+                    AuditTarget.assignment(id, courseId));
             log.info("User {} reopened assignment {} of course {} ({} new task(s))", user.getEmail(), id, courseId,
                     handedOut);
         }
@@ -364,7 +368,8 @@ public class AssignmentService {
             events.published(courseId, courseRepository.findById(courseId).map(Course::getTitle).orElse(""), titles);
             auditService.record(null, AuditService.ASSIGNMENT_PUBLISHED, created.size()
                     + " AI assignment(s) from document " + documentId + " in course " + courseId + ": "
-                    + created.stream().map(Assignment::getId).toList() + ", " + handedOut + " student task(s)");
+                    + created.stream().map(Assignment::getId).toList() + ", " + handedOut + " student task(s)",
+                    AuditTarget.document(documentId, courseId));
             log.info("Course {}: {} AI assignment(s) from document {} published ({} student task(s))", courseId,
                     created.size(), documentId, handedOut);
         }
@@ -466,7 +471,8 @@ public class AssignmentService {
     private void auditClose(String actorEmail, Assignment assignment, String reason) {
         Long courseId = assignment.getCourse() == null ? null : assignment.getCourse().getId();
         auditService.record(actorEmail, AuditService.ASSIGNMENT_CLOSED, "Assignment " + assignment.getId()
-                + " \"" + assignment.getTitle() + "\" of course " + courseId + ": " + reason);
+                + " \"" + assignment.getTitle() + "\" of course " + courseId + ": " + reason,
+                AuditTarget.assignment(assignment.getId(), courseId));
         log.info("Assignment {} of course {} closed ({}) by {}", assignment.getId(), courseId, reason,
                 actorEmail == null ? "the system" : actorEmail);
     }

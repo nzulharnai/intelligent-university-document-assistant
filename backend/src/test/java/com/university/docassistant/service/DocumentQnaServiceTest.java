@@ -59,6 +59,7 @@ class DocumentQnaServiceTest {
     private final DocumentService documentService = mock(DocumentService.class);
     private final DocumentChunkRepository chunks = mock(DocumentChunkRepository.class);
     private final SemanticChunkSearch semantic = mock(SemanticChunkSearch.class);
+    private final AuditService audit = mock(AuditService.class);
     private final AccessControlService access = mock(AccessControlService.class);
     private final AiClientService ai = mock(AiClientService.class);
     private final AssignmentRepository assignments = mock(AssignmentRepository.class);
@@ -68,7 +69,7 @@ class DocumentQnaServiceTest {
     private final DocumentQnaService service = new DocumentQnaService(documentService, chunks, semantic, assignments, tasks, access, ai,
             new AiProperties(true, "key", "m", "http://x", Duration.ofSeconds(1), Duration.ofSeconds(1), 1, 1, 1, 2, 1),
             new DocumentPrivacyService(new PrivacyProperties(null, null)),
-            Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE));
+            Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE), audit);
 
     private final Document document = Document.builder().id(7L).textSnippet("Силлабус").build();
     private final User student = User.builder().id(5L).email(EMAIL).role(Role.ROLE_STUDENT).build();

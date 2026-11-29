@@ -113,13 +113,15 @@ public class DocumentQnaService {
     private final AiClientService aiClient;
     private final DocumentPrivacyService privacyService;
     private final Clock clock;
+    private final AuditService auditService;
     private final Semaphore inFlight;
 
     public DocumentQnaService(DocumentService documentService, DocumentChunkRepository chunkRepository,
                               SemanticChunkSearch semanticSearch,
                               AssignmentRepository assignmentRepository, TaskRepository taskRepository,
                               AccessControlService access, AiClientService aiClient, AiProperties properties,
-                              DocumentPrivacyService privacyService, Clock clock) {
+                              DocumentPrivacyService privacyService, Clock clock,
+                              AuditService auditService) {
         this.documentService = documentService;
         this.chunkRepository = chunkRepository;
         this.semanticSearch = semanticSearch;
@@ -129,6 +131,7 @@ public class DocumentQnaService {
         this.aiClient = aiClient;
         this.privacyService = privacyService;
         this.clock = clock;
+        this.auditService = auditService;
         this.inFlight = new Semaphore(Math.max(1, properties.maxConcurrentQuestions()));
     }
 
@@ -144,6 +147,9 @@ public class DocumentQnaService {
         User user = access.currentUser(userEmail);
         boolean realNames = access.can(user, document, Permission.MANAGE_COURSE);
         requireAi();
+        auditService.record(user.getEmail(), AuditService.AI_QUESTION_ASKED, "Document " + documentId + ", "
+                + questionSize(question), AuditTarget.document(documentId,
+                        document.getCourse() == null ? null : document.getCourse().getId()));
         if (document.getTextSnippet() == null) {
             return DocumentAnswerResponse.withoutSources(NO_TEXT_ANSWER);
         }
@@ -242,6 +248,8 @@ public class DocumentQnaService {
         User user = access.currentUser(userEmail);
         access.authorizeCourse(user, courseId, Permission.ASK_AI);
         requireAi();
+        auditService.record(user.getEmail(), AuditService.AI_QUESTION_ASKED, "Course " + courseId + ", "
+                + questionSize(question), AuditTarget.course(courseId));
         // includeTeacherOnly: the user teaches the course or is ADMIN - also who sees the real file names.
         boolean manages = access.scope(user).includeTeacherOnly();
         return answerFromCourses(user, question, history, List.of(courseId), manages, manages);
@@ -257,6 +265,8 @@ public class DocumentQnaService {
         User user = access.currentUser(userEmail);
         Scope scope = access.scope(user);
         requireAi();
+        auditService.record(user.getEmail(), AuditService.AI_QUESTION_ASKED, "All courses ("
+                + scope.courseIds().size() + "), " + questionSize(question), AuditTarget.NONE);
         if (scope.courseIds().isEmpty()) {
             return DocumentAnswerResponse.withoutSources(NO_ANSWER);
         }
@@ -288,6 +298,14 @@ public class DocumentQnaService {
             return DocumentAnswerResponse.withoutSources(NO_ANSWER);
         }
         return answer(question, history, new Context(context, assignments, tasks, isStudent(user), now), realNames);
+    }
+
+    /**
+     * What the journal says about a question (US-19): its length only. The text stays out of the journal: it may hold
+     * personal data, and the journal is not masked.
+     */
+    private static String questionSize(String question) {
+        return (question == null ? 0 : question.strip().length()) + " character(s)";
     }
 
     /** The question, then the previous question of the conversation (if any): the words the search looks for. */
