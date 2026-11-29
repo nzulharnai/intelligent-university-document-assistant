@@ -11,3 +11,5 @@ node_modules/
 
 # Uploaded user files (documents, submissions) must never be committed
 backend/uploads/
+
+*.log
