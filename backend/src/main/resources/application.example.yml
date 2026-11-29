@@ -138,6 +138,18 @@ app:
     timeout: ${OCR_TIMEOUT:120s}
     # Only the first pages of a longer PDF are recognized
     max-pages: ${OCR_MAX_PAGES:20}
+  embedding:
+    # Semantic search in the AI assistant: full-text search + search by meaning (multilingual-e5-small, ru/kk/en),
+    # merged by Reciprocal Rank Fusion. Runs inside the backend, no external API. Install the model once:
+    #   powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1   (or: sh scripts/download-model.sh)
+    # Without the model files, or with false, the app starts as usual and searches by words only.
+    enabled: ${EMBEDDING_ENABLED:true}
+    # Folder with model.onnx and tokenizer.json; relative paths resolve against the backend's working directory.
+    model-dir: ${EMBEDDING_MODEL_DIR:models/multilingual-e5-small}
+    # Chunks embedded per batch by the background backfill (one thread, logs its progress).
+    batch-size: ${EMBEDDING_BATCH_SIZE:32}
+    # Chunks less similar than this (cosine, 0..1) are not taken by meaning; 0 = always the top 20.
+    min-similarity: ${EMBEDDING_MIN_SIMILARITY:0.0}
   privacy:
     # US-09: personal data (IIN, Kazakh phone numbers, e-mails, ID card / passport numbers) is masked in a copy of every
     # document's text; the AI, Q&A, snippets and search only ever see that copy. The original stays for the teacher.
