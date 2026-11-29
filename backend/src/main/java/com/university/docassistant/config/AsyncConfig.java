@@ -33,6 +33,23 @@ public class AsyncConfig {
         return executor;
     }
 
+    /**
+     * One thread computing chunk embeddings (ChunkEmbeddingIndexer): CPU only, so uploads, requests and the AI pool
+     * never wait for it. At most one task is ever queued.
+     */
+    public static final String EMBEDDING_EXECUTOR = "embeddingTaskExecutor";
+
+    @Bean(name = EMBEDDING_EXECUTOR)
+    public ThreadPoolTaskExecutor embeddingTaskExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setThreadNamePrefix("embedding-");
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(1);
+        executor.setQueueCapacity(10);
+        executor.setAllowCoreThreadTimeOut(true);
+        return executor;
+    }
+
     @Bean(name = PRIVACY_EXECUTOR)
     public ThreadPoolTaskExecutor privacyTaskExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();

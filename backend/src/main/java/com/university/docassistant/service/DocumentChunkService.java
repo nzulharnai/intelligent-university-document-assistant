@@ -3,6 +3,7 @@ package com.university.docassistant.service;
 import com.university.docassistant.service.DocumentChunker.Chunk;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ public class DocumentChunkService {
 
     private final DocumentChunker chunker;
     private final JdbcTemplate jdbcTemplate;
+    private final ApplicationEventPublisher events;
 
     /** Replaces the document's chunks with ones cut from {@code text}; returns their number. */
     @Transactional
@@ -39,6 +41,9 @@ public class DocumentChunkService {
                     statement.setInt(4, chunk.endOffset());
                     statement.setString(5, chunk.content());
                 });
+        // Embeddings take ~50 ms a chunk: computed after commit by ChunkEmbeddingIndexer, outside this transaction.
+        // Until then the new chunks are found by full-text search.
+        events.publishEvent(new ChunksIndexedEvent(documentId));
         log.debug("Indexed document {} as {} chunk(s)", documentId, chunks.size());
         return chunks.size();
     }

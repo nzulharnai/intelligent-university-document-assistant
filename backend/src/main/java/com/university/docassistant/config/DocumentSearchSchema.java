@@ -52,6 +52,16 @@ public class DocumentSearchSchema implements ApplicationRunner {
                 """);
         jdbcTemplate.execute(
                 "CREATE INDEX IF NOT EXISTS idx_document_chunks_text_tsv ON document_chunks USING GIN (text_tsv)");
-        log.info("Full-text search columns and indexes on documents and document_chunks are in place");
+
+        // Semantic search: the chunk's multilingual-e5-small vector (384 unit-length floats), written by
+        // ChunkEmbeddingIndexer from the masked content; NULL until computed, and such a chunk is found by text only.
+        // Not mapped in DocumentChunk, so Hibernate never writes or drops it. The partial index finds the chunks
+        // still to embed without reading the others.
+        jdbcTemplate.execute("ALTER TABLE document_chunks ADD COLUMN IF NOT EXISTS embedding real[]");
+        jdbcTemplate.execute("""
+                CREATE INDEX IF NOT EXISTS idx_document_chunks_no_embedding ON document_chunks (id)
+                    WHERE embedding IS NULL
+                """);
+        log.info("Full-text and semantic search columns and indexes on documents and document_chunks are in place");
     }
 }
