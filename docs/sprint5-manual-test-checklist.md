@@ -262,3 +262,35 @@ admin@demo.kz. Each block also at 375 px, in the dark theme and with the keyboar
 - [ ] T, «Документы»: the course field is not red until you try to upload without a course.
 - [ ] T: picking a week in a document's select shows ««…» — неделя N».
 - [ ] T, a new empty course: «Документов в курсе пока нет» says to upload a syllabus; S sees what to expect.
+
+## Semantic search
+
+Accounts as in «UX fixes, second review». Watch the backend log while testing.
+
+### 1. Without the model — S
+
+- [ ] Rename `backend/models/multilingual-e5-small` (or set `EMBEDDING_ENABLED=false`) and start the backend: it
+      starts; one WARN «Embedding model not found … full-text search only» (or the INFO about it being off).
+- [ ] The AI assistant answers word-matching questions with sources and quotes as before; a question without shared
+      words gets «В предоставленных документах курса нет информации…», no error.
+
+### 2. Installing the model
+
+- [ ] `powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1`: two «GET … OK (SHA-256 verified)»; run it
+      again: «OK … (already downloaded)» for both, nothing downloaded.
+- [ ] Change one byte of `tokenizer.json` and run it again: that file is downloaded again and verified.
+
+### 3. Backfill — after a start with the model
+
+- [ ] The backend answers requests right away; the log shows «Embedding model loaded», «computing embeddings for N
+      chunk(s)», progress every 10 s, then «Semantic search: N of N chunk(s) have embeddings».
+- [ ] Restart: «Semantic search: all N chunk(s) have embeddings», nothing recomputed.
+- [ ] T uploads a new lecture: a few seconds later the log reports its chunks embedded.
+
+### 4. Search by meaning — S
+
+- [ ] INF210 with a lecture on normalization that does not contain the word «избыточность»: «как убрать избыточность в
+      таблицах» answers about normalization and cites that lecture; «Показать в документе» marks the quote.
+- [ ] The same in Kazakh, e.g. «қатынастың қалыпты формалары деген не».
+- [ ] A question about a TEACHER_ONLY document's content or another course's material: none of their fragments in
+      the sources, even when phrased with synonyms.

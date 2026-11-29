@@ -1,5 +1,43 @@
 # Changelog
 
+## Sprint 5 — semantic search in the AI assistant
+
+The teacher's remark: search by meaning, not only by words. Manual checks: "Semantic search" in
+[docs/sprint5-manual-test-checklist.md](docs/sprint5-manual-test-checklist.md).
+
+- **Hybrid retrieval.** `DocumentQnaService` takes the top 20 chunks of full-text search (`text_tsv`, as before) and
+  the top 20 by meaning (`SemanticChunkSearch`: the question's vector against the chunks', cosine similarity), merges
+  them by Reciprocal Rank Fusion (k = 60, `fuse`) and puts the best 8 (course) or 5 (document) into the prompt.
+  Duplicates are dropped as before. Both searches get the same allowed courses and the same filter for students
+  (`VISIBLE_TO_STUDENTS_SQL`) in WHERE, so other chunks are never ranked at all. Sources, citations and quote checks
+  work unchanged.
+- **Local embeddings.** `OnnxTextEmbedder`: `intfloat/multilingual-e5-small` (384 dimensions, ~100 languages including
+  Russian and Kazakh) in ONNX through `dev.langchain4j:langchain4j-embeddings` 1.24.1-beta34. No external API, no
+  pgvector; the jar grows by ~90 MB (ONNX Runtime and the tokenizer for all platforms). The model is loaded once in
+  the background (~9 s on the development laptop), where a chunk takes ~60 ms on the CPU and a question less.
+- **The model is installed by a script**, `scripts/download-model.ps1` / `.sh`: a fixed Hugging Face revision
+  (`614241f6…`), the SHA-256 of `model.onnx` and `tokenizer.json` checked, already-correct files not downloaded again,
+  `backend/models/` git-ignored. Settings: `app.embedding.enabled`, `model-dir`, `batch-size`, `min-similarity`.
+- **Storage.** `document_chunks.embedding real[]`, added by `DocumentSearchSchema` (idempotent, with a partial index on
+  the chunks still to embed). The vector is computed from the chunk's content, which is cut from `masked_text`.
+- **Backfill and new documents.** `ChunkEmbeddingIndexer`, on one background thread: after startup for every chunk
+  without a vector (in batches of 32, progress in the log every 10 s, then
+  `Semantic search: N of M chunk(s) have embeddings`); after each `DocumentChunkService.index` (upload, OCR,
+  re-masking), after commit. Startup and uploads never wait for it.
+- **Fallback.** Without the model files, with `app.embedding.enabled=false`, if the model fails to load or a question
+  cannot be embedded, or for chunks not embedded yet: full-text search alone, exactly as before, with one WARN in the
+  log and nothing shown to the user.
+- **Quality, honestly.** On a databases lecture set e5-small puts "что такое нормальные формы", "как ускорить поиск
+  строк", "когда сдавать лабу" and a Kazakh question about normal forms first. For "как убрать избыточность в таблицах"
+  the normalization fragment is third of six ("в таблицах" pulls towards the JOIN lecture), which is enough to bring it
+  into the context; before, full-text search did not find it at all. `multilingual-e5-base` and `bge-m3` (2–5 times
+  larger) did no better on this question.
+- **Tests.** `OnnxTextEmbedderModelTest` (the real model; skipped without it), `OnnxTextEmbedderTest` (no model, no
+  error), `DocumentQnaServiceTest` (RRF, a fragment found only by meaning with its verified quote, the same allowed
+  courses), `SemanticSearchPostgresTest` (the synonym question finds the normalization lecture through the hybrid;
+  without the model it is full-text as before; teacher-only and other courses' chunks are never returned even when
+  they are a perfect match; the backfill and the migration are idempotent).
+
 ## Sprint 5 — UX fixes, second review
 
 The teacher's next remarks: sources the user can check, quick scrolling, a shorter dashboard, a clearer task card,
