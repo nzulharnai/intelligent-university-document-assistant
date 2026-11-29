@@ -6,6 +6,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import ScrollButtons from './components/ScrollButtons'
 import { ALL_ROLES, ROLE_ADMIN, ROLE_STUDENT, ROLE_TEACHER } from './constants/roles'
 import AdminPage from './pages/AdminPage'
+import AuditPage from './pages/AuditPage'
 import AssignmentGradingPage from './pages/AssignmentGradingPage'
 import AssistantPage from './pages/AssistantPage'
 import TasksPage from './pages/TasksPage'
@@ -48,6 +49,7 @@ export default function App() {
             </Route>
             <Route element={<ProtectedRoute allowedRoles={[ROLE_ADMIN]} />}>
               <Route path="/admin" element={<AdminPage />} />
+              <Route path="/admin/audit" element={<AuditPage />} />
             </Route>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />

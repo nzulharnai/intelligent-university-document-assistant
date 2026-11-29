@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Building2, CheckCheck, FileText, FolderLock, GraduationCap, LayoutDashboard, ListTodo, Loader2, LogOut, Menu, Moon, Sparkles, Sun, User, UserRound, X } from 'lucide-react'
+import { Bell, Building2, CheckCheck, FileText, FolderLock, GraduationCap, LayoutDashboard, ListTodo, Loader2, LogOut, Menu, Moon, ScrollText, Sparkles, Sun, User, UserRound, X } from 'lucide-react'
 import api from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
@@ -15,7 +15,9 @@ const NAV_ITEMS = [
   { to: '/courses', label: 'Курсы', icon: GraduationCap },
   { to: '/tasks', label: 'Задачи', icon: ListTodo, studentOnly: true },
   { to: '/assistant', label: 'ИИ-ассистент', icon: Sparkles },
-  { to: '/admin', label: 'Деканат', icon: Building2, adminOnly: true },
+  // end: "Деканат" is not highlighted on /admin/audit, which has its own item.
+  { to: '/admin', label: 'Деканат', icon: Building2, adminOnly: true, end: true },
+  { to: '/admin/audit', label: 'Журнал', icon: ScrollText, adminOnly: true },
 ]
 
 const FOCUSABLE = 'a[href], button:not([disabled])'
@@ -117,8 +119,8 @@ export default function Navbar() {
         <div className="flex h-full min-w-0 items-center gap-2">
           {/* lg and up: icons with their labels (below lg: the burger menu). */}
           <nav aria-label="Основная навигация" className="hidden h-full items-center gap-0.5 lg:flex xl:gap-2">
-            {items.map(({ to, label, icon: Icon }) => (
-              <NavLink key={to} to={to} className={navLinkClass} aria-label={label} title={label}>
+            {items.map(({ to, label, icon: Icon, end }) => (
+              <NavLink key={to} to={to} end={end} className={navLinkClass} aria-label={label} title={label}>
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="hidden lg:inline">{label}</span>
               </NavLink>
@@ -292,9 +294,9 @@ function BurgerMenu({ items, navLinkClass }) {
           className="absolute inset-x-0 top-full border-b border-line bg-surface shadow-card"
         >
           <ul className="mx-auto max-w-6xl space-y-1 px-4 py-3 sm:px-6">
-            {items.map(({ to, label, icon: Icon }) => (
+            {items.map(({ to, label, icon: Icon, end }) => (
               <li key={to}>
-                <NavLink to={to} className={navLinkClass} onClick={() => close(false)}>
+                <NavLink to={to} end={end} className={navLinkClass} onClick={() => close(false)}>
                   <Icon className="h-4 w-4 shrink-0" />
                   {label}
                 </NavLink>

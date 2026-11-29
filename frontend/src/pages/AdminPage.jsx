@@ -7,14 +7,12 @@ import { useAuth } from '../context/AuthContext'
 import { DEFAULT_ROLE_BADGE_STYLE, ROLES, ROLE_BADGE_STYLES, ROLE_TEACHER, roleLabel } from '../constants/roles'
 import Navbar from '../components/Navbar'
 import ConfirmDialog from '../components/ConfirmDialog'
-import { Alert } from '../components/FormControls'
 import AdminTeacherRequests from '../components/AdminTeacherRequests'
 import ErrorState from '../components/ErrorState'
 import SearchSelect from '../components/SearchSelect'
-import { formatDateTime } from '../utils/dates'
 import PageHeader from '../components/ui/PageHeader'
 import Skeleton from '../components/ui/Skeleton'
-import { controlClass, tableHeadClass, tableRowClass } from '../components/ui/styles'
+import { buttonClass, controlClass, tableHeadClass, tableRowClass } from '../components/ui/styles'
 
 
 function formatBytes(bytes) {
@@ -165,7 +163,7 @@ export default function AdminPage() {
     <div className="min-h-screen bg-page">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        <PageHeader icon={ShieldCheck} title="Деканат" subtitle="Пользователи, роли, курсы и системный журнал" />
+        <PageHeader icon={ShieldCheck} title="Деканат" subtitle="Пользователи, роли, курсы и журнал действий" />
 
         {statsError && (
           <ErrorState compact message={`Не удалось загрузить статистику: ${statsError}`} onRetry={loadStats} className="mt-6" />
@@ -335,7 +333,7 @@ export default function AdminPage() {
         </section>
 
         <AdminCourses />
-        <AdminLogs />
+        <AuditJournalLink />
       </main>
 
       {deleteTarget && (
@@ -522,117 +520,20 @@ function TeacherPicker({ course, disabled, onPick }) {
   )
 }
 
-const ACTION_LABELS = {
-  ACCESS_DENIED: 'Отказ в доступе',
-  DOCUMENT_UPLOADED: 'Загрузка документа',
-  DOCUMENT_DELETED: 'Удаление документа',
-  COURSE_CREATED: 'Создание курса',
-  COURSE_TEACHER_CHANGED: 'Смена преподавателя',
-  PROFILE_UPDATED: 'Изменение профиля',
-  STUDENT_ENROLLED: 'Запись на курс',
-  STUDENT_UNENROLLED: 'Отчисление с курса',
-  ASSIGNMENT_CREATED: 'Создание задания',
-  ASSIGNMENT_DELETED: 'Удаление задания',
-  ASSIGNMENT_CLOSED: 'Закрытие задания',
-  ASSIGNMENT_PUBLISHED: 'Публикация заданий',
-  ASSIGNMENT_REOPENED: 'Повторное открытие задания',
-  ASSIGNMENT_DEADLINE_CHANGED: 'Перенос дедлайна',
-  PII_ORIGINAL_VIEWED: 'Просмотр оригинала с личными данными',
-  PII_ORIGINAL_ALLOWED: 'Студентам разрешён оригинал',
-  PII_ORIGINAL_DENIED: 'Студентам закрыт оригинал',
-  DOCUMENT_CATEGORY_SET: 'Тип документа указан вручную',
-  OCR_RETRY_REQUESTED: 'Повторное распознавание скана',
-  DOCUMENT_WEEK_SET: 'Неделя документа',
-  COURSE_WEEKS_CHANGED: 'Изменение недель курса',
-  ASSIGNMENT_WEEK_SET: 'Неделя задания',
-  ROLE_CHANGED: 'Смена роли',
-  USER_DELETED: 'Удаление пользователя',
-  DOCUMENT_CLASSIFIED: 'Классификация документа',
-  BATCH_IMPORTED: 'Пакетный импорт',
-  TASK_SUBMITTED: 'Сдача решения',
-  TASK_GRADED: 'Оценка работы',
-  TASK_UNGRADED: 'Снятие оценки',
-  REMINDERS_RUN: 'Запуск напоминаний о сроках',
-  COURSE_INVITE_REGENERATED: 'Новая ссылка на курс',
-  COURSE_JOIN_FAILED: 'Неудачная запись по ссылке',
-  TEACHER_REQUEST_APPROVED: 'Заявка преподавателя одобрена',
-  TEACHER_REQUEST_REJECTED: 'Заявка преподавателя отклонена',
-  LOGIN_LOCKED: 'Блокировка входа',
-}
-
-/** System log: access denials and changes to users, courses, enrollments, documents and assignments. */
-function AdminLogs() {
-  const [page, setPage] = useState(null)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
-
-  // Loading is switched on by the buttons (and initially), not here: no synchronous setState in the effect.
-  const fetchPage = useCallback((number) => api.get('/admin/logs', { params: { page: number, size: 50 } })
-    .then(({ data }) => setPage((current) => (number === 0 ? data : { ...data, content: [...current.content, ...data.content] })))
-    .catch((err) => setError(getErrorMessage(err)))
-    .finally(() => setLoading(false)), [])
-
-  useEffect(() => {
-    fetchPage(0)
-  }, [fetchPage])
-
-  const load = (number) => {
-    setLoading(true)
-    fetchPage(number)
-  }
-
+/** US-19: the journal of actions has its own page now (filters, integrity check, CSV). */
+function AuditJournalLink() {
   return (
-    <section className="mt-8 overflow-hidden rounded-card border border-line bg-surface shadow-card">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+    <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface px-5 py-4 shadow-card">
+      <div className="min-w-0">
         <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
-          <ScrollText className="h-4 w-4 text-primary-fg" /> Системный журнал
+          <ScrollText className="h-4 w-4 text-primary-fg" aria-hidden="true" /> Журнал действий
         </h2>
-        <button type="button" onClick={() => load(0)} disabled={loading} className="text-xs font-medium text-primary-fg hover:underline disabled:opacity-60">Обновить</button>
+        <p className="mt-1 text-sm text-fg-muted">
+          Входы, просмотры и скачивания документов, оценки, сдачи, вопросы ИИ и изменения — с фильтрами, проверкой
+          целостности и выгрузкой в CSV.
+        </p>
       </div>
-      {error ? (
-        <div className="p-4"><Alert>{error}</Alert></div>
-      ) : !page ? (
-        <div role="status" className="flex items-center justify-center gap-2 py-10 text-sm text-fg-muted"><Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" /> Загрузка журнала…</div>
-      ) : page.content.length === 0 ? (
-        <p className="py-10 text-center text-sm text-fg-muted">Событий пока нет</p>
-      ) : (
-        <>
-          <div className="max-h-[70vh] overflow-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className={tableHead}>
-                <tr>
-                  <th className="px-4 py-3 font-medium">Время</th>
-                  <th className="px-4 py-3 font-medium">Пользователь</th>
-                  <th className="px-4 py-3 font-medium">Событие</th>
-                  <th className="px-4 py-3 font-medium">Подробности</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line-subtle">
-                {page.content.map((entry) => (
-                  <tr key={entry.id} className={tableRowClass}>
-                    <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-fg-muted">{formatDateTime(entry.createdAt)}</td>
-                    <td className="max-w-[200px] truncate px-4 py-2.5 text-fg" title={entry.actorEmail}>{entry.actorEmail ?? '—'}</td>
-                    <td className="whitespace-nowrap px-4 py-2.5">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${entry.action === 'ACCESS_DENIED'
-                        ? 'bg-danger-soft text-danger-fg'
-                        : 'bg-page-alt text-fg'}`}
-                      >
-                        {ACTION_LABELS[entry.action] ?? entry.action}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5 text-fg-secondary">{entry.details}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {!page.last && (
-            <button type="button" onClick={() => load(page.page + 1)} disabled={loading} className="flex w-full items-center justify-center gap-2 border-t border-line-subtle py-2.5 text-sm font-medium text-primary-fg hover:bg-page-alt disabled:opacity-60">
-              {loading && <Loader2 className="h-4 w-4 animate-spin" />} Показать ещё
-            </button>
-          )}
-        </>
-      )}
+      <Link to="/admin/audit" className={buttonClass({ variant: 'secondary' })}>Открыть журнал</Link>
     </section>
   )
 }
