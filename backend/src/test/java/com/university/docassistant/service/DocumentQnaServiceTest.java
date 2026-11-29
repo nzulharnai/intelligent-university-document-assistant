@@ -58,13 +58,14 @@ class DocumentQnaServiceTest {
 
     private final DocumentService documentService = mock(DocumentService.class);
     private final DocumentChunkRepository chunks = mock(DocumentChunkRepository.class);
+    private final SemanticChunkSearch semantic = mock(SemanticChunkSearch.class);
     private final AccessControlService access = mock(AccessControlService.class);
     private final AiClientService ai = mock(AiClientService.class);
     private final AssignmentRepository assignments = mock(AssignmentRepository.class);
     private final TaskRepository tasks = mock(TaskRepository.class);
     private static final ZoneId ZONE = ZoneId.of("Asia/Almaty");
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 13, 12, 0);
-    private final DocumentQnaService service = new DocumentQnaService(documentService, chunks, assignments, tasks, access, ai,
+    private final DocumentQnaService service = new DocumentQnaService(documentService, chunks, semantic, assignments, tasks, access, ai,
             new AiProperties(true, "key", "m", "http://x", Duration.ofSeconds(1), Duration.ofSeconds(1), 1, 1, 1, 2, 1),
             new DocumentPrivacyService(new PrivacyProperties(null, null)),
             Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE));
@@ -549,7 +550,7 @@ class DocumentQnaServiceTest {
 
         DocumentAnswerResponse response = service.askAll("Когда экзамен?", EMAIL);
 
-        verify(chunks).searchInCourses(eq(List.of(3L)), eq(false), anyString(), eq(DocumentQnaService.COURSE_CONTEXT_CHUNKS * 3));
+        verify(chunks).searchInCourses(eq(List.of(3L)), eq(false), anyString(), eq(DocumentQnaService.SEARCH_CANDIDATES));
         assertThat(response.sources()).hasSize(DocumentQnaService.COURSE_CONTEXT_CHUNKS)
                 .extracting(SourceSnippetDto::documentId).doesNotContain(11L).contains(12L);
         assertThat(systemPromptSent()).doesNotContain("Файл: doc11.pdf").contains("[Фрагмент 8] Файл: doc12.pdf");
@@ -809,5 +810,73 @@ class DocumentQnaServiceTest {
     void thePromptAsksForQuotesInJson() {
         askWithReply("Ответ [1]");
         assertThat(systemPromptSent()).contains("дословной цитатой", "\"citations\"", "до 300 символов");
+    }
+
+    // --- Hybrid search: full-text + semantic, Reciprocal Rank Fusion ----------------------------------------------
+
+    @Test
+    void rrfPutsAChunkFoundByBothSearchesFirst() {
+        Hit a = hit(1, 0, "a");
+        Hit b = hit(1, 1, "b");
+        Hit c = hit(2, 0, "c");
+        Hit d = hit(2, 1, "d");
+
+        // b: 1/62 + 1/61, c: 1/63 + 1/62, a: 1/61, d: 1/63.
+        assertThat(DocumentQnaService.fuse(List.of(a, b, c), List.of(b, c, d)))
+                .extracting(Hit.class::cast).containsExactly(b, c, a, d);
+        // Without semantic hits it is exactly the full-text ranking, and the other way round.
+        assertThat(DocumentQnaService.fuse(List.of(a, b, c), List.of())).containsExactly(a, b, c);
+        assertThat(DocumentQnaService.fuse(List.of(), List.of(d, c))).containsExactly(d, c);
+        // Equal scores keep the full-text one first.
+        assertThat(DocumentQnaService.fuse(List.of(a), List.of(d))).containsExactly(a, d);
+    }
+
+    @Test
+    void aFragmentFoundOnlyByMeaningReachesThePromptAndTheSourcesWithItsQuote() {
+        when(access.scope(student)).thenReturn(new Scope(false, List.of(3L), false));
+        String text = "Нормализация отношений устраняет дублирование данных.";
+        when(chunks.searchInCourses(any(), anyBoolean(), anyString(), anyInt())).thenReturn(List.of());
+        when(semantic.inCourses(anyString(), eq(List.of(3L)), eq(false), eq(DocumentQnaService.SEARCH_CANDIDATES)))
+                .thenReturn(List.of(hit(10, 4, text)));
+        when(ai.chat(anyString(), anyString())).thenReturn(Optional.of("""
+                {"answer": "Нормализацией [1].", "citations": [{"fragment": 1, "quote": "устраняет дублирование данных"}]}"""));
+
+        DocumentAnswerResponse response = service.askAll("как убрать избыточность в таблицах", EMAIL);
+
+        assertThat(systemPromptSent()).contains("[Фрагмент 1] Файл: doc10.pdf\n" + text);
+        assertThat(response.sources()).singleElement().satisfies(source -> {
+            assertThat(source.documentId()).isEqualTo(10L);
+            assertThat(source.chunkIndex()).isEqualTo(4);
+            assertThat(source.quoteVerified()).isTrue();
+            assertThat(source.quoteStart()).isEqualTo(4 * 850 + text.indexOf("устраняет"));
+        });
+    }
+
+    @Test
+    void semanticSearchGetsTheSameAllowedCoursesAsFullTextSearch() {
+        when(access.scope(student)).thenReturn(new Scope(false, List.of(3L, 4L), false));
+        when(chunks.searchInCourses(any(), anyBoolean(), anyString(), anyInt())).thenReturn(List.of());
+
+        service.askCourse(3L, "Когда экзамен?", EMAIL);
+
+        verify(semantic).inCourses("Когда экзамен?", List.of(3L), false, DocumentQnaService.SEARCH_CANDIDATES);
+        verify(chunks).searchInCourses(eq(List.of(3L)), eq(false), anyString(),
+                eq(DocumentQnaService.SEARCH_CANDIDATES));
+    }
+
+    @Test
+    void aDocumentQuestionFusesBothSearchesInThatDocument() {
+        Hit byWords = hit(7, 0, "Лабораторная работа 2 сдаётся до 20 декабря.");
+        Hit byMeaning = hit(7, 5, "Отчёт загружается в систему.");
+        when(chunks.searchInDocument(eq(7L), anyString(), anyInt())).thenReturn(List.of(byWords));
+        when(semantic.inDocument(QUESTION, 7L, DocumentQnaService.SEARCH_CANDIDATES))
+                .thenReturn(List.of(byMeaning, byWords));
+        when(ai.chat(anyString(), anyString())).thenReturn(Optional.of("Ответ [1]."));
+
+        service.askDocument(7L, QUESTION, EMAIL);
+
+        assertThat(systemPromptSent()).contains("[Фрагмент 1] Файл: doc7.pdf\n" + byWords.content(),
+                "[Фрагмент 2] Файл: doc7.pdf\n" + byMeaning.content());
+        verify(chunks, never()).firstChunks(anyLong(), anyInt());
     }
 }

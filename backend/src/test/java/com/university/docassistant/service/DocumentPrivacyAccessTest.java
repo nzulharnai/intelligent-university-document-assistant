@@ -241,7 +241,7 @@ class DocumentPrivacyAccessTest {
             DocumentChunkRepository chunks = mock(DocumentChunkRepository.class);
             AiClientService ai = mock(AiClientService.class);
             DocumentService viewable = mock(DocumentService.class);
-            DocumentQnaService qna = new DocumentQnaService(viewable, chunks,
+            DocumentQnaService qna = new DocumentQnaService(viewable, chunks, mock(SemanticChunkSearch.class),
                     mock(com.university.docassistant.repository.AssignmentRepository.class),
                     mock(com.university.docassistant.repository.TaskRepository.class), access, ai,
                     new AiProperties(true, "k", "m", "http://x", Duration.ofSeconds(1), Duration.ofSeconds(1), 1, 1, 1, 2, 1),
@@ -311,7 +311,7 @@ class DocumentPrivacyAccessTest {
             DocumentChunkRepository chunks = mock(DocumentChunkRepository.class);
             AiClientService ai = mock(AiClientService.class);
             DocumentService viewable = mock(DocumentService.class);
-            DocumentQnaService qna = new DocumentQnaService(viewable, chunks,
+            DocumentQnaService qna = new DocumentQnaService(viewable, chunks, mock(SemanticChunkSearch.class),
                     mock(com.university.docassistant.repository.AssignmentRepository.class),
                     mock(com.university.docassistant.repository.TaskRepository.class), access, ai,
                     new AiProperties(true, "k", "m", "http://x", Duration.ofSeconds(1), Duration.ofSeconds(1), 1, 1, 1, 2, 1),

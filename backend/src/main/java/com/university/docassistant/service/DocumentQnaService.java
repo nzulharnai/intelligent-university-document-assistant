@@ -35,11 +35,15 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.UnaryOperator;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Semaphore;
@@ -48,10 +52,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Question answering over documents (RAG): the chunks most relevant to the question are found with PostgreSQL
- * full-text search, and the model answers from them only, citing them as [file, фрагмент n].
+ * Question answering over documents (RAG): the chunks most relevant to the question are found by hybrid search -
+ * the top {@value #SEARCH_CANDIDATES} of PostgreSQL full-text search and the top {@value #SEARCH_CANDIDATES} by
+ * meaning (SemanticChunkSearch: local embeddings, cosine similarity), merged by Reciprocal Rank Fusion ({@link #fuse})
+ * - and the model answers from them only, citing them as [file, фрагмент n]. So "как убрать избыточность в таблицах"
+ * also finds a lecture on normalization that shares no word with it. Without the embedding model, or for chunks
+ * without an embedding yet, it is full-text search exactly as before.
  * Authorization comes before retrieval: the user's allowed courses (AccessControlService.scope) are resolved first
- * and the chunk query is restricted to them, so documents of other courses never reach the prompt.
+ * and both chunk queries are restricted to them, so documents of other courses never reach the prompt.
  * <p>
  * The prompt also lists the ACTIVE assignments of the same courses ([АКТУАЛЬНЫЕ ЗАДАНИЯ КУРСА], from the
  * assignments table): a teacher may have moved a deadline after the document was written, and the block wins over
@@ -71,6 +79,10 @@ public class DocumentQnaService {
     static final int CONTEXT_TASKS = 40;
     /** Chunks fetched per kept one, so duplicates leave room for the next best fragments. */
     private static final int DUPLICATE_HEADROOM = 3;
+    /** Candidates of each search (full-text, semantic) before Reciprocal Rank Fusion. */
+    static final int SEARCH_CANDIDATES = 20;
+    /** The usual RRF constant: lower ranks still count, but no single list dominates. */
+    static final int RRF_K = 60;
     private static final int MAX_QUERY_WORDS = 30;
     private static final long QUEUE_WAIT_SECONDS = 2;
 
@@ -94,6 +106,7 @@ public class DocumentQnaService {
 
     private final DocumentService documentService;
     private final DocumentChunkRepository chunkRepository;
+    private final SemanticChunkSearch semanticSearch;
     private final AssignmentRepository assignmentRepository;
     private final TaskRepository taskRepository;
     private final AccessControlService access;
@@ -103,11 +116,13 @@ public class DocumentQnaService {
     private final Semaphore inFlight;
 
     public DocumentQnaService(DocumentService documentService, DocumentChunkRepository chunkRepository,
+                              SemanticChunkSearch semanticSearch,
                               AssignmentRepository assignmentRepository, TaskRepository taskRepository,
                               AccessControlService access, AiClientService aiClient, AiProperties properties,
                               DocumentPrivacyService privacyService, Clock clock) {
         this.documentService = documentService;
         this.chunkRepository = chunkRepository;
+        this.semanticSearch = semanticSearch;
         this.assignmentRepository = assignmentRepository;
         this.taskRepository = taskRepository;
         this.access = access;
@@ -134,11 +149,13 @@ public class DocumentQnaService {
         }
 
         // The previous question's words help a follow-up find its fragments, as in answerFromCourses.
-        Optional<String> tsQuery = toTsQuery(searchText(question, history));
-        List<ChunkHit> context = distinct(tsQuery
-                .map(query -> chunkRepository.searchInDocument(documentId, query,
-                        DOCUMENT_CONTEXT_CHUNKS * DUPLICATE_HEADROOM))
-                .orElse(List.of()), DOCUMENT_CONTEXT_CHUNKS);
+        String searchText = searchText(question, history);
+        Optional<String> tsQuery = toTsQuery(searchText);
+        List<ChunkHit> fullText = tsQuery
+                .map(query -> chunkRepository.searchInDocument(documentId, query, SEARCH_CANDIDATES))
+                .orElse(List.of());
+        List<ChunkHit> context = distinct(fuse(fullText,
+                semanticSearch.inDocument(searchText, documentId, SEARCH_CANDIDATES)), DOCUMENT_CONTEXT_CHUNKS);
         if (context.isEmpty()) {
             // No shared words ("What is this document about?"): the opening of the document is the best guess.
             context = distinct(chunkRepository.firstChunks(documentId, DOCUMENT_CONTEXT_CHUNKS * DUPLICATE_HEADROOM),
@@ -251,11 +268,16 @@ public class DocumentQnaService {
                                                      List<Long> allowedCourseIds, boolean includeTeacherOnly,
                                                      boolean realNames) {
         // A follow-up ("а третья?") shares few words with the documents: the previous question's words help find them.
-        Optional<String> tsQuery = toTsQuery(searchText(question, history));
-        List<ChunkHit> context = distinct(tsQuery
+        String searchText = searchText(question, history);
+        Optional<String> tsQuery = toTsQuery(searchText);
+        // Both searches get only the allowed courses: authorization comes before any ranking.
+        List<ChunkHit> fullText = tsQuery
                 .map(query -> chunkRepository.searchInCourses(allowedCourseIds, includeTeacherOnly, query,
-                        COURSE_CONTEXT_CHUNKS * DUPLICATE_HEADROOM))
-                .orElse(List.of()), COURSE_CONTEXT_CHUNKS);
+                        SEARCH_CANDIDATES))
+                .orElse(List.of());
+        List<ChunkHit> semantic = semanticSearch.inCourses(searchText, allowedCourseIds, includeTeacherOnly,
+                SEARCH_CANDIDATES);
+        List<ChunkHit> context = distinct(fuse(fullText, semantic), COURSE_CONTEXT_CHUNKS);
         LocalDateTime now = LocalDateTime.now(clock);
         // The same allowed courses as the chunks: assignments and tasks of other courses never reach the prompt.
         List<QnaAssignment> assignments = assignmentRepository.findForQnaInCourses(allowedCourseIds,
@@ -295,6 +317,29 @@ public class DocumentQnaService {
             return List.of();
         }
         return taskRepository.findForQna(user.getId(), allowedCourseIds, now, PageRequest.of(0, CONTEXT_TASKS));
+    }
+
+    /**
+     * Reciprocal Rank Fusion of the full-text and the semantic ranking: a chunk scores the sum of 1 / (k + rank) over
+     * the lists it is in (rank from 1, k = {@value #RRF_K}), so one found by both comes first, and the raw scores of
+     * the two searches, which are not comparable, do not matter. Equal scores keep full-text order first. Either list
+     * may be empty: without the model the result is exactly the full-text ranking.
+     */
+    static List<ChunkHit> fuse(List<ChunkHit> fullText, List<ChunkHit> semantic) {
+        Map<String, ChunkHit> hits = new LinkedHashMap<>();
+        Map<String, Double> scores = new HashMap<>();
+        for (List<ChunkHit> ranking : List.of(fullText, semantic)) {
+            for (int i = 0; i < ranking.size(); i++) {
+                ChunkHit hit = ranking.get(i);
+                String key = hit.getDocumentId() + ":" + hit.getChunkIndex();
+                hits.putIfAbsent(key, hit);
+                scores.merge(key, 1.0 / (RRF_K + i + 1), Double::sum);
+            }
+        }
+        List<String> keys = new ArrayList<>(hits.keySet());
+        // A stable sort: ties stay in first-seen order.
+        keys.sort(Comparator.comparingDouble((String key) -> scores.get(key)).reversed());
+        return keys.stream().map(hits::get).toList();
     }
 
     /** The first {@code limit} chunks with distinct text, in rank order: a file uploaded twice counts once. */
