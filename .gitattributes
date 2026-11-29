@@ -1,3 +1,5 @@
 # Maven Wrapper: the shell script must keep LF (CRLF breaks it on macOS/Linux), the batch script CRLF.
 backend/mvnw text eol=lf
 *.cmd text eol=crlf
+# Shell scripts must keep LF too.
+*.sh text eol=lf
