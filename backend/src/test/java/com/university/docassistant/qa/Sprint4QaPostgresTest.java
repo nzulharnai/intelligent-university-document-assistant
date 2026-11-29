@@ -317,7 +317,7 @@ class Sprint4QaPostgresTest {
             grading.grade(task, new GradeRequest(new BigDecimal("8"), null), TEACHER);
             grading.grade(task, new GradeRequest(new BigDecimal("9.5"), null), TEACHER);
 
-            assertThat(auditLogs.findAll()).filteredOn(log -> AuditService.TASK_GRADED.equals(log.getAction()))
+            assertThat(auditLogs.findAll()).filteredOn(log -> AuditService.GRADE_SET.equals(log.getAction()))
                     .extracting(AuditLog::getDetails)
                     .anySatisfy(details -> assertThat(details).contains("— -> 8"))
                     .anySatisfy(details -> assertThat(details).contains("8 -> 9.5"));
