@@ -22,6 +22,7 @@
         <jjwt.version>0.11.5</jjwt.version>
         <tika.version>2.9.2</tika.version>
         <aws-sdk.version>2.54.20</aws-sdk.version>
+        <langchain4j-embeddings.version>1.24.1-beta34</langchain4j-embeddings.version>
     </properties>
 
     <dependencies>
@@ -128,6 +129,14 @@
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>url-connection-client</artifactId>
             <version>${aws-sdk.version}</version>
+        </dependency>
+
+        <!-- Semantic search: in-process ONNX embeddings (EmbeddingService); the model itself is downloaded by
+             scripts/download-model.*, and without it search stays full-text only. -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-embeddings</artifactId>
+            <version>${langchain4j-embeddings.version}</version>
         </dependency>
 
         <dependency>
