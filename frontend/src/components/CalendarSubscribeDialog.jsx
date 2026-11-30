@@ -64,7 +64,7 @@ export default function CalendarSubscribeDialog({ onClose }) {
 
   return (
     <Dialog title="Подписка на календарь" icon={Link2} size="lg" onClose={onClose} busy={resetting}
-      subtitle="Дедлайны появятся в вашем календаре и будут обновляться сами">
+      subtitle="Сроки сдачи появятся в вашем календаре и будут обновляться сами">
       <div className="mt-5 space-y-4">
         {error ? (
           <p role="alert" className="rounded-control bg-danger-soft px-3 py-2 text-sm text-danger-fg">{error}</p>
@@ -88,7 +88,7 @@ export default function CalendarSubscribeDialog({ onClose }) {
               </Button>
             </div>
             <p className="mt-1 text-small text-fg-muted">
-              Не пересылайте её: по ссылке видны ваши дедлайны без входа в систему.
+              Не пересылайте её: по ссылке видны ваши сроки сдачи без входа в систему.
             </p>
           </div>
         )}

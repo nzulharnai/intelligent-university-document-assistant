@@ -245,7 +245,7 @@ export default function AdminPage() {
                       <th className="px-4 py-3 font-medium">ID</th>
                       <th className="px-4 py-3 font-medium">Имя</th>
                       <th className="px-4 py-3 font-medium">Email</th>
-                      <th className="px-4 py-3 font-medium">Статус Email</th>
+                      <th className="px-4 py-3 font-medium">Email</th>
                       <th className="px-4 py-3 font-medium">Текущая роль</th>
                       <th className="px-4 py-3 font-medium">Новая роль</th>
                       <th className="px-4 py-3 font-medium" />

@@ -731,7 +731,7 @@ function WeekAssignmentRow({ courseId, assignment, canManage, weeksCount, onChan
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-fg-muted">
           <span className="inline-flex items-center gap-1">
             <CalendarClock className="h-3 w-3" aria-hidden="true" />
-            {assignment.deadline ? `до ${formatDateTime(assignment.deadline)}` : 'Срок не указан'}
+            {assignment.deadline ? `до ${formatDateTime(assignment.deadline)}` : 'Без срока'}
           </span>
           {closed && <span className="rounded-full bg-page-alt px-1.5 py-0.5 text-[11px] font-medium">Закрыто</span>}
         </span>

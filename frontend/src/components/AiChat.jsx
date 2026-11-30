@@ -525,7 +525,7 @@ function TaskCard({ task, active }) {
           )}
           <span className="inline-flex items-center gap-1">
             <CalendarClock className="h-3 w-3 shrink-0" aria-hidden="true" />
-            {task.deadline ? `до ${formatDateTime(task.deadline)}` : 'Срок не указан'}
+            {task.deadline ? `до ${formatDateTime(task.deadline)}` : 'Без срока'}
           </span>
         </span>
         <Link
@@ -563,7 +563,7 @@ function AssignmentCard({ assignment, active }) {
           )}
           <span className="inline-flex items-center gap-1">
             <CalendarClock className="h-3 w-3 shrink-0" aria-hidden="true" />
-            {assignment.deadline ? `до ${formatDateTime(assignment.deadline)}` : 'Срок не указан'}
+            {assignment.deadline ? `до ${formatDateTime(assignment.deadline)}` : 'Без срока'}
           </span>
         </span>
         {assignment.courseId != null && (

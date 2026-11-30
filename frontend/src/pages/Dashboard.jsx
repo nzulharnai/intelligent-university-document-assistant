@@ -56,10 +56,10 @@ export default function Dashboard() {
               <h1 className="mt-3 text-title-mobile text-fg sm:text-title">Добро пожаловать в UniDocs Assistant</h1>
               <p className="mt-2 max-w-2xl text-body text-fg-secondary">
                 {isStudent
-                  ? 'Материалы ваших курсов, дедлайны и ИИ-ассистент, который отвечает только по документам курсов, на которые вы записаны.'
+                  ? 'Материалы ваших курсов, сроки сдачи и ИИ-ассистент, который отвечает только по документам курсов, на которые вы записаны.'
                   : isAdmin
                     ? 'Управление всей системой: пользователи, роли, курсы и системный журнал.'
-                    : 'Ваши курсы, их документы, студенты и задания. ИИ находит дедлайны в силлабусах и выдаёт их студентам курса.'}
+                    : 'Ваши курсы, их документы, студенты и задания. ИИ находит сроки сдачи в силлабусах и выдаёт задания студентам курса.'}
               </p>
             </div>
             <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-3 pr-4 shadow-soft">
@@ -265,7 +265,7 @@ const STUDENT_CARDS = (data) => [
     key: 'deadline',
     icon: CalendarClock,
     iconClass: 'bg-primary-soft text-primary',
-    label: 'Ближайший дедлайн',
+    label: 'Ближайший срок сдачи',
     value: data.upcoming === undefined ? '—' : data.upcoming[0]?.title ?? 'Сроков нет',
     description: data.upcoming?.[0]
       ? `до ${formatDateTime(data.upcoming[0].deadline)}${data.upcoming[0].courseCode ? ` · ${data.upcoming[0].courseCode}` : ''}`

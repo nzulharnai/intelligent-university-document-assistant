@@ -126,7 +126,7 @@ export default function CalendarPage() {
         <PageHeader
           icon={CalendarDays}
           title="Календарь"
-          subtitle={teacher ? 'Дедлайны заданий ваших курсов и сколько студентов уже сдали' : 'Дедлайны заданий ваших курсов'}
+          subtitle={teacher ? 'Сроки сдачи заданий ваших курсов и сколько студентов уже сдали' : 'Сроки сдачи заданий ваших курсов'}
           actions={(
             <>
               <Button variant="secondary" icon={Download} loading={downloading} onClick={download}>Скачать .ics</Button>
@@ -175,7 +175,7 @@ export default function CalendarPage() {
                           type="button"
                           role="gridcell"
                           aria-selected={isSelected}
-                          aria-label={`${dayTitle(cell.iso)}${dayEvents.length ? `, дедлайнов: ${dayEvents.length}` : ''}`}
+                          aria-label={`${dayTitle(cell.iso)}${dayEvents.length ? `, сроков сдачи: ${dayEvents.length}` : ''}`}
                           onClick={() => setSelected(cell.iso)}
                           className={`flex min-h-24 flex-col gap-1 border-r border-line-subtle p-1.5 text-left align-top transition-colors last:border-r-0 hover:bg-page focus-visible:relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
                             cell.inMonth ? '' : 'bg-page-alt/60 text-fg-muted'
@@ -211,7 +211,7 @@ export default function CalendarPage() {
               {/* Below 640 px: the month's deadlines as a list by date. */}
               <div className="sm:hidden">
                 {!loading && monthDays.length === 0 ? (
-                  <div className="p-4"><EmptyState compact icon={CalendarDays} title="В этом месяце дедлайнов нет" /></div>
+                  <div className="p-4"><EmptyState compact icon={CalendarDays} title="В этом месяце сроков сдачи нет" /></div>
                 ) : (
                   <ul className="divide-y divide-line-subtle">
                     {monthDays.map((day) => (
@@ -241,7 +241,7 @@ export default function CalendarPage() {
               <p className="flex items-center gap-2 text-sm text-fg-muted"><Loader2 className="h-4 w-4 animate-spin" /> Загрузка…</p>
             ) : selectedEvents.length === 0 ? (
               <p className="text-sm text-fg-muted">
-                {monthDays.length === 0 ? 'В этом месяце дедлайнов нет.' : 'В этот день дедлайнов нет.'}
+                {monthDays.length === 0 ? 'В этом месяце сроков сдачи нет.' : 'В этот день сроков сдачи нет.'}
               </p>
             ) : (
               <EventList events={selectedEvents} teacher={teacher} />

@@ -37,7 +37,7 @@ export default function AssignmentEditDialog({ assignment, onClose, onSaved }) {
     const deadlineChanged = form.deadline !== toInputValue(assignment.deadline)
     if (deadlineChanged && form.deadline && new Date(form.deadline) < new Date()) {
       const confirmed = await confirm({
-        title: 'Дедлайн уже прошёл',
+        title: 'Срок сдачи уже прошёл',
         message: 'Выбранные дата и время уже в прошлом: студенты увидят задание просроченным. Сохранить всё равно?',
         confirmLabel: 'Сохранить',
         tone: 'primary',
@@ -80,7 +80,7 @@ export default function AssignmentEditDialog({ assignment, onClose, onSaved }) {
             <textarea id={`${titleId}-req`} value={form.description} onChange={update('description')} rows={4} maxLength={2000} className={`${inputClass} resize-y`} />
           </div>
           <div>
-            <label htmlFor={`${titleId}-deadline`} className={labelClass}>Дедлайн</label>
+            <label htmlFor={`${titleId}-deadline`} className={labelClass}>Срок сдачи</label>
             <div className="flex gap-2">
               <input id={`${titleId}-deadline`} type="datetime-local" value={form.deadline} onChange={update('deadline')} className={inputClass} />
               {form.deadline && (

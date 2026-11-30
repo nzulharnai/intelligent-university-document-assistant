@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { CalendarClock, FileText, MessageSquareText, ShieldCheck } from 'lucide-react'
 
 const VALUE_POINTS = [
-  { icon: CalendarClock, text: 'ИИ находит дедлайны' },
+  { icon: CalendarClock, text: 'ИИ находит сроки сдачи' },
   { icon: ShieldCheck, text: 'Личные данные защищены' },
   { icon: MessageSquareText, text: 'Ответы по документам курса' },
 ]

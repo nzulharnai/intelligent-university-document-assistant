@@ -156,7 +156,7 @@ export const CODE_MESSAGES = {
   // The server's text names the allowed range.
   GRADE_SCORE_INVALID: (data) => data?.message || 'Недопустимая оценка.',
   // The server's text names the deadline.
-  GRADE_TOO_EARLY: (data) => data?.message || 'Студент ещё может сдать работу до срока: оценить её можно после дедлайна.',
+  GRADE_TOO_EARLY: (data) => data?.message || 'Студент ещё может сдать работу до срока: оценить её можно после срока сдачи.',
   NOTIFICATION_NOT_FOUND: 'Уведомление не найдено.',
   TASK_STATUS_SYSTEM_ONLY: 'Статусы «Сдано» и «Оценено» ставятся автоматически: сдайте файлы решения, а оценку выставит преподаватель.',
   // Uploads

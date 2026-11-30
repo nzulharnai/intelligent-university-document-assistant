@@ -230,11 +230,11 @@ export default function DocumentUpload({ course, onUploaded }) {
       <p className="mt-2 flex items-center gap-1.5 text-xs text-primary-fg">
         <Sparkles className="h-3.5 w-3.5 shrink-0" />
         {category === AUTO
-          ? 'ИИ определит тип каждого файла (силлабус, задание, лекция, ответы к экзамену, положение…) и извлечёт дедлайны из силлабусов и заданий. Файлы, распознанные как ответы к экзамену, увидит только преподаватель.'
+          ? 'ИИ определит тип каждого файла (силлабус, задание, лекция, ответы к экзамену, положение…) и извлечёт сроки сдачи из силлабусов и заданий. Файлы, распознанные как ответы к экзамену, увидит только преподаватель.'
           : category === TEACHER_ONLY_CATEGORY
             ? 'Ответы к экзамену видны только преподавателю курса — независимо от выбранной видимости. ИИ не создаёт из них задания.'
           : AUTO_ANALYZED_CATEGORIES.has(category)
-            ? 'Силлабусы и задания ИИ анализирует автоматически: краткая суть, темы и дедлайны.'
+            ? 'Силлабусы и задания ИИ анализирует автоматически: краткая суть, темы и сроки сдачи.'
             : 'Тип задан вручную — ИИ-классификация не используется.'}
       </p>
 
@@ -471,8 +471,8 @@ function DocumentStatus({ view }) {
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5">
       {view.phase === 'deadlines' && (
-        <span className={`${muted} text-fg-muted`} title="ИИ ищет задания и дедлайны">
-          <Loader2 className="h-3 w-3 animate-spin" /> дедлайны…
+        <span className={`${muted} text-fg-muted`} title="ИИ ищет задания и сроки сдачи">
+          <Loader2 className="h-3 w-3 animate-spin" /> сроки сдачи…
         </span>
       )}
       <CategoryBadge category={view.category} confidence={view.aiStatus === 'DONE' ? view.aiConfidence : null} ai={view.aiStatus === 'DONE'} />

@@ -175,7 +175,7 @@ export default function AnalysisPanel({ doc }) {
         </h3>
         {tasks.content.length === 0 ? (
           <p className="mt-3 rounded-xl border border-dashed border-line-strong px-4 py-6 text-center text-sm text-fg-muted">
-            {analyzed ? 'ИИ не нашёл в документе заданий и дедлайнов.' : 'Задания появятся после анализа документа.'}
+            {analyzed ? 'ИИ не нашёл в документе заданий со сроками сдачи.' : 'Задания появятся после анализа документа.'}
           </p>
         ) : (
           <ul className="mt-3 space-y-2">
