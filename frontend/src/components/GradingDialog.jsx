@@ -130,7 +130,7 @@ export default function GradingDialog({ student, maxScore, deadline, assignmentS
         size="lg"
       >
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <TaskStateBadge status={student.status} late={student.late} size="md" />
+          <TaskStateBadge status={student.status} late={student.late} audience="teacher" size="md" />
           {student.submittedAt && (
             <span className="text-small tabular-nums text-fg-muted">Сдано {formatDateTime(student.submittedAt)}</span>
           )}

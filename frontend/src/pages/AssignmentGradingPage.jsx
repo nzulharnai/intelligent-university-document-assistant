@@ -137,10 +137,10 @@ export default function AssignmentGradingPage() {
                 <Badge tone="neutral" icon={CalendarClock} size="md">
                   {assignment.deadline ? `Срок: ${formatDateTime(assignment.deadline)}` : 'Без срока'}
                 </Badge>
-                <Badge tone="primary" icon={Award} size="md">
+                <Badge tone="neutral" icon={Award} size="md">
                   {assignment.maxScore == null ? 'Без максимального балла' : `Макс. балл: ${assignment.maxScore}`}
                 </Badge>
-                <Badge tone={assignment.allowLate ? 'neutral' : 'warning'} icon={AlarmClock} size="md">
+                <Badge tone="neutral" icon={AlarmClock} size="md">
                   {assignment.allowLate ? 'После срока принимается' : 'После срока не принимается'}
                 </Badge>
                 {assignment.status === 'CLOSED' && <Badge tone="neutral" icon={Lock} size="md">Закрыто</Badge>}
@@ -197,13 +197,11 @@ export default function AssignmentGradingPage() {
                         {student.studentFullName && <p className="truncate text-small text-fg-muted">{student.studentEmail}</p>}
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:justify-end">
-                        <TaskStateBadge status={student.status} late={student.late} />
-                        {student.status === 'GRADED' && student.late && (
-                          <Badge tone="warning" icon={AlarmClock}>С опозданием</Badge>
+                        {/* The teacher's words: «Не сдано» / «Ждёт оценки» / «Оценено»; late = the alarm clock. */}
+                        <TaskStateBadge status={student.status} late={student.late} audience="teacher" />
+                        {student.submittedAt && (
+                          <span className="text-small tabular-nums text-fg-muted">{formatDateTime(student.submittedAt)}</span>
                         )}
-                        <span className="text-small tabular-nums text-fg-muted">
-                          {student.submittedAt ? formatDateTime(student.submittedAt) : 'Не сдано'}
-                        </span>
                         {student.status === 'GRADED' && (
                           <span className="text-sm font-semibold tabular-nums text-fg">
                             {scoreText(student.score)}{assignment.maxScore != null && <span className="font-normal text-fg-muted"> / {assignment.maxScore}</span>}
