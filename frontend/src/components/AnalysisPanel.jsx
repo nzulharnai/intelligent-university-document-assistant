@@ -174,7 +174,7 @@ export default function AnalysisPanel({ doc }) {
           <span className="rounded-full bg-page-alt px-2 py-0.5 text-xs font-semibold text-fg-secondary">{tasks.totalElements}</span>
         </h3>
         {tasks.content.length === 0 ? (
-          <p className="mt-3 rounded-xl border border-dashed border-line-strong px-4 py-6 text-center text-sm text-fg-muted">
+          <p className="mt-3 rounded-control border border-dashed border-line-strong px-4 py-6 text-center text-sm text-fg-muted">
             {analyzed ? 'ИИ не нашёл в документе заданий со сроками сдачи.' : 'Задания появятся после анализа документа.'}
           </p>
         ) : (
@@ -208,7 +208,7 @@ function statusHint(analysis, examAnswers) {
 
 function PanelMessage({ icon: Icon, text }) {
   return (
-    <p className="flex items-center gap-2 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+    <p className="flex items-center gap-2 rounded-control border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning-fg">
       <Icon className="h-4 w-4 shrink-0" /> {text}
     </p>
   )

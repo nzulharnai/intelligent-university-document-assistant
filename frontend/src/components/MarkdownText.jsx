@@ -81,7 +81,7 @@ export default function MarkdownText({ text, renderText = plain, className = '' 
             return <List key={key} block={block} renderText={renderText} path={key} />
           case 'code':
             return (
-              <pre key={key} className="overflow-x-auto rounded-lg bg-surface p-3 font-mono text-xs leading-5 text-fg ring-1 ring-line">
+              <pre key={key} className="overflow-x-auto rounded-control bg-surface p-3 font-mono text-xs leading-5 text-fg ring-1 ring-line">
                 <code>{block.text}</code>
               </pre>
             )

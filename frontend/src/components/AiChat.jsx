@@ -269,12 +269,12 @@ function Chat({
             placeholder={blockedReason ?? placeholder}
             title={blockedReason ?? undefined}
             aria-label="Вопрос ИИ-ассистенту"
-            className="min-h-[2.75rem] flex-1 resize-none rounded-xl border border-line-strong bg-surface px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-fg-muted focus:border-primary focus:ring-4 focus:ring-ring disabled:cursor-not-allowed disabled:bg-page-alt"
+            className="min-h-[2.75rem] flex-1 resize-none rounded-control border border-line-strong bg-surface px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-fg-muted focus:border-primary focus:ring-4 focus:ring-ring disabled:cursor-not-allowed disabled:bg-page-alt"
           />
           <button
             type="submit"
             disabled={loading || !question.trim() || Boolean(blockedReason)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary shadow-soft transition hover:bg-primary-hover focus:outline-none focus:ring-4 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-primary text-on-primary shadow-soft transition hover:bg-primary-hover focus:outline-none focus:ring-4 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             aria-label="Отправить вопрос"
           >
             {loading ? <Loader2 className="h-4.5 w-4.5 animate-spin" /> : <SendHorizontal className="h-4.5 w-4.5" />}
@@ -504,7 +504,7 @@ function TaskCard({ task, active }) {
     <div
       data-task={task.number}
       tabIndex={-1}
-      className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 outline-none transition focus-visible:ring-2 focus-visible:ring-primary ${
+      className={`flex items-start gap-2.5 rounded-control border px-3 py-2 outline-none transition focus-visible:ring-2 focus-visible:ring-primary ${
         active ? 'border-primary bg-primary-soft' : overdue ? 'border-status-overdue/40 bg-surface' : 'border-line bg-surface'
       }`}
     >
@@ -545,7 +545,7 @@ function AssignmentCard({ assignment, active }) {
     <div
       data-assignment={assignment.number}
       tabIndex={-1}
-      className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 outline-none transition focus-visible:ring-2 focus-visible:ring-primary ${
+      className={`flex items-start gap-2.5 rounded-control border px-3 py-2 outline-none transition focus-visible:ring-2 focus-visible:ring-primary ${
         active ? 'border-primary bg-primary-soft' : 'border-line bg-surface'
       }`}
     >
@@ -706,7 +706,7 @@ function SourceCard({ source, open, onToggle, showDocument, termPattern, action 
   }, [open])
 
   return (
-    <div className={`overflow-hidden rounded-xl border transition ${
+    <div className={`overflow-hidden rounded-control border transition ${
       open
         ? 'border-primary bg-primary-soft'
         : 'border-line bg-surface'

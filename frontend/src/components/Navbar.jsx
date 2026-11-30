@@ -113,7 +113,7 @@ export default function Navbar() {
           className="flex shrink-0 items-center gap-2.5 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           aria-label="UniDocs Assistant"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-on-primary">
+          <span className="flex h-8 w-8 items-center justify-center rounded-control bg-primary text-on-primary">
             <FileText className="h-4.5 w-4.5" aria-hidden="true" />
           </span>
           <span className="hidden text-lg font-semibold tracking-tight text-fg sm:block">UniDocs</span>

@@ -376,7 +376,7 @@ function UploadResult({ result, viewOf, deadlineNotices, assignmentsLink, onClos
     .map(({ document }) => ({ document, reason: hiddenReason(document, viewOf(document)) }))
     .filter(({ reason }) => reason)
   return (
-    <div className="mt-4 rounded-xl border border-line bg-page-alt p-3">
+    <div className="mt-4 rounded-control border border-line bg-page-alt p-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold text-fg">
           Загружено: {result.uploaded.length}{result.skipped.length > 0 && ` · пропущено: ${result.skipped.length}`}
