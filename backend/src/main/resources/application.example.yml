@@ -85,6 +85,11 @@ app:
     # Login brute-force limits key on the client IP. Only behind a reverse proxy that sets X-Forwarded-For may
     # this be true; otherwise clients could fake their IP and dodge the limit. Default: the TCP peer address.
     trust-forwarded-for: ${TRUST_FORWARDED_FOR:false}
+  demo:
+    # Demo data at startup (DemoDataSeeder): the demo accounts (password Demo12345), INF210, CSS305, MAT101, their
+    # assignments, enrollments, hand-ins and grades. Safe to leave on: a restart creates nothing twice and never
+    # changes existing rows. Documents are not created (upload them from demo-data/). Never turn it on in production.
+    seed: ${DEMO_SEED:false}
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
   # US-21: the backend origin as calendar apps reach it, for the subscription link (e.g. https://api.unidocs.kz).
   # Empty = taken from the request. Google Calendar fetches the link from its own servers, so it works only when

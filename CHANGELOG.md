@@ -1,5 +1,20 @@
 # Changelog
 
+## Sprint 6 — demo seed and documentation
+
+- **Demo seed.** `DemoDataSeeder`, only with `app.demo.seed=true` (`DEMO_SEED`, default false; in
+  `application.example.yml`). Runs on `ApplicationReadyEvent`, so after every startup migration, in one transaction; a
+  failure is logged and the app keeps running. Creates what is missing: teacher@, teacher2@, student@ and
+  student1..5@demo.kz (Demo12345, BCrypt, e-mail confirmed); INF210 and CSS305 (teacher@demo.kz), MAT101
+  (teacher2@demo.kz); every student in every course, enrolled 01.09.2026; 8 assignments with deadlines 20.11–12.12.2026
+  at 23:59; hand-ins (a small `.txt` through `StorageService`) and grades with feedback so that each course's gradebook
+  has every state (graded, waiting for a grade, «—», «Просрочено»). Idempotent: users by e-mail, courses by code,
+  assignments by course and title (`AssignmentTitles.normalize`), enrollments `ON CONFLICT DO NOTHING`, hand-ins and
+  grades only on untouched tasks; existing rows are never changed (a course with another teacher gets a WARN). No
+  documents. Test: `DemoDataSeederPostgresTest` (counts, the four states per course, BCrypt, a second run creates
+  nothing, existing account and course kept).
+- **README.** «Seed при запуске backend», the Sprint 6 endpoints, how to check the `audit_log` triggers.
+
 ## Sprint 6 — US-21 deadline calendar
 
 Manual checks: [docs/sprint6-manual-test-checklist.md](docs/sprint6-manual-test-checklist.md).

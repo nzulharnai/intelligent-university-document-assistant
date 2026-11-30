@@ -1,7 +1,17 @@
 # Sprint 6 — manual browser test checklist
 
-Demo accounts from `scripts/demo-users.sql` (README «Демо-данные»): **T** `teacher@demo.kz` teaches INF210, CSS305 and
-MAT101; **S** `student@demo.kz` is enrolled in INF210; **D** is the ADMIN (dean's office) account.
+Demo data (README «Демо-данные»): start the backend once with `DEMO_SEED=true` (or run the scripts), then upload the
+documents from `demo-data/` by hand. **T** `teacher@demo.kz` teaches INF210 and CSS305, `teacher2@demo.kz` MAT101;
+**S** `student@demo.kz` and `student1..5@demo.kz` are enrolled in all three courses (with the seed); **D** is the ADMIN
+(dean's office) account `admin@demo.kz`.
+
+## Demo seed (`app.demo.seed`)
+
+- [ ] On a fresh database with `DEMO_SEED=true` the log has `Demo seed: 8 user(s), 3 course(s), 8 assignment(s), …`;
+      a restart logs `Demo seed: everything is already there, nothing created` and nothing appears twice.
+- [ ] Without the setting (default false) there is no «Demo seed» line at all.
+- [ ] T → INF210 → «Журнал оценок»: every state is there — grades, «Ждёт оценки», «—», «Просрочено» (student@demo.kz,
+      «Лабораторная работа 2»). The same in CSS305 and, under teacher2@demo.kz, in MAT101.
 
 ## US-21 Календарь дедлайнов
 

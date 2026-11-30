@@ -42,6 +42,9 @@ plan (an explicit "Неделя N" / "Week N" in a file name still gives a week 
 
 ### Аккаунты (пароль у всех `Demo12345`)
 
+Таблица описывает данные из скриптов (`scripts/demo-users.sql` + `scripts/seed-demo.mjs`). Seed при запуске
+(`app.demo.seed`, ниже) записывает всех шестерых студентов на все три курса, а сдачи и оценки у него свои.
+
 | Email | Роль | Что у него есть |
 |---|---|---|
 | `admin@demo.kz` | Деканат | всё |
@@ -54,7 +57,52 @@ plan (an explicit "Неделя N" / "Week N" in a file name still gives a week 
 | `student4@demo.kz` | Студент (Екатерина Иванова) | INF210 и CSS305 |
 | `student5@demo.kz` | Студент (Мадина Сатпаева) | только MAT101 |
 
-### Как заполнить
+### Seed при запуске backend (`app.demo.seed`)
+
+Самый быстрый способ для спринта 6: backend сам создаёт пользователей, курсы, задания, запись, сдачи и оценки
+(`DemoDataSeeder`). По умолчанию выключено. Включается переменной `DEMO_SEED=true` (в `backend/.env` или окружении)
+или прямо в `application.yml`:
+
+```yaml
+app:
+  demo:
+    seed: ${DEMO_SEED:false}   # true = заполнить демо-данные при старте
+```
+
+```powershell
+cd backend
+$env:DEMO_SEED = "true"; .\mvnw.cmd spring-boot:run
+```
+
+В логе: `Demo seed: 8 user(s), 3 course(s), 8 assignment(s), 18 enrollment(s), 48 task(s), 24 hand-in(s), 12 grade(s)
+created`, при следующем старте — `Demo seed: everything is already there, nothing created`. Seed идемпотентный:
+пользователи ищутся по email, курсы по коду, задания по курсу и названию, запись — `ON CONFLICT DO NOTHING`, сдача и
+оценка пишутся только в задачу, которую никто ещё не трогал. Существующие строки не меняются: если курс уже ведёт
+другой преподаватель, в логе будет WARN, а курс останется как есть. Работает в одной транзакции.
+
+Что создаётся (если ещё нет): `teacher@demo.kz`, `teacher2@demo.kz`, `student@demo.kz`, `student1..5@demo.kz` с
+паролем `Demo12345` (BCrypt) и подтверждённым email; курсы INF210 и CSS305 (`teacher@demo.kz`) и MAT101
+(`teacher2@demo.kz`); все шесть студентов записаны на все три курса с датой записи 01.09.2026. Задания (срок 23:59):
+
+| Курс | Задание | Срок | Макс. |
+|---|---|---|---|
+| INF210 | Лабораторная работа 1 - ER-модель | 20.11.2026 | 10 |
+| INF210 | Лабораторная работа 2 - Нормализация | 28.11.2026 | 10 |
+| INF210 | Рубежный контроль 1 | 05.12.2026 | 30 |
+| INF210 | Лабораторная работа 3 - SQL-запросы | 12.12.2026 | 10 |
+| CSS305 | Проект 1 - Адаптивная вёрстка | 23.11.2026 | 20 |
+| CSS305 | Проект 2 - SPA на React | 10.12.2026 | 20 |
+| MAT101 | Домашнее задание 1 - Пределы | 21.11.2026 | 10 |
+| MAT101 | Домашнее задание 2 - Производная | 30.11.2026 | 10 |
+
+Сдачи (небольшой `.txt` от имени студента) и оценки с отзывом подобраны так, что в журнале оценок каждого курса есть
+все четыре состояния: оценено, «Ждёт оценки» (в том числе сдача с опозданием), «—» (срок не наступил) и «Просрочено».
+У `student@demo.kz` в INF210 «Лабораторная работа 2» просрочена. Состояния считаются от текущей даты: после 30.11.2026
+23:59 «—» по ДЗ 2 MAT101 станет «Просрочено». **Документы seed не создаёт** — загрузите их руками из `demo-data/`
+(по папке на курс). `admin@demo.kz` seed тоже не создаёт. Это класс `DemoDataSeeder`, тест —
+`DemoDataSeederPostgresTest`.
+
+### Как заполнить через API (скрипты)
 
 Нужны запущенные PostgreSQL и backend (`http://localhost:8080`) с рабочим `AI_API_KEY`: тип документов, задания,
 план и подсказки недель делает ИИ. Почта не нужна. Из корня репозитория в PowerShell:
@@ -99,6 +147,50 @@ INF210 нет просроченной задачи, срок одного за�
   она работает, только если бэкенд доступен из интернета (`PUBLIC_URL`, например через туннель ngrok/cloudflared).
 - **Роли**: student5@demo.kz видит только MAT101; teacher2@demo.kz не видит курсов teacher@demo.kz; admin@demo.kz —
   «Деканат» с пользователями и журналом.
+
+## Спринт 6: новые эндпоинты
+
+Все под `/api/v1`, с JWT (`Authorization: Bearer …`), кроме публичной ссылки календаря.
+
+| Метод и путь | Кто | Что |
+|---|---|---|
+| `GET /documents/{id}/syllabus-check` | преподаватель курса, ADMIN | US-17: результат проверки силлабуса (`COMPLETE` / `INCOMPLETE` / `FAILED`, разделы с цитатами) |
+| `POST /documents/{id}/syllabus-check` | преподаватель курса, ADMIN | US-17: проверить заново (неизменённый текст повторно в ИИ не отправляется) |
+| `GET /admin/syllabi?onlyIncomplete=true&courseId=` | ADMIN | US-17: сводка деканата по силлабусам |
+| `GET /courses/{id}/gradebook` | преподаватель курса, ADMIN | US-18: журнал оценок (студенты × задания, итог, %, средние) |
+| `GET /courses/{id}/gradebook.xlsx` | преподаватель курса, ADMIN | US-18: тот же журнал в Excel; пишется в журнал действий как `GRADEBOOK_EXPORTED` |
+| `GET /admin/audit?from&to&actor&action&courseId&page&size` | ADMIN | US-19: журнал действий, новые сверху |
+| `GET /admin/audit/verify` | ADMIN | US-19: проверка цепочки хешей (целостность журнала) |
+| `GET /admin/audit/actions` | ADMIN | US-19: список типов действий для фильтра |
+| `GET /admin/audit/export?from&to&actor&action&courseId` | ADMIN | US-19: CSV для Excel (UTF-8 с BOM, `;`) |
+| `GET /calendar?from&to` | студент, преподаватель | US-21: дедлайны своих курсов (`yyyy-MM-dd`, не больше 366 дней) |
+| `GET /calendar.ics` | студент, преподаватель | US-21: файл iCalendar для импорта |
+| `GET /calendar/subscribe-link` | студент, преподаватель | US-21: личная ссылка подписки |
+| `POST /calendar/subscribe-link/reset` | студент, преподаватель | US-21: новая ссылка, старая сразу отвечает 404 |
+| `GET /public/calendar/{token}.ics` | без входа | US-21: календарь по ссылке подписки |
+
+У `GET /courses/{id}/assignments` для преподавателя курса и ADMIN появились `submittedCount` / `studentCount`
+(«сдали N из M»). Подробности — в [CHANGELOG.md](CHANGELOG.md).
+
+### Как проверить, что журнал действий нельзя изменить
+
+`AuditLogMigration` при старте вешает на `audit_log` триггеры `audit_log_no_update_delete` (BEFORE UPDATE OR
+DELETE) и `audit_log_no_truncate` (BEFORE TRUNCATE). Проверка в рабочей базе (ничего не меняется: каждая команда
+отклоняется):
+
+```powershell
+$env:PGPASSWORD = "postgres_password"
+$psql = "C:\Program Files\PostgreSQL\18\bin\psql.exe"
+& $psql -h localhost -U postgres -d doc_assistant_db -c "SELECT tgname FROM pg_trigger WHERE tgrelid = 'audit_log'::regclass AND NOT tgisinternal"
+& $psql -h localhost -U postgres -d doc_assistant_db -c "UPDATE audit_log SET action = 'X' WHERE id = (SELECT min(id) FROM audit_log)"
+& $psql -h localhost -U postgres -d doc_assistant_db -c "DELETE FROM audit_log"
+& $psql -h localhost -U postgres -d doc_assistant_db -c "TRUNCATE audit_log"
+```
+
+Первая команда выводит оба триггера, каждая из трёх следующих — `ERROR: audit_log is append-only`. (С
+docker-compose: `docker exec doc_assistant_postgres psql -U postgres -d doc_assistant_db -c "…"`.) Целостность
+цепочки: admin@demo.kz → «Журнал действий» → «Проверить целостность» (или `GET /api/v1/admin/audit/verify`). То же
+автоматически проверяет `AuditChainPostgresTest`.
 
 ## Семантический поиск (модель эмбеддингов)
 
