@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Award, ClipboardList, Loader2, Lock, LockOpen, Pencil, Plus } from 'lucide-react'
+import { AlertTriangle, Award, ClipboardList, Lock, LockOpen, Pencil, Plus } from 'lucide-react'
 import api, { describeError } from '../api/axios'
 import { useToast } from '../context/ToastContext'
 import useConfirm from '../hooks/useConfirm'
@@ -10,6 +10,7 @@ import ErrorState from './ErrorState'
 import AssignmentEditDialog from './AssignmentEditDialog'
 import Button from './ui/Button'
 import StatusBadge from './ui/StatusBadge'
+import { SkeletonList } from './ui/Skeleton'
 import { buttonClass, focusRing } from './ui/styles'
 
 const PAGE_SIZE = 20
@@ -203,7 +204,7 @@ export default function CourseAssignments({ courseId, canManage, version = 0 }) 
         {error ? (
           <ErrorState title="Не удалось загрузить задания" message={error} onRetry={retry} />
         ) : !page ? (
-          <div className="flex items-center justify-center gap-2 py-6 text-sm text-fg-muted"><Loader2 className="h-4 w-4 animate-spin" /> Загрузка…</div>
+          <SkeletonList className="py-4" />
         ) : page.content.length === 0 ? (
           <p className="py-4 text-center text-sm text-fg-muted">
             Заданий пока нет. ИИ находит их в загруженных силлабусах и заданиях{canManage ? ', или добавьте задание вручную' : ''}.

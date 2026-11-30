@@ -4,6 +4,9 @@ import api, { describeError } from '../api/axios'
 import { useToast } from '../context/ToastContext'
 import useConfirm from '../hooks/useConfirm'
 import ErrorState from './ErrorState'
+import Button from './ui/Button'
+import { SkeletonList } from './ui/Skeleton'
+import { focusRing } from './ui/styles'
 
 const PAGE_SIZE = 20
 
@@ -78,7 +81,7 @@ export default function CourseStudents({ courseId, onChange }) {
       {error ? (
         <ErrorState title="Не удалось загрузить список студентов" message={error} onRetry={retry} />
       ) : !page ? (
-        <div className="flex items-center justify-center gap-2 py-6 text-sm text-fg-muted"><Loader2 className="h-4 w-4 animate-spin" /> Загрузка…</div>
+        <SkeletonList className="py-4" />
       ) : page.content.length === 0 ? (
         <p className="px-5 py-6 text-center text-sm text-fg-muted">Пока никто не записан. Отправьте студентам ссылку на курс.</p>
       ) : (
@@ -89,16 +92,16 @@ export default function CourseStudents({ courseId, onChange }) {
                 <span className="block truncate text-sm font-medium text-fg">{student.fullName || '—'}</span>
                 <span className="block truncate text-xs text-fg-muted">{student.email}</span>
               </span>
-              <button
-                type="button"
+              <Button
+                variant="danger-ghost"
+                size="sm"
+                iconOnly
+                icon={UserMinus}
+                loading={busyId === student.id}
                 onClick={() => remove(student)}
-                disabled={busyId === student.id}
-                className="inline-flex items-center gap-1 rounded-control border border-line px-2 py-1 text-xs font-medium text-fg-secondary transition hover:border-danger/30 hover:text-danger-fg disabled:opacity-60"
                 title="Отчислить с курса"
                 aria-label={`Отчислить с курса: ${student.fullName || student.email}`}
-              >
-                {busyId === student.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserMinus className="h-3.5 w-3.5" />}
-              </button>
+              />
             </li>
           ))}
         </ul>
@@ -108,7 +111,7 @@ export default function CourseStudents({ courseId, onChange }) {
           type="button"
           onClick={loadMore}
           disabled={loadingMore}
-          className="flex w-full items-center justify-center gap-2 border-t border-line-subtle py-2.5 text-sm font-medium text-primary-fg hover:bg-page-alt disabled:opacity-60"
+          className={`flex w-full items-center justify-center gap-2 border-t border-line-subtle py-2.5 text-sm font-medium text-primary-fg hover:bg-page-alt disabled:opacity-60 ${focusRing}`}
         >
           {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />} Показать ещё
         </button>

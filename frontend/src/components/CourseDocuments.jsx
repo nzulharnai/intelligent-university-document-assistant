@@ -14,7 +14,7 @@ import ErrorState from './ErrorState'
 import Button from './ui/Button'
 import Dialog, { DialogActions } from './ui/Dialog'
 import EmptyState from './ui/EmptyState'
-import Skeleton, { SkeletonLines } from './ui/Skeleton'
+import { SkeletonList } from './ui/Skeleton'
 import { controlClass, controlErrorClass, errorTextClass, hintClass, labelClass } from './ui/styles'
 
 const DOCS_PAGE_SIZE = 10
@@ -133,7 +133,7 @@ export default function CourseDocuments({ courseId, canManage, version }) {
       </div>
       {!reviewOnly && <DocumentFilters filters={filters} onChange={setFilters} />}
       {view === null ? (
-        <ListSkeleton />
+        <SkeletonList className="px-5 py-4 sm:px-6" />
       ) : effectiveView === 'weeks' ? (
         <WeeksView
           courseId={courseId}
@@ -170,20 +170,6 @@ function ViewButton({ active, icon: Icon, onClick, children }) {
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" /> {children}
     </button>
-  )
-}
-
-function ListSkeleton() {
-  return (
-    <div role="status" className="space-y-3 px-5 py-4 sm:px-6">
-      <span className="sr-only">Загрузка…</span>
-      {[0, 1, 2].map((index) => (
-        <div key={index} className="flex items-center gap-3">
-          <Skeleton className="h-9 w-9 shrink-0" rounded="rounded-control" />
-          <SkeletonLines lines={2} className="flex-1" />
-        </div>
-      ))}
-    </div>
   )
 }
 
@@ -313,7 +299,7 @@ function DocumentsList({ courseId, reviewOnly, filters, version, weeksCount, onW
   }, [total, onTotal])
 
   if (error) return <ErrorState title="Не удалось загрузить документы курса" message={error} onRetry={retry} />
-  if (!page && loading) return <ListSkeleton />
+  if (!page && loading) return <SkeletonList className="px-5 py-4 sm:px-6" />
   if (page?.content.length === 0) {
     return (
       <div className="p-5 sm:p-6">
@@ -634,7 +620,7 @@ function WeekSection({
           {error ? (
             <ErrorState compact title="Не удалось загрузить документы недели" message={error} onRetry={retry} />
           ) : !page && loading ? (
-            <ListSkeleton />
+            <SkeletonList className="px-5 py-4 sm:px-6" />
           ) : page?.content.length === 0 ? (
             assignments?.length > 0 ? null : (
               <p className="px-5 py-4 text-sm text-fg-muted sm:px-6">В этой неделе пока ничего нет.</p>
