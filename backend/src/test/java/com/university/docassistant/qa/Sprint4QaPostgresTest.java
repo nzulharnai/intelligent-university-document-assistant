@@ -48,6 +48,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.springframework.core.io.ByteArrayResource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -384,6 +385,36 @@ class Sprint4QaPostgresTest {
             assertThatThrownBy(() -> submissions.listForTask(mine, CLASSMATE))
                     .isInstanceOfSatisfying(ApiException.class, ex -> assertThat(ex.getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
             assertCode(() -> submit(mine, CLASSMATE), HttpStatus.FORBIDDEN, ErrorCodes.TASK_NOT_OWN);
+        }
+    }
+
+    @Nested
+    @DisplayName("US-19: opening a hand-in file is journaled")
+    class SubmissionDownloadJournal {
+
+        @Test
+        @DisplayName("SUBMISSION_DOWNLOADED with target SUBMISSION, the submission id and the course; not on a refusal")
+        void downloadJournaled() {
+            Long task = taskOf(STUDENT, assignment("Лаб. 1", NOW.plusDays(2), true, null));
+            submit(task, STUDENT, "Решение.pdf");
+            Long submission = jdbc.queryForObject("SELECT id FROM task_submissions WHERE task_id = ?", Long.class, task);
+            when(storage.load(any())).thenReturn(new ByteArrayResource(new byte[]{1, 2, 3}));
+
+            submissions.download(submission, TEACHER);
+            submissions.download(submission, STUDENT);
+            assertThatThrownBy(() -> submissions.download(submission, OTHER_TEACHER))
+                    .isInstanceOfSatisfying(ApiException.class, ex -> assertThat(ex.getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
+
+            assertThat(jdbc.queryForList("""
+                            SELECT actor_email, target_type, target_id, course_id, details FROM audit_log
+                            WHERE action = ? ORDER BY id""", AuditService.SUBMISSION_DOWNLOADED))
+                    .extracting(row -> row.get("actor_email"), row -> row.get("target_type"),
+                            row -> ((Number) row.get("target_id")).longValue(),
+                            row -> ((Number) row.get("course_id")).longValue())
+                    .containsExactly(tuple(TEACHER, "SUBMISSION", submission, course.getId()),
+                            tuple(STUDENT, "SUBMISSION", submission, course.getId()));
+            assertThat(jdbc.queryForObject("SELECT details FROM audit_log WHERE action = ? ORDER BY id LIMIT 1",
+                    String.class, AuditService.SUBMISSION_DOWNLOADED)).contains("Решение.pdf");
         }
     }
 

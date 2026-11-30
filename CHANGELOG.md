@@ -4,7 +4,7 @@
 
 - **Demo seed.** `DemoDataSeeder`, only with `app.demo.seed=true` (`DEMO_SEED`, default false; in
   `application.example.yml`). Runs on `ApplicationReadyEvent`, so after every startup migration, in one transaction; a
-  failure is logged and the app keeps running. Creates what is missing: teacher@, teacher2@, student@ and
+  failure is logged and the app keeps running. Creates what is missing: admin@ (ROLE_ADMIN), teacher@, teacher2@, student@ and
   student1..5@demo.kz (Demo12345, BCrypt, e-mail confirmed); INF210 and CSS305 (teacher@demo.kz), MAT101
   (teacher2@demo.kz); every student in every course, enrolled 01.09.2026; 8 assignments with deadlines 20.11–12.12.2026
   at 23:59; hand-ins (a small `.txt` through `StorageService`) and grades with feedback so that each course's gradebook
@@ -13,6 +13,10 @@
   grades only on untouched tasks; existing rows are never changed (a course with another teacher gets a WARN). No
   documents. Test: `DemoDataSeederPostgresTest` (counts, the four states per course, BCrypt, a second run creates
   nothing, existing account and course kept).
+- **US-19: hand-in downloads journaled.** `SubmissionService.download` writes `SUBMISSION_DOWNLOADED` («Скачивание
+  сданной работы») for every file served (the student's own included), with target `SUBMISSION` («Сданная работа»),
+  the submission id and the course; a refusal (403) or a missing file writes none. Tests: `SubmissionServiceTest`,
+  `Sprint4QaPostgresTest` (the audit_log columns).
 - **README.** «Seed при запуске backend», the Sprint 6 endpoints, how to check the `audit_log` triggers.
 
 ## Sprint 6 — US-21 deadline calendar

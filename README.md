@@ -74,14 +74,14 @@ cd backend
 $env:DEMO_SEED = "true"; .\mvnw.cmd spring-boot:run
 ```
 
-В логе: `Demo seed: 8 user(s), 3 course(s), 8 assignment(s), 18 enrollment(s), 48 task(s), 24 hand-in(s), 12 grade(s)
+В логе: `Demo seed: 9 user(s), 3 course(s), 8 assignment(s), 18 enrollment(s), 48 task(s), 24 hand-in(s), 12 grade(s)
 created`, при следующем старте — `Demo seed: everything is already there, nothing created`. Seed идемпотентный:
 пользователи ищутся по email, курсы по коду, задания по курсу и названию, запись — `ON CONFLICT DO NOTHING`, сдача и
 оценка пишутся только в задачу, которую никто ещё не трогал. Существующие строки не меняются: если курс уже ведёт
 другой преподаватель, в логе будет WARN, а курс останется как есть. Работает в одной транзакции.
 
-Что создаётся (если ещё нет): `teacher@demo.kz`, `teacher2@demo.kz`, `student@demo.kz`, `student1..5@demo.kz` с
-паролем `Demo12345` (BCrypt) и подтверждённым email; курсы INF210 и CSS305 (`teacher@demo.kz`) и MAT101
+Что создаётся (если ещё нет): `admin@demo.kz` (деканат, ROLE_ADMIN), `teacher@demo.kz`, `teacher2@demo.kz`,
+`student@demo.kz`, `student1..5@demo.kz` с паролем `Demo12345` (BCrypt) и подтверждённым email; курсы INF210 и CSS305 (`teacher@demo.kz`) и MAT101
 (`teacher2@demo.kz`); все шесть студентов записаны на все три курса с датой записи 01.09.2026. Задания (срок 23:59):
 
 | Курс | Задание | Срок | Макс. |
@@ -99,7 +99,7 @@ created`, при следующем старте — `Demo seed: everything is a
 все четыре состояния: оценено, «Ждёт оценки» (в том числе сдача с опозданием), «—» (срок не наступил) и «Просрочено».
 У `student@demo.kz` в INF210 «Лабораторная работа 2» просрочена. Состояния считаются от текущей даты: после 30.11.2026
 23:59 «—» по ДЗ 2 MAT101 станет «Просрочено». **Документы seed не создаёт** — загрузите их руками из `demo-data/`
-(по папке на курс). `admin@demo.kz` seed тоже не создаёт. Это класс `DemoDataSeeder`, тест —
+(по папке на курс). Это класс `DemoDataSeeder`, тест —
 `DemoDataSeederPostgresTest`.
 
 ### Как заполнить через API (скрипты)

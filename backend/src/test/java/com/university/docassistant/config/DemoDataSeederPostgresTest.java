@@ -114,7 +114,7 @@ class DemoDataSeederPostgresTest {
     void seedsAccountsCoursesAndEveryGradebookStateOnce() {
         Result first = seeder.seed();
 
-        assertThat(first).isEqualTo(new Result(8, 3, 8, 18, 48, 24, 12));
+        assertThat(first).isEqualTo(new Result(9, 3, 8, 18, 48, 24, 12));
         for (DemoDataSeeder.DemoUser demo : DemoDataSeeder.USERS) {
             User user = users.findByEmail(demo.email()).orElseThrow();
             assertThat(user.isEmailVerified()).as(demo.email()).isTrue();
@@ -163,7 +163,7 @@ class DemoDataSeederPostgresTest {
 
         Result result = seeder.seed();
 
-        assertThat(result.users()).isEqualTo(7);
+        assertThat(result.users()).isEqualTo(8);
         assertThat(result.courses()).isEqualTo(2);
         assertThat(users.findByEmail("teacher@demo.kz").orElseThrow().getFullName()).isEqualTo("Akzholtay Chamen");
         assertThat(teacherOf("MAT101")).as("not taken over").isEqualTo("teacher@demo.kz");

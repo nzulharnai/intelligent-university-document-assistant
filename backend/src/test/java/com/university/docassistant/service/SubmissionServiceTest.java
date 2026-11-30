@@ -18,6 +18,7 @@ import com.university.docassistant.security.AccessControlService;
 import com.university.docassistant.security.Permission;
 import com.university.docassistant.service.storage.StorageService;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -212,6 +213,37 @@ class SubmissionServiceTest {
 
         assertStatus(() -> service.listForTask(7L, "o@uni.kz"), HttpStatus.FORBIDDEN);
         verify(submissions, never()).findViewsByTaskId(any());
+    }
+
+    @Test
+    void downloadIsJournaledWithTheSubmissionAndCourse() {
+        when(access.currentUser("t@uni.kz")).thenReturn(teacher);
+        when(submissions.findAccessById(55L)).thenReturn(Optional.of(new TaskSubmissionRepository.SubmissionAccess(
+                55L, 1L, 10L, "solution.pdf", "application/pdf", "stored55")));
+        when(storage.load("stored55")).thenReturn(new ByteArrayResource(new byte[]{1, 2, 3}));
+
+        assertThat(service.download(55L, "t@uni.kz").submission().id()).isEqualTo(55L);
+
+        verify(audit).record(eq("t@uni.kz"), eq(AuditService.SUBMISSION_DOWNLOADED),
+                argThat(details -> details.contains("solution.pdf") && details.contains("student 1")),
+                eq(new AuditTarget(AuditTarget.SUBMISSION, 55L, 10L)));
+    }
+
+    @Test
+    void refusedOrMissingDownloadIsNotJournaledAsADownload() {
+        User other = user(3L, Role.ROLE_TEACHER, "o@uni.kz");
+        when(access.currentUser("o@uni.kz")).thenReturn(other);
+        when(access.currentUser("t@uni.kz")).thenReturn(teacher);
+        when(submissions.findAccessById(55L)).thenReturn(Optional.of(new TaskSubmissionRepository.SubmissionAccess(
+                55L, 1L, 10L, "solution.pdf", "application/pdf", "stored55")));
+        when(access.authorizeCourse(other, 10L, Permission.MANAGE_ASSIGNMENTS))
+                .thenThrow(ApiException.forbidden(ErrorCodes.ACCESS_DENIED, "Access denied"));
+        when(storage.load("stored55")).thenThrow(new java.io.UncheckedIOException(new java.io.IOException("gone")));
+
+        assertStatus(() -> service.download(55L, "o@uni.kz"), HttpStatus.FORBIDDEN);
+        assertThatThrownBy(() -> service.download(55L, "t@uni.kz")).isInstanceOf(java.io.UncheckedIOException.class);
+
+        verify(audit, never()).record(any(), eq(AuditService.SUBMISSION_DOWNLOADED), any(), any());
     }
 
     @Test

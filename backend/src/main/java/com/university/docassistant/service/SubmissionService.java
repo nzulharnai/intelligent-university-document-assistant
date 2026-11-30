@@ -200,7 +200,12 @@ public class SubmissionService {
         SubmissionAccess submission = submissionRepository.findAccessById(id)
                 .orElseThrow(() -> ApiException.notFound(ErrorCodes.SUBMISSION_NOT_FOUND, "Submission not found"));
         authorizeRead(user, submission.studentId(), submission.courseId(), "submission " + id);
-        return new SubmissionContent(submission, storageService.load(submission.storedFileName()));
+        Resource content = storageService.load(submission.storedFileName());
+        // US-19: every opened hand-in is journaled, the student's own included; only after the file was found.
+        auditService.record(user.getEmail(), AuditService.SUBMISSION_DOWNLOADED, "Submission " + id + " \""
+                        + submission.originalFileName() + "\" of student " + submission.studentId(),
+                AuditTarget.submission(id, submission.courseId()));
+        return new SubmissionContent(submission, content);
     }
 
     /** The submitting student reads their own work; otherwise the course must be managed by the user (403/404). */

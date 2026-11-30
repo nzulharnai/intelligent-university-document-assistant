@@ -10,6 +10,7 @@ public record AuditTarget(String type, Long id, Long courseId) {
     public static final String COURSE = "COURSE";
     public static final String ASSIGNMENT = "ASSIGNMENT";
     public static final String TASK = "TASK";
+    public static final String SUBMISSION = "SUBMISSION";
     public static final String USER = "USER";
     public static final String AUDIT_LOG = "AUDIT_LOG";
 
@@ -29,6 +30,11 @@ public record AuditTarget(String type, Long id, Long courseId) {
 
     public static AuditTarget task(Long id, Long courseId) {
         return new AuditTarget(TASK, id, courseId);
+    }
+
+    /** One hand-in file (task_submissions.id) of a task in the course. */
+    public static AuditTarget submission(Long id, Long courseId) {
+        return new AuditTarget(SUBMISSION, id, courseId);
     }
 
     public static AuditTarget user(Long id) {

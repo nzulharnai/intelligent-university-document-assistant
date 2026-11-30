@@ -7,7 +7,7 @@ documents from `demo-data/` by hand. **T** `teacher@demo.kz` teaches INF210 and 
 
 ## Demo seed (`app.demo.seed`)
 
-- [ ] On a fresh database with `DEMO_SEED=true` the log has `Demo seed: 8 user(s), 3 course(s), 8 assignment(s), …`;
+- [ ] On a fresh database with `DEMO_SEED=true` the log has `Demo seed: 9 user(s), 3 course(s), 8 assignment(s), …`;
       a restart logs `Demo seed: everything is already there, nothing created` and nothing appears twice.
 - [ ] Without the setting (default false) there is no «Demo seed» line at all.
 - [ ] T → INF210 → «Журнал оценок»: every state is there — grades, «Ждёт оценки», «—», «Просрочено» (student@demo.kz,

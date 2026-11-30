@@ -37,7 +37,7 @@ import java.util.Map;
 
 /**
  * Demo data for the Sprint 6 demonstration, only with {@code app.demo.seed=true} (default false): the demo accounts
- * (password Demo12345, e-mail confirmed), the courses INF210, CSS305 and MAT101, their assignments with fixed
+ * (password Demo12345, e-mail confirmed; admin@demo.kz is the dean's office, ROLE_ADMIN), the courses INF210, CSS305 and MAT101, their assignments with fixed
  * deadlines in November-December 2026, enrollments, hand-ins and grades, so that the gradebook has every cell state:
  * graded, waiting for a grade, «—» (not handed in, still time) and «Просрочено». Documents are not created: they are
  * uploaded by hand from demo-data/.
@@ -96,6 +96,7 @@ public class DemoDataSeeder {
     static final String STUDENT = "student@demo.kz";
 
     static final List<DemoUser> USERS = List.of(
+            new DemoUser("admin@demo.kz", "Деканат (демо)", Role.ROLE_ADMIN),
             new DemoUser(TEACHER, "Демо Преподаватель", Role.ROLE_TEACHER),
             new DemoUser(TEACHER2, "Айдын Шокпарбай", Role.ROLE_TEACHER),
             new DemoUser(STUDENT, "Демо Студент", Role.ROLE_STUDENT),

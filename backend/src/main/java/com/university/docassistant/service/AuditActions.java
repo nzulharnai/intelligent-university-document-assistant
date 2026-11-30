@@ -45,6 +45,7 @@ public final class AuditActions {
         labels.put(AuditService.ASSIGNMENT_REOPENED, "Повторное открытие задания");
         labels.put(AuditService.ASSIGNMENT_DELETED, "Удаление задания");
         labels.put(AuditService.SUBMISSION_UPLOADED, "Сдача решения");
+        labels.put(AuditService.SUBMISSION_DOWNLOADED, "Скачивание сданной работы");
         labels.put(AuditService.GRADE_SET, "Выставление оценки");
         labels.put(AuditService.GRADE_REMOVED, "Снятие оценки");
         labels.put(AuditService.GRADEBOOK_EXPORTED, "Выгрузка журнала оценок");
@@ -69,6 +70,7 @@ public final class AuditActions {
             AuditTarget.COURSE, "Курс",
             AuditTarget.ASSIGNMENT, "Задание",
             AuditTarget.TASK, "Задача студента",
+            AuditTarget.SUBMISSION, "Сданная работа",
             AuditTarget.USER, "Пользователь",
             AuditTarget.AUDIT_LOG, "Журнал");
 
