@@ -265,14 +265,7 @@ function DocumentHeader({ doc, busy, onDownload, onDelete, onUpdated }) {
       <div className="flex shrink-0 flex-wrap gap-2">
         {canDeleteDocument(doc) && <ReclassifyButton doc={doc} onUpdated={onUpdated} size="large" />}
         {canDeleteDocument(doc) && (
-          <button
-            type="button"
-            onClick={onDelete}
-            disabled={busy}
-            className="flex h-10 items-center gap-2 rounded-control border border-danger/40 px-4 text-sm font-medium text-danger-fg transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring disabled:opacity-60"
-          >
-            <Trash2 className="h-4 w-4" aria-hidden="true" /> Удалить
-          </button>
+          <Button variant="danger-outline" icon={Trash2} onClick={onDelete} disabled={busy}>Удалить</Button>
         )}
         {isOriginalRestricted(doc) ? (
           <span className="flex min-h-10 items-center gap-2 rounded-control border border-line bg-page-alt px-3.5 py-2 text-sm text-fg-secondary">
@@ -280,14 +273,7 @@ function DocumentHeader({ doc, busy, onDownload, onDelete, onUpdated }) {
             {isPiiUnknown(doc) && !doc.piiCount ? 'Скан ещё не проверен на личные данные' : 'Оригинал доступен только преподавателю'}
           </span>
         ) : (
-          <button
-            type="button"
-            onClick={onDownload}
-            disabled={busy}
-            className="flex h-10 items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-on-primary shadow-soft transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring disabled:opacity-60"
-          >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />} Скачать
-          </button>
+          <Button icon={Download} onClick={onDownload} loading={busy}>Скачать</Button>
         )}
       </div>
     </section>
@@ -318,7 +304,6 @@ function OcrReview({ doc, onUpdated }) {
     }
   }
 
-  const action = 'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-medium transition disabled:opacity-60'
   return (
     <div className="mt-3 rounded-control border border-warning/30 bg-warning-soft px-3 py-2.5 text-xs text-warning-fg">
       <p className="font-semibold">
@@ -329,24 +314,13 @@ function OcrReview({ doc, onUpdated }) {
         {ocrFailed ? 'Укажите тип документа сами или запустите распознавание ещё раз.' : 'Укажите тип документа сами.'}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setChoosing(true)}
-          disabled={retrying}
-          className={`${action} border-warning/30 bg-surface text-fg hover:bg-warning-soft`}
-        >
+        <Button variant="outline" size="sm" onClick={() => setChoosing(true)} disabled={retrying}>
           Указать тип вручную
-        </button>
+        </Button>
         {ocrFailed && (
-          <button
-            type="button"
-            onClick={retry}
-            disabled={retrying}
-            className={`${action} border-warning/30 bg-surface text-fg hover:bg-warning-soft`}
-          >
-            {retrying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+          <Button variant="outline" size="sm" icon={RefreshCw} onClick={retry} loading={retrying}>
             Повторить распознавание
-          </button>
+          </Button>
         )}
       </div>
       {choosing && <SetCategoryDialog doc={doc} onClose={() => setChoosing(false)} onSaved={onUpdated} />}

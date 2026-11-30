@@ -8,6 +8,9 @@ import TaskItem from './TaskItem'
 import TaskSubmissions from './TaskSubmissions'
 import ErrorState from './ErrorState'
 import AssignmentEditDialog from './AssignmentEditDialog'
+import Button from './ui/Button'
+import StatusBadge from './ui/StatusBadge'
+import { buttonClass, focusRing } from './ui/styles'
 
 const PAGE_SIZE = 20
 const inputClass = 'w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-sm text-fg outline-none transition placeholder:text-fg-muted focus:border-primary focus:ring-4 focus:ring-ring'
@@ -140,59 +143,52 @@ export default function CourseAssignments({ courseId, canManage, version = 0 }) 
     .filter((assignment) => assignment.sourceAnalysisPartial && assignment.sourceDocumentId)
     .map((assignment) => [assignment.sourceDocumentId, assignment.sourceDocumentName ?? 'Документ'])).entries()]
 
-  const actionClass = 'inline-flex shrink-0 items-center gap-1 self-start rounded-control border px-2 py-1 text-xs font-medium transition disabled:opacity-60'
+  // Neutral buttons: green and yellow belong to the task states (utils/status.js), not to actions.
   const manageActions = (assignment) => (
     <>
       <Link
         to={`/courses/${courseId}/assignments/${assignment.id}`}
         aria-label={`Оценки по заданию «${assignment.title}»`}
         title="Работы студентов и оценки"
-        className={`${actionClass} border-primary/40 text-primary-fg hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
+        className={buttonClass({ variant: 'secondary', size: 'sm', className: 'self-start' })}
       >
         <Award className="h-3.5 w-3.5" aria-hidden="true" /> Оценки
       </Link>
       {assignment.studentCount != null && (
+        // «сдали N из M» as in the teacher's calendar: blue once everybody handed in.
         <Link
           to={`/courses/${courseId}/assignments/${assignment.id}`}
           aria-label={`Сдали ${assignment.submittedCount} из ${assignment.studentCount}: открыть оценивание «${assignment.title}»`}
           title="Сколько студентов курса сдали работу; открыть оценивание"
-          className={`${actionClass} tabular-nums ${
-            assignment.studentCount > 0 && assignment.submittedCount >= assignment.studentCount
-              ? 'border-success/30 text-success-fg hover:bg-success-soft'
-              : 'border-line-strong text-fg-secondary hover:bg-page-alt'
-          } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
+          className={`inline-flex self-center rounded-full hover:underline ${focusRing}`}
         >
-          сдали {assignment.submittedCount} из {assignment.studentCount}
+          <StatusBadge
+            status={assignment.studentCount > 0 && assignment.submittedCount >= assignment.studentCount ? 'submitted' : 'upcoming'}
+            size="md"
+            label={`сдали ${assignment.submittedCount} из ${assignment.studentCount}`}
+          />
         </Link>
       )}
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="sm"
+        icon={Pencil}
         onClick={() => setEditing(assignment)}
         disabled={busyId === assignment.id}
         aria-label={`Изменить «${assignment.title}»`}
-        title="Изменить название, требования или дедлайн"
-        className={`${actionClass} border-line-strong text-fg hover:bg-page-alt`}
+        title="Изменить название, требования или срок сдачи"
+        className="self-start"
       >
-        <Pencil className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Изменить</span>
-      </button>
+        <span className="hidden sm:inline">Изменить</span>
+      </Button>
       {assignment.status === 'CLOSED' ? (
-        <button
-          type="button"
-          onClick={() => setClosed(assignment, false)}
-          disabled={busyId === assignment.id}
-          className={`${actionClass} border-success/30 text-success-fg hover:bg-success-soft`}
-        >
-          <LockOpen className="h-3.5 w-3.5" /> Открыть снова
-        </button>
+        <Button variant="outline" size="sm" icon={LockOpen} onClick={() => setClosed(assignment, false)} disabled={busyId === assignment.id} className="self-start">
+          Открыть снова
+        </Button>
       ) : (
-        <button
-          type="button"
-          onClick={() => setClosed(assignment, true)}
-          disabled={busyId === assignment.id}
-          className={`${actionClass} border-warning/30 text-warning-fg hover:bg-warning-soft`}
-        >
-          <Lock className="h-3.5 w-3.5" /> Закрыть
-        </button>
+        <Button variant="outline" size="sm" icon={Lock} onClick={() => setClosed(assignment, true)} disabled={busyId === assignment.id} className="self-start">
+          Закрыть
+        </Button>
       )}
     </>
   )
@@ -215,7 +211,7 @@ export default function CourseAssignments({ courseId, canManage, version = 0 }) 
         ) : (
           <>
           {canManage && partialSources.length > 0 && (
-            <div role="status" className="mb-3 flex gap-2 rounded-xl border border-warning/30 bg-warning-soft px-3 py-2.5 text-xs text-warning-fg">
+            <div role="status" className="mb-3 flex gap-2 rounded-control border border-warning/30 bg-warning-soft px-3 py-2.5 text-xs text-warning-fg">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <div>
                 <p className="font-semibold">ИИ обработал документ не полностью — проверьте задания вручную</p>
@@ -247,26 +243,19 @@ export default function CourseAssignments({ courseId, canManage, version = 0 }) 
           </>
         )}
         {page && !error && !page.last && (
-          <button
-            type="button"
-            onClick={loadMore}
-            disabled={loadingMore}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-control border border-line-strong py-2 text-sm font-medium text-fg transition hover:bg-page-alt disabled:opacity-60"
-          >
-            {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />} Показать ещё
-          </button>
+          <Button variant="outline" onClick={loadMore} loading={loadingMore} className="mt-3 w-full">
+            Показать ещё
+          </Button>
         )}
 
         {canManage && (
-          <form onSubmit={create} className="mt-4 space-y-2 rounded-xl border border-dashed border-line-strong p-3">
+          <form onSubmit={create} className="mt-4 space-y-2 rounded-control border border-dashed border-line-strong p-3">
             <p className="flex items-center gap-1.5 text-xs font-semibold text-fg-secondary"><Plus className="h-3.5 w-3.5" /> Новое задание</p>
             <input value={form.title} onChange={update('title')} required maxLength={255} placeholder="Название, например «Практическая работа 4»" className={inputClass} aria-label="Название задания" />
             <textarea value={form.description} onChange={update('description')} rows={2} maxLength={2000} placeholder="Требования (необязательно)" className={`${inputClass} resize-none`} aria-label="Требования" />
             <div className="flex gap-2">
-              <input type="datetime-local" value={form.deadline} onChange={update('deadline')} className={inputClass} aria-label="Дедлайн" />
-              <button type="submit" disabled={saving || !form.title.trim()} className="flex shrink-0 items-center gap-2 rounded-control bg-primary px-3 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:opacity-60">
-                {saving && <Loader2 className="h-4 w-4 animate-spin" />} Выдать
-              </button>
+              <input type="datetime-local" value={form.deadline} onChange={update('deadline')} className={inputClass} aria-label="Срок сдачи" />
+              <Button type="submit" loading={saving} disabled={!form.title.trim()}>Выдать</Button>
             </div>
           </form>
         )}
