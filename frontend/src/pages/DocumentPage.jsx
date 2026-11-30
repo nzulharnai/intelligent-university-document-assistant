@@ -240,7 +240,7 @@ function DocumentHeader({ doc, busy, onDownload, onDelete, onUpdated }) {
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
           <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold leading-5 ring-1 ring-inset ${format.badge}`}>{format.label}</span>
           <DocumentAiBadge doc={doc} />
-          <span className={badgeClass('success', 'md')}>
+          <span className={badgeClass('neutral', 'md')}>
             <LockKeyhole aria-hidden="true" /> {VISIBILITY_LABELS[doc.visibility] ?? doc.visibility}
           </span>
           {doc.courseId && (

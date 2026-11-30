@@ -8,6 +8,7 @@ import { useToast } from '../context/ToastContext'
 import { ROLE_ADMIN, ROLE_STUDENT } from '../constants/roles'
 import Navbar from '../components/Navbar'
 import PageContainer from '../components/ui/PageContainer'
+import CourseCode from '../components/ui/CourseCode'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
 import PageHeader from '../components/ui/PageHeader'
@@ -123,9 +124,7 @@ function CourseCard({ course, showNumber }) {
       >
         <span className="absolute inset-x-0 top-0 h-1 bg-primary" aria-hidden="true" />
         <span className="flex items-center gap-2">
-          {course.code && (
-            <span className="rounded-md bg-primary-soft px-1.5 py-0.5 text-xs font-bold tabular-nums text-primary-fg">{course.code}</span>
-          )}
+          <CourseCode code={course.code} />
           {showNumber && <span className="text-xs tabular-nums text-fg-muted">№ {course.id}</span>}
         </span>
         <span className="mt-2.5 text-base font-semibold leading-6 text-fg">{course.title}</span>

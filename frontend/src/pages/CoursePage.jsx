@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext'
 import { ROLE_ADMIN, ROLE_STUDENT } from '../constants/roles'
 import Navbar from '../components/Navbar'
 import PageContainer from '../components/ui/PageContainer'
+import CourseCode from '../components/ui/CourseCode'
 import PageMessage from '../components/ui/PageMessage'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ErrorState from '../components/ErrorState'
@@ -111,7 +112,7 @@ export default function CoursePage() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  {course.code && <span className="rounded-md bg-primary-soft px-1.5 py-0.5 text-xs font-bold tabular-nums text-primary-fg">{course.code}</span>}
+                  <CourseCode code={course.code} />
                   {role === ROLE_ADMIN && <span className="text-xs tabular-nums text-fg-muted">Курс № {course.id}</span>}
                   {details.enrolled && <Badge tone="success" icon={Check}>Вы записаны</Badge>}
                 </div>

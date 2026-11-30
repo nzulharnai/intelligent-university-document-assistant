@@ -12,6 +12,7 @@ import { ROLES, ROLE_ADMIN, ROLE_STUDENT, roleLabel } from '../constants/roles'
 import { formatDateTime } from '../utils/dates'
 import Navbar from '../components/Navbar'
 import PageContainer from '../components/ui/PageContainer'
+import CourseCode from '../components/ui/CourseCode'
 import MyTasks from '../components/MyTasks'
 
 // Examples on the "Спросить ИИ-ассистента" card: questions the assistant answers from assignments and tasks.
@@ -192,7 +193,7 @@ function MyCourses({ title, empty }) {
           {courses.content.map((course) => (
             <li key={course.id}>
               <Link to={`/courses/${course.id}`} className="group flex items-center gap-3 rounded-control border border-line px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
-                {course.code && <span className="rounded-md bg-primary-soft px-1.5 py-0.5 text-xs font-bold tabular-nums text-primary-fg">{course.code}</span>}
+                <CourseCode code={course.code} />
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg">{course.title}</span>
                 <ArrowRight className="h-4 w-4 shrink-0 text-fg-muted transition-transform group-hover:translate-x-1 group-hover:text-primary" aria-hidden="true" />
               </Link>

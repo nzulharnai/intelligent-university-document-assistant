@@ -11,6 +11,7 @@ import PiiBadge from './PiiBadge'
 import OcrBadge from './OcrBadge'
 import ReclassifyButton from './ReclassifyButton'
 import Button from './ui/Button'
+import Badge from './ui/Badge'
 import FileName from './FileName'
 
 /**
@@ -107,9 +108,7 @@ function WeekControls({ doc, weeksCount, onUpdated, onWeekChanged }) {
       </select>
       {hint != null && (
         <span className="inline-flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-fg">
-            <Sparkles className="h-3 w-3" aria-hidden="true" /> ИИ предлагает: неделя {hint}
-          </span>
+          <Badge tone="accent" size="md" icon={Sparkles}>ИИ предлагает: неделя {hint}</Badge>
           <Button size="sm" variant="secondary" icon={Check} onClick={accept} loading={busy}>Принять</Button>
           <Button size="sm" variant="ghost" onClick={chooseOther} disabled={busy}>Другая</Button>
         </span>
