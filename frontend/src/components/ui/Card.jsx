@@ -16,7 +16,7 @@ export default function Card({
         <header className={`flex flex-wrap items-start justify-between gap-3 ${padded ? 'px-5 pt-5 sm:px-6 sm:pt-6' : 'border-b border-line-subtle px-5 py-4 sm:px-6'}`}>
           <div className="min-w-0">
             {title && (
-              <h2 id={titleId} className="flex items-center gap-2 text-base font-semibold text-fg">
+              <h2 id={titleId} className="flex items-center gap-2 text-card-title text-fg">
                 {Icon && <Icon className="h-4.5 w-4.5 shrink-0 text-primary" aria-hidden="true" />}
                 {title}
               </h2>

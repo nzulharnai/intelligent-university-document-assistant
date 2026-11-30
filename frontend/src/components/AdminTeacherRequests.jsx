@@ -52,7 +52,7 @@ export default function AdminTeacherRequests({ onDecided, refreshKey = 0 }) {
   return (
     <section className="mt-8 overflow-hidden rounded-card border border-line bg-surface shadow-card">
       <div className="border-b border-line px-5 py-4">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
+        <h2 className="flex items-center gap-2 text-card-title text-fg">
           <Presentation className="h-4 w-4 text-warning" />
           Заявки преподавателей
           {total > 0 && (

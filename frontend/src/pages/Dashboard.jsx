@@ -166,7 +166,7 @@ function MyCourses({ title, empty }) {
   return (
     <section className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
+        <h2 className="flex items-center gap-2 text-card-title text-fg">
           <BookOpen className="h-5 w-5 text-primary" aria-hidden="true" /> {title}
         </h2>
         <Link to="/courses" className={`${linkClass} text-small`}>Все курсы</Link>

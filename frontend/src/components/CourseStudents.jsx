@@ -74,7 +74,7 @@ export default function CourseStudents({ courseId, onChange }) {
 
   return (
     <section className="rounded-card border border-line bg-surface shadow-card">
-      <h2 className="flex items-center gap-2 border-b border-line-subtle px-5 py-4 text-base font-semibold text-fg sm:px-6">
+      <h2 className="flex items-center gap-2 border-b border-line-subtle px-5 py-4 text-card-title text-fg sm:px-6">
         <Users className="h-4 w-4 text-primary-fg" /> Студенты курса
         {page && <span className="rounded-full bg-page-alt px-2 py-0.5 text-xs font-semibold text-fg-secondary">{page.totalElements}</span>}
       </h2>

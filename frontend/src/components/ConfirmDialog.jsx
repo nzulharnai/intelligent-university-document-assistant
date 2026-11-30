@@ -37,7 +37,7 @@ export default function ConfirmDialog({ title, children, confirmLabel = 'Уда�
             <colors.Icon className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 id={titleId} className="text-lg font-semibold text-fg">{title}</h2>
+            <h2 id={titleId} className="text-card-title text-fg">{title}</h2>
             <div className="mt-2 break-words text-sm text-fg-secondary">{children}</div>
           </div>
         </div>

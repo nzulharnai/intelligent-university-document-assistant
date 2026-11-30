@@ -103,7 +103,7 @@ export default function CourseDocuments({ courseId, canManage, version }) {
   return (
     <section className="rounded-card border border-line bg-surface shadow-card">
       <div className="flex flex-wrap items-center gap-2 border-b border-line-subtle px-5 py-4 sm:px-6">
-        <h2 className="mr-auto flex items-center gap-2 text-base font-semibold text-fg">
+        <h2 className="mr-auto flex items-center gap-2 text-card-title text-fg">
           <FileText className="h-4.5 w-4.5 text-primary" aria-hidden="true" /> Документы курса
           {effectiveView === 'list' && !reviewOnly && !filtering && listTotal != null && (
             <span className="rounded-full bg-page-alt px-2 py-0.5 text-xs font-semibold tabular-nums text-fg-secondary">{listTotal}</span>

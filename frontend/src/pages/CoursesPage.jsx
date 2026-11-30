@@ -168,7 +168,7 @@ function CreateCourseForm() {
 
   return (
     <form onSubmit={submit} className={`${cardClass} p-5`}>
-      <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
+      <h2 className="flex items-center gap-2 text-card-title text-fg">
         <Plus className="h-4.5 w-4.5 text-primary" aria-hidden="true" /> Новый курс
       </h2>
       <div className="mt-4 space-y-3">
@@ -204,7 +204,7 @@ function JoinByLinkForm() {
       }}
       className={`${cardClass} p-5`}
     >
-      <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
+      <h2 className="flex items-center gap-2 text-card-title text-fg">
         <Search className="h-4.5 w-4.5 text-primary" aria-hidden="true" /> Записаться на курс
       </h2>
       <p className="mt-1 text-small text-fg-muted">

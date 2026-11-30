@@ -139,7 +139,7 @@ export default function CalendarPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle px-4 py-3 sm:px-6">
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="sm" iconOnly icon={ChevronLeft} onClick={() => go(-1)} aria-label="Предыдущий месяц" />
-              <h2 className="min-w-40 text-center text-base font-semibold text-fg" aria-live="polite">
+              <h2 className="min-w-40 text-center text-card-title text-fg" aria-live="polite">
                 {MONTHS[shown.month]} {shown.year}
               </h2>
               <Button variant="ghost" size="sm" iconOnly icon={ChevronRight} onClick={() => go(1)} aria-label="Следующий месяц" />

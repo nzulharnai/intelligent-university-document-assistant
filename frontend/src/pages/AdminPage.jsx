@@ -198,7 +198,7 @@ export default function AdminPage() {
         <section className="mt-8 overflow-hidden rounded-card border border-line bg-surface shadow-card">
           <div className="flex flex-col gap-3 border-b border-line-subtle px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
             <div className="min-w-0">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
+              <h2 className="flex items-center gap-2 text-card-title text-fg">
                 Пользователи
                 {usersPage && <span className="rounded-full bg-page-alt px-2 py-0.5 text-xs font-semibold tabular-nums text-fg-secondary">{usersPage.totalElements}</span>}
               </h2>
@@ -436,7 +436,7 @@ function AdminCourses() {
   return (
     <section className="mt-8 overflow-hidden rounded-card border border-line bg-surface shadow-card">
       <div className="border-b border-line px-5 py-4">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
+        <h2 className="flex items-center gap-2 text-card-title text-fg">
           Курсы
           {page && <span className="rounded-full bg-page-alt px-2 py-0.5 text-xs font-semibold text-fg-secondary">{page.totalElements}</span>}
         </h2>
@@ -527,7 +527,7 @@ function AuditJournalLink() {
   return (
     <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface px-5 py-4 shadow-card">
       <div className="min-w-0">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
+        <h2 className="flex items-center gap-2 text-card-title text-fg">
           <ScrollText className="h-4 w-4 text-primary-fg" aria-hidden="true" /> Журнал действий
         </h2>
         <p className="mt-1 text-sm text-fg-muted">

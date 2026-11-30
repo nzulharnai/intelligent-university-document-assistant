@@ -216,7 +216,7 @@ export default function MyTasks({ preview = false, filter: filterProp, onFilterC
   return (
     <section id="my-tasks" className="scroll-mt-20 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
+        <h2 className="flex items-center gap-2 text-card-title text-fg">
           <ListTodo className="h-5 w-5 text-primary" aria-hidden="true" />
           {preview ? 'Ближайшие задачи' : 'Задачи'}
           {!preview && tasks && (

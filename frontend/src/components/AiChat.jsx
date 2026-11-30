@@ -201,7 +201,7 @@ function Chat({
           <Sparkles className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-semibold text-fg">{title}</h2>
+          <h2 className="text-card-title text-fg">{title}</h2>
           <p className="truncate text-xs text-fg-muted">{subtitle}</p>
         </div>
         {messages.length > 0 && (

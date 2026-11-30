@@ -107,7 +107,7 @@ export default function AnalysisPanel({ doc }) {
       <section className="rounded-card border border-primary/25 bg-primary-soft/60 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="flex items-center gap-2 text-base font-semibold text-fg">
+            <h3 className="flex items-center gap-2 text-card-title text-fg">
               <Sparkles className="h-4.5 w-4.5 text-primary" aria-hidden="true" /> Краткий анализ ИИ
             </h3>
             <p className="mt-0.5 text-xs tabular-nums text-fg-muted">

@@ -106,7 +106,7 @@ export default function CourseGradebook({ courseId, courseCode, active }) {
     <section className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="gradebook-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="gradebook-title" className="flex items-center gap-2 text-base font-semibold text-fg">
+          <h2 id="gradebook-title" className="flex items-center gap-2 text-card-title text-fg">
             <Table2 className="h-5 w-5 text-primary" aria-hidden="true" /> Журнал оценок
           </h2>
           <p className="mt-1 text-sm tabular-nums text-fg-secondary">

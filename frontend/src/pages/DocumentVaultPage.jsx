@@ -150,7 +150,7 @@ export default function DocumentVaultPage() {
 
         <section className="mt-6 overflow-hidden rounded-card border border-line bg-surface shadow-card">
           <div className="flex items-center justify-between gap-3 border-b border-line-subtle px-5 py-4 sm:px-6">
-            <h2 className="text-base font-semibold text-fg">Документы</h2>
+            <h2 className="text-card-title text-fg">Документы</h2>
             {page && (
               <span className="rounded-full bg-page-alt px-2.5 py-0.5 text-xs font-semibold tabular-nums text-fg-secondary">{page.totalElements}</span>
             )}

@@ -151,7 +151,7 @@ export default function AssignmentGradingPage() {
             <section className="mt-6 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="grading-title">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 id="grading-title" className="flex items-center gap-2 text-base font-semibold text-fg">
+                  <h2 id="grading-title" className="flex items-center gap-2 text-card-title text-fg">
                     <Users className="h-5 w-5 text-primary" aria-hidden="true" /> Работы студентов
                   </h2>
                   <p className="mt-1 text-sm tabular-nums text-fg-secondary">
