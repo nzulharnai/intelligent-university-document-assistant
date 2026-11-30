@@ -27,7 +27,8 @@ import java.util.function.Consumer;
  * existing assignments the AI did not return are then kept, as they may sit in the part that failed.
  * EXAM_ANSWERS documents are never analyzed, however the analysis was requested.
  * After an analysis queued here, the same thread hands the document to CourseWeekPlanService (US-16): a syllabus gives
- * the course's week plan, other documents a week hint. That step never throws and never changes the analysis.
+ * the course's week plan, other documents a week hint; then a syllabus gets its completeness check (US-17,
+ * SyllabusCheckService). These steps never throw and never change the analysis.
  */
 @Slf4j
 @Service
@@ -46,9 +47,16 @@ public class DocumentAnalysisService {
     @Autowired
     public DocumentAnalysisService(DocumentRepository documentRepository, AssignmentService assignmentService,
                                    AiTaskExtractionService extractionService,
-                                   PlatformTransactionManager transactionManager, CourseWeekPlanService weekPlans) {
+                                   PlatformTransactionManager transactionManager, CourseWeekPlanService weekPlans,
+                                   SyllabusCheckService syllabusChecks) {
         this(documentRepository, assignmentService, extractionService, transactionManager,
-                weekPlans::afterDocumentProcessed);
+                id -> afterAnalysis(weekPlans, syllabusChecks, id));
+    }
+
+    /** US-16 week plan or hint, then the US-17 syllabus check; neither throws. */
+    static void afterAnalysis(CourseWeekPlanService weekPlans, SyllabusCheckService syllabusChecks, Long documentId) {
+        weekPlans.afterDocumentProcessed(documentId);
+        syllabusChecks.afterDocumentProcessed(documentId);
     }
 
     public DocumentAnalysisService(DocumentRepository documentRepository, AssignmentService assignmentService,

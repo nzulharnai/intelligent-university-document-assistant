@@ -18,6 +18,7 @@ import CoursesPage from './pages/CoursesPage'
 import Dashboard from './pages/Dashboard'
 import DocumentPage from './pages/DocumentPage'
 import DocumentVaultPage from './pages/DocumentVaultPage'
+import SyllabiPage from './pages/SyllabiPage'
 import OAuth2RedirectHandler from './pages/OAuth2RedirectHandler'
 
 export default function App() {
@@ -50,6 +51,7 @@ export default function App() {
             <Route element={<ProtectedRoute allowedRoles={[ROLE_ADMIN]} />}>
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/admin/audit" element={<AuditPage />} />
+              <Route path="/admin/syllabi" element={<SyllabiPage />} />
             </Route>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />

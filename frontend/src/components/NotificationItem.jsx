@@ -1,4 +1,4 @@
-import { AlarmClock, Award, BadgeCheck, Bell, CalendarClock, ClipboardList, XCircle } from 'lucide-react'
+import { AlarmClock, Award, BadgeCheck, Bell, CalendarClock, ClipboardList, FileWarning, XCircle } from 'lucide-react'
 import { formatDateTime } from '../utils/dates'
 
 // Same names as the backend NotificationType; each has its own icon, so the type never depends on color.
@@ -9,6 +9,7 @@ const TYPE_ICONS = {
   TASK_GRADED: Award,
   TEACHER_REQUEST_APPROVED: BadgeCheck,
   TEACHER_REQUEST_REJECTED: XCircle,
+  SYLLABUS_INCOMPLETE: FileWarning,
 }
 
 /**

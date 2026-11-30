@@ -11,5 +11,7 @@ public enum NotificationType {
     /** The teacher graded the work; the body has the score. */
     TASK_GRADED,
     TEACHER_REQUEST_APPROVED,
-    TEACHER_REQUEST_REJECTED
+    TEACHER_REQUEST_REJECTED,
+    /** US-17: a syllabus of the teacher's course lacks required sections (named in the body). */
+    SYLLABUS_INCOMPLETE
 }

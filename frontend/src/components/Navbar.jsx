@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Building2, CheckCheck, FileText, FolderLock, GraduationCap, LayoutDashboard, ListTodo, Loader2, LogOut, Menu, Moon, ScrollText, Sparkles, Sun, User, UserRound, X } from 'lucide-react'
+import { Bell, Building2, CheckCheck, ClipboardCheck, FileText, FolderLock, GraduationCap, LayoutDashboard, ListTodo, Loader2, LogOut, Menu, Moon, ScrollText, Sparkles, Sun, User, UserRound, X } from 'lucide-react'
 import api from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
@@ -15,8 +15,9 @@ const NAV_ITEMS = [
   { to: '/courses', label: 'Курсы', icon: GraduationCap },
   { to: '/tasks', label: 'Задачи', icon: ListTodo, studentOnly: true },
   { to: '/assistant', label: 'ИИ-ассистент', icon: Sparkles },
-  // end: "Деканат" is not highlighted on /admin/audit, which has its own item.
+  // end: "Деканат" is not highlighted on /admin/audit and /admin/syllabi, which have their own items.
   { to: '/admin', label: 'Деканат', icon: Building2, adminOnly: true, end: true },
+  { to: '/admin/syllabi', label: 'Силлабусы', icon: ClipboardCheck, adminOnly: true },
   { to: '/admin/audit', label: 'Журнал', icon: ScrollText, adminOnly: true },
 ]
 

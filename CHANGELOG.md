@@ -1,5 +1,41 @@
 # Changelog
 
+## Sprint 6 — US-17 syllabus completeness check
+
+Manual checks: [docs/sprint6-manual-test-checklist.md](docs/sprint6-manual-test-checklist.md).
+
+- **Four required sections** (`SyllabusSection`): teacher's contacts, grading policy, week-by-week plan, literature.
+  Only documents of the existing category `SYLLABUS` are checked; no new category was needed.
+- **Step 1, no AI.** `SyllabusKeywords` is the one dictionary (Russian, Kazakh, English), searched over the document's
+  chunks line by line: a heading («Политика оценивания», «Әдебиет», «Office hours») is enough; clue words count only
+  together (an e-mail with «консультации», a share in % with «экзамен»), and numbered weeks only from two lines. So the
+  «Максимальный балл: 20» under an assignment is not a grading policy, and one «Неделя 7» is not a plan.
+- **Step 2, AI.** Only for the sections step 1 missed: one `chatJson` over `masked_text` asking for an exact quote per
+  section. The quote must occur in the text (case, ё and spacing normalized, at least 12 characters); otherwise the
+  section stays missing.
+- **Storage.** `syllabus_checks`, one row per document (unique `document_id`, removed with the document or course):
+  status COMPLETE / INCOMPLETE / FAILED, `checked_at`, sections as jsonb (found, quote up to 300 characters, chunk,
+  page — null, chunks carry no pages —, method KEYWORD / AI). The SHA-256 of the dictionary version and the masked
+  text is kept: the same text gives the stored result without calling the AI (unless it was FAILED, or keyword-only
+  and the AI is now on).
+- **When.** After every background processing of a document (upload, OCR, reclassify, re-analysis), in the same AI
+  thread, never failing it; at startup once for syllabi uploaded before (`SyllabusCheckBackfill`); by hand with
+  `POST /documents/{id}/syllabus-check`.
+- **Failures.** A rate limit, timeout or unreadable AI answer keeps the keyword result and makes the check FAILED with
+  a message; «Проверить заново» repeats it. Without AI the keywords decide (INCOMPLETE with a note).
+- **Notification.** A new INCOMPLETE result sends `SYLLABUS_INCOMPLETE` to the course teacher (bell, and e-mail if on)
+  with the missing sections; an unchanged result is not sent again; a mail problem never fails the check.
+  `SyllabusCheckMigration` rebuilds `notifications_type_check` so existing databases accept the new type.
+- **API.** `GET`/`POST /documents/{id}/syllabus-check` for the course teacher and ADMIN (409 `NOT_A_SYLLABUS` for
+  other documents); `GET /admin/syllabi?onlyIncomplete=&courseId=` for ADMIN. A student gets 403 from all of them.
+- **Frontend.** The card «Проверка силлабуса» on a syllabus page (badge «Полный» / «Неполный», ✓/✗ per section,
+  «Показать, где найдено» with the quote, a hint for what is missing, «Проверить заново»); the admin page «Силлабусы»
+  (`/admin/syllabi`) with «Только неполные», a course filter and rows that open the document.
+- **Tests.** `SyllabusKeywordsTest`, `SyllabusDemoDataTest` (INF210 and MAT101 complete, CSS305 without contacts,
+  grading and literature, from the real demo files), `SyllabusCheckServiceTest` (AI mocked: a made-up quote rejected,
+  AI failure, no second AI call, notification, student 403), `SyllabusCheckControllerSecurityTest`,
+  `SyllabusCheckPostgresTest`.
+
 ## Sprint 5 — semantic search in the AI assistant
 
 The teacher's remark: search by meaning, not only by words. Manual checks: "Semantic search" in

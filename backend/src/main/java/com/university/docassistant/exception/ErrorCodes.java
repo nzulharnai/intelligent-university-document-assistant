@@ -69,6 +69,8 @@ public final class ErrorCodes {
     public static final String OCR_NOT_FAILED = "OCR_NOT_FAILED";
     /** 409: the AI or OCR is still working on the document; wait until it finishes. */
     public static final String DOCUMENT_BEING_PROCESSED = "DOCUMENT_BEING_PROCESSED";
+    /** 409: US-17, the completeness check is only for SYLLABUS documents. */
+    public static final String NOT_A_SYLLABUS = "NOT_A_SYLLABUS";
     public static final String TASK_NOT_FOUND = "TASK_NOT_FOUND";
     public static final String SUBMISSION_NOT_FOUND = "SUBMISSION_NOT_FOUND";
     public static final String ENDPOINT_NOT_FOUND = "ENDPOINT_NOT_FOUND";

@@ -18,6 +18,8 @@ import DocumentTextPanel from '../components/DocumentTextPanel'
 import PiiBadge from '../components/PiiBadge'
 import SetCategoryDialog from '../components/SetCategoryDialog'
 import OcrBadge from '../components/OcrBadge'
+import SyllabusCheckCard from '../components/SyllabusCheckCard'
+import { SYLLABI_PATH } from '../constants/syllabus'
 import { formatDateTime } from '../utils/dates'
 import { safeInternalPath } from '../utils/postLoginRedirect'
 import useDocumentStatus from '../hooks/useDocumentStatus'
@@ -39,6 +41,7 @@ function backTarget(state) {
   if (from?.startsWith('/courses/')) return { to: from, label: 'К курсу' }
   if (from === '/dashboard') return { to: from, label: 'Панель' }
   if (from === '/assistant') return { to: from, label: 'К ИИ-ассистенту' }
+  if (from === SYLLABI_PATH) return { to: from, label: 'К силлабусам' }
   return { to: '/documents', label: 'Документы' }
 }
 
@@ -165,6 +168,14 @@ export default function DocumentPage() {
               onDelete={remove}
               onUpdated={(changes) => setDoc((current) => ({ ...current, ...changes }))}
             />
+
+            {/* US-17: the course teacher and ADMIN see whether the syllabus has its required sections. */}
+            {liveDoc.category === 'SYLLABUS' && managesDocument(liveDoc) && (
+              <SyllabusCheckCard
+                documentId={liveDoc.id}
+                processingKey={`${liveDoc.aiStatus}-${liveDoc.ocrStatus}-${liveDoc.category}`}
+              />
+            )}
 
             <div className="mt-8 flex gap-1 overflow-x-auto rounded-control border border-line bg-page-alt p-1" role="tablist">
               {TABS.map(({ id: tabId, label, icon: Icon }) => (

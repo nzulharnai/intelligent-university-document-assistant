@@ -30,7 +30,8 @@ import java.util.function.Consumer;
  *       or FAILED with category OTHER when the AI gave no answer;</li>
  *   <li>for SYLLABUS/ASSIGNMENT with text, the deadline analysis, synchronously in this same thread;</li>
  *   <li>US-16, in this same thread: a syllabus gives the course's week plan, another document a week hint
- *       (CourseWeekPlanService, never throws).</li>
+ *       (CourseWeekPlanService, never throws), and a syllabus its completeness check (US-17, SyllabusCheckService,
+ *       never throws).</li>
  * </ol>
  * Students do not see the document until step 3 has committed (rule C, AccessControlService). Never throws: an
  * unexpected error marks the document FAILED in a new transaction.
@@ -58,9 +59,11 @@ public class DocumentProcessingService {
                                      AuditService auditService,
                                      PlatformTransactionManager transactionManager,
                                      DocumentOcrService ocrService,
-                                     CourseWeekPlanService weekPlans) {
+                                     CourseWeekPlanService weekPlans,
+                                     SyllabusCheckService syllabusChecks) {
         this(documentRepository, classificationRepository, classificationService, analysisService, auditService,
-                transactionManager, ocrService, weekPlans::afterDocumentProcessed);
+                transactionManager, ocrService,
+                id -> DocumentAnalysisService.afterAnalysis(weekPlans, syllabusChecks, id));
     }
 
     public DocumentProcessingService(DocumentRepository documentRepository,
