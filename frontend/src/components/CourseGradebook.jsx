@@ -7,6 +7,8 @@ import ErrorState from './ErrorState'
 import Button from './ui/Button'
 import EmptyState from './ui/EmptyState'
 import Skeleton from './ui/Skeleton'
+import StatusBadge from './ui/StatusBadge'
+import { focusRing } from './ui/styles'
 import { formatDateTimeNumeric } from '../utils/dates'
 import { fileNameFromDisposition, filterStudents, gradingLink, percentText, scoreText } from '../utils/gradebook'
 
@@ -228,29 +230,39 @@ export default function CourseGradebook({ courseId, courseCode, active }) {
   )
 }
 
-/** One student's work on one assignment. */
+/**
+ * One student's work on one assignment, in the shared status colours: the grade as a plain number (the alarm clock
+ * marks a late hand-in, never a colour), «Ждёт оценки» (blue, a link to grading it), «Просрочено» (red) or «—».
+ */
 function GradeCell({ cell, courseId }) {
   switch (cell.status) {
     case 'GRADED':
       return (
         <span className="inline-flex items-center gap-1 font-semibold text-fg">
           {scoreText(cell.score)}
-          {cell.late && <AlarmClock className="h-3.5 w-3.5 text-warning-fg" aria-label="сдано с опозданием" />}
+          {cell.late && (
+            <AlarmClock className="h-3.5 w-3.5 text-fg-muted" role="img" aria-label="сдано с опозданием">
+              <title>Сдано с опозданием</title>
+            </AlarmClock>
+          )}
         </span>
       )
     case 'SUBMITTED':
       return (
         <Link
           to={gradingLink(courseId, cell.assignmentId, cell.taskId)}
-          className="inline-flex items-center gap-1 rounded-md bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          title={cell.submittedAt ? `Сдано ${formatDateTimeNumeric(cell.submittedAt)}${cell.late ? ', с опозданием' : ''}` : undefined}
+          className={`inline-flex rounded-full hover:underline ${focusRing}`}
         >
-          Ждёт оценки
-          {cell.late && <AlarmClock className="h-3.5 w-3.5" aria-label="с опозданием" />}
+          <StatusBadge
+            status="submitted"
+            audience="teacher"
+            late={cell.late}
+            title={cell.submittedAt ? `Сдано ${formatDateTimeNumeric(cell.submittedAt)}${cell.late ? ', с опозданием' : ''}` : undefined}
+          />
         </Link>
       )
     case 'LATE':
-      return <span className="rounded-md bg-danger-soft px-1.5 py-0.5 text-xs font-medium text-danger-fg">Просрочено</span>
+      return <StatusBadge status="overdue" />
     default:
       return <span className="text-fg-muted" aria-label="не сдано">—</span>
   }
