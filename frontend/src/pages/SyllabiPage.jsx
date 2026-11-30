@@ -141,7 +141,42 @@ export default function SyllabiPage() {
                   />
                 </div>
               ) : (
-                <div className={`overflow-x-auto transition-opacity ${loading ? 'opacity-60' : ''}`}>
+                <>
+                {/* Below 640 px: one card per syllabus (the whole card opens the document) instead of a 960 px table. */}
+                <ul className={`divide-y divide-line-subtle transition-opacity sm:hidden ${loading ? 'opacity-60' : ''}`}>
+                  {rows.map((row) => {
+                    const status = SYLLABUS_STATUS[row.status ?? 'UNCHECKED']
+                    return (
+                      <li key={row.documentId}>
+                        <Link
+                          to={`/documents/${row.documentId}`}
+                          state={{ from: SYLLABI_PATH }}
+                          className="block px-4 py-3 transition-colors hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                        >
+                          <span className="flex flex-wrap items-start justify-between gap-2">
+                            <span className="min-w-0 flex-1 break-words text-sm font-medium text-fg">
+                              {row.courseCode ? `${row.courseCode} · ` : ''}{row.courseTitle}
+                            </span>
+                            <Badge tone={status.tone} size="md" icon={status.icon}>{status.label}</Badge>
+                          </span>
+                          <span className="mt-0.5 block break-all text-small text-primary-fg">{row.documentName}</span>
+                          <span className="mt-1 block text-small text-fg-secondary">{row.teacherName || row.teacherEmail || '—'}</span>
+                          {(row.missing.length > 0 || row.status === 'FAILED') && (
+                            <span className="mt-1 block text-small text-fg-secondary">
+                              {row.missing.length > 0 ? `Нет разделов: ${row.missing.join(', ')}` : 'Не удалось проверить'}
+                            </span>
+                          )}
+                          {row.checkedAt && (
+                            <span className="mt-1 block text-small tabular-nums text-fg-muted">
+                              Проверено {formatDateTimeNumeric(row.checkedAt)}
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+                <div className={`hidden overflow-x-auto transition-opacity sm:block ${loading ? 'opacity-60' : ''}`}>
                   <table className="w-full min-w-[960px] text-left text-sm">
                     <thead className={tableHeadClass}>
                       <tr>
@@ -195,6 +230,7 @@ export default function SyllabiPage() {
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
             </section>
           </>

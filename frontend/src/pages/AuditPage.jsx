@@ -304,7 +304,36 @@ export default function AuditPage() {
                   />
                 </div>
               ) : (
-                <div className={`overflow-x-auto transition-opacity ${loading ? 'opacity-60' : ''}`}>
+                <>
+                {/* Below 640 px: one card per entry instead of a 960 px table scrolled sideways. */}
+                <ul className={`divide-y divide-line-subtle transition-opacity sm:hidden ${loading ? 'opacity-60' : ''}`}>
+                  {rows.map((entry) => (
+                    <li key={entry.id} className="px-4 py-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${actionTone(entry.action)}`}>
+                          {entry.actionLabel}
+                        </span>
+                        <span className="text-small tabular-nums text-fg-muted" title={`Запись #${entry.id}`}>
+                          {formatDateTimeNumeric(entry.createdAt)}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 break-all text-sm text-fg">
+                        {entry.actorEmail ?? 'Система'}
+                        {entry.ip && <span className="ml-1.5 text-xs tabular-nums text-fg-muted">IP {entry.ip}</span>}
+                      </p>
+                      <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-small">
+                        <dt className="text-fg-muted">Объект</dt>
+                        <dd className="min-w-0 text-fg-secondary">{entry.target ?? '—'}</dd>
+                        <dt className="text-fg-muted">Курс</dt>
+                        <dd className="min-w-0 break-words text-fg-secondary">
+                          {entry.courseTitle ?? (entry.courseId ? `Курс #${entry.courseId}` : '—')}
+                        </dd>
+                      </dl>
+                      {entry.details && <p className="mt-1.5 break-words text-small text-fg-secondary">{entry.details}</p>}
+                    </li>
+                  ))}
+                </ul>
+                <div className={`hidden overflow-x-auto transition-opacity sm:block ${loading ? 'opacity-60' : ''}`}>
                   <table className="w-full min-w-[960px] text-left text-sm">
                     <thead className={tableHeadClass}>
                       <tr>
@@ -343,6 +372,7 @@ export default function AuditPage() {
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
 
               {result && result.totalPages > 1 && (
