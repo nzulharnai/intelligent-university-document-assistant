@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Download, FileSearch, ScrollText, ShieldAler
 import api, { getErrorMessage } from '../api/axios'
 import { useToast } from '../context/ToastContext'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import ErrorState from '../components/ErrorState'
 import SearchSelect from '../components/SearchSelect'
 import PageHeader from '../components/ui/PageHeader'
@@ -165,7 +166,7 @@ export default function AuditPage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <PageContainer width="wide">
         <PageHeader
           icon={ScrollText}
           title="Журнал действий"
@@ -358,7 +359,7 @@ export default function AuditPage() {
             </section>
           </>
         )}
-      </main>
+      </PageContainer>
     </div>
   )
 }

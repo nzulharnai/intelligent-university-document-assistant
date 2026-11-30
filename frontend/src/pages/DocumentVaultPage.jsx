@@ -8,6 +8,7 @@ import useConfirm from '../hooks/useConfirm'
 import { ROLE_ADMIN, ROLE_STUDENT } from '../constants/roles'
 import { VISIBILITY_LABELS } from '../constants/documents'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import DocumentUpload from '../components/DocumentUpload'
 import ErrorState from '../components/ErrorState'
 import useDocumentStatus from '../hooks/useDocumentStatus'
@@ -123,7 +124,7 @@ export default function DocumentVaultPage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <PageContainer>
         <PageHeader
           icon={FolderLock}
           title="Документы"
@@ -225,7 +226,7 @@ export default function DocumentVaultPage() {
             </>
           )}
         </section>
-      </main>
+      </PageContainer>
       {confirmDialog}
     </div>
   )

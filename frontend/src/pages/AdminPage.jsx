@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext'
 import { useAuth } from '../context/AuthContext'
 import { DEFAULT_ROLE_BADGE_STYLE, ROLES, ROLE_BADGE_STYLES, ROLE_TEACHER, roleLabel } from '../constants/roles'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import ConfirmDialog from '../components/ConfirmDialog'
 import AdminTeacherRequests from '../components/AdminTeacherRequests'
 import ErrorState from '../components/ErrorState'
@@ -162,7 +163,7 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <PageContainer>
         <PageHeader icon={ShieldCheck} title="Деканат" subtitle="Пользователи, роли, курсы и журнал действий" />
 
         {statsError && (
@@ -334,7 +335,7 @@ export default function AdminPage() {
 
         <AdminCourses />
         <AuditJournalLink />
-      </main>
+      </PageContainer>
 
       {deleteTarget && (
         <ConfirmDialog

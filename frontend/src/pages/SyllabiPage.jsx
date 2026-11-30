@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ClipboardCheck, FileSearch } from 'lucide-react'
 import api, { getErrorMessage } from '../api/axios'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import ErrorState from '../components/ErrorState'
 import SearchSelect from '../components/SearchSelect'
 import PageHeader from '../components/ui/PageHeader'
@@ -75,7 +76,7 @@ export default function SyllabiPage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <PageContainer width="wide">
         <PageHeader
           icon={ClipboardCheck}
           title="Силлабусы"
@@ -198,7 +199,7 @@ export default function SyllabiPage() {
             </section>
           </>
         )}
-      </main>
+      </PageContainer>
     </div>
   )
 }

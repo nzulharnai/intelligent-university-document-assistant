@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext'
 import CalendarSubscribeDialog from '../components/CalendarSubscribeDialog'
 import ErrorState from '../components/ErrorState'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
@@ -121,7 +122,7 @@ export default function CalendarPage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <PageContainer>
         <PageHeader
           icon={CalendarDays}
           title="Календарь"
@@ -247,7 +248,7 @@ export default function CalendarPage() {
             )}
           </Card>
         )}
-      </main>
+      </PageContainer>
       {subscribing && <CalendarSubscribeDialog onClose={() => setSubscribing(false)} />}
     </div>
   )

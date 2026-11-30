@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AlarmClock, ArrowLeft, Award, CalendarClock, ClipboardCheck, Lock, Users } from 'lucide-react'
 import api, { describeError } from '../api/axios'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import ErrorState from '../components/ErrorState'
 import GradingDialog from '../components/GradingDialog'
 import TaskStateBadge from '../components/TaskStateBadge'
@@ -105,7 +106,7 @@ export default function AssignmentGradingPage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <PageContainer spacing="compact">
         <Link to={`/courses/${courseId}?tab=${fromGradebook ? 'gradebook' : 'assignments'}`} className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-fg-muted hover:text-primary-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {fromGradebook ? 'К журналу оценок' : 'К курсу'}
         </Link>
@@ -236,7 +237,7 @@ export default function AssignmentGradingPage() {
             </section>
           </>
         )}
-      </main>
+      </PageContainer>
       {grading && (
         <GradingDialog
           key={grading.taskId}

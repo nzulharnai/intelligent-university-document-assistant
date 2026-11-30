@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { ROLE_ADMIN, ROLE_STUDENT } from '../constants/roles'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ErrorState from '../components/ErrorState'
 import CourseChat from '../components/CourseChat'
@@ -71,7 +72,7 @@ export default function CoursePage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <PageContainer spacing="compact">
         <Link to="/courses" className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-fg-muted hover:text-primary-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Все курсы
         </Link>
@@ -160,7 +161,7 @@ export default function CoursePage() {
             </div>
           </>
         )}
-      </main>
+      </PageContainer>
     </div>
   )
 }

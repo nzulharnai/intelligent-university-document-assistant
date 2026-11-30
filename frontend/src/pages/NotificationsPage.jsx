@@ -5,6 +5,7 @@ import api, { describeError } from '../api/axios'
 import { useToast } from '../context/ToastContext'
 import ErrorState from '../components/ErrorState'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import NotificationItem from '../components/NotificationItem'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
@@ -89,7 +90,7 @@ export default function NotificationsPage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+      <PageContainer width="narrow" spacing="compact">
         <PageHeader
           icon={Bell}
           title="Уведомления"
@@ -131,7 +132,7 @@ export default function NotificationsPage() {
             </>
           )}
         </section>
-      </main>
+      </PageContainer>
     </div>
   )
 }

@@ -5,6 +5,7 @@ import api, { describeError, getBlobErrorMessage } from '../api/axios'
 import { useToast } from '../context/ToastContext'
 import useConfirm from '../hooks/useConfirm'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import DocumentPreview from '../components/DocumentPreview'
 import AnalysisPanel from '../components/AnalysisPanel'
 import DocumentChat from '../components/DocumentChat'
@@ -140,7 +141,7 @@ export default function DocumentPage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <PageContainer spacing="compact">
         <Link to={back.to} className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-fg-muted hover:text-primary-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {back.label}
         </Link>
@@ -214,7 +215,7 @@ export default function DocumentPage() {
             </div>
           </>
         )}
-      </main>
+      </PageContainer>
       {confirmDialog}
     </div>
   )

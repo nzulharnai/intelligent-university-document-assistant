@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext'
 import { ROLES, ROLE_ADMIN, ROLE_STUDENT, roleLabel } from '../constants/roles'
 import { formatDateTime } from '../utils/dates'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import MyTasks from '../components/MyTasks'
 
 // Examples on the "Спросить ИИ-ассистента" card: questions the assistant answers from assignments and tasks.
@@ -47,7 +48,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-page">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <PageContainer>
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
             <div>
               <Badge tone="primary" size="md" icon={ShieldCheck}>Защищённая рабочая среда</Badge>
@@ -137,7 +138,7 @@ export default function Dashboard() {
             </dl>
           </div>
         </section>
-      </main>
+      </PageContainer>
     </div>
   )
 }

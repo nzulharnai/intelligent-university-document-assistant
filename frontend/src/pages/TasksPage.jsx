@@ -3,6 +3,7 @@ import { ListTodo } from 'lucide-react'
 import MyTasks from '../components/MyTasks'
 import { TASK_FILTERS } from '../constants/taskFilters'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import PageHeader from '../components/ui/PageHeader'
 
 /**
@@ -17,7 +18,7 @@ export default function TasksPage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+      <PageContainer width="medium">
         <PageHeader
           icon={ListTodo}
           title="Мои задачи"
@@ -29,7 +30,7 @@ export default function TasksPage() {
             onFilterChange={(value) => setSearchParams(value === 'ALL' ? {} : { state: value }, { replace: true })}
           />
         </div>
-      </main>
+      </PageContainer>
     </div>
   )
 }

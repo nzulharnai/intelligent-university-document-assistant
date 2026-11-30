@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { ROLE_ADMIN, ROLE_STUDENT } from '../constants/roles'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
 import PageHeader from '../components/ui/PageHeader'
@@ -59,7 +60,7 @@ export default function CoursesPage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <PageContainer>
         <PageHeader
           icon={GraduationCap}
           title="Курсы"
@@ -108,7 +109,7 @@ export default function CoursesPage() {
             {isStudent ? <JoinByLinkForm /> : <CreateCourseForm />}
           </aside>
         </div>
-      </main>
+      </PageContainer>
     </div>
   )
 }

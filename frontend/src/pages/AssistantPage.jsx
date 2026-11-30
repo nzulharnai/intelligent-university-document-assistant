@@ -5,6 +5,7 @@ import api, { describeError } from '../api/axios'
 import AiChat from '../components/AiChat'
 import ErrorState from '../components/ErrorState'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
 import SearchSelect from '../components/SearchSelect'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
@@ -163,7 +164,7 @@ export default function AssistantPage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <PageContainer>
         <PageHeader
           icon={Sparkles}
           title="ИИ-ассистент"
@@ -246,7 +247,7 @@ export default function AssistantPage() {
             </div>
           )}
         </div>
-      </main>
+      </PageContainer>
       {confirmDialog}
     </div>
   )
