@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   { to: '/dashboard', label: 'Панель', icon: LayoutDashboard },
   { to: '/documents', label: 'Документы', icon: FolderLock },
   { to: '/courses', label: 'Курсы', icon: GraduationCap },
-  { to: '/tasks', label: 'Задачи', icon: ListTodo, studentOnly: true },
+  { to: '/tasks', label: 'Мои задачи', icon: ListTodo, studentOnly: true },
   { to: '/calendar', label: 'Календарь', icon: CalendarDays, notForAdmin: true },
   { to: '/assistant', label: 'ИИ-ассистент', icon: Sparkles },
   // end: "Деканат" is not highlighted on /admin/audit and /admin/syllabi, which have their own items.
