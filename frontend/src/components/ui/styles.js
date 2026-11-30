@@ -12,6 +12,8 @@ const BUTTON_VARIANTS = {
   danger: 'bg-danger text-on-danger shadow-soft hover:bg-danger/90',
   // Destructive action that should not shout (row actions, "Выйти").
   'danger-ghost': 'text-danger-fg hover:bg-danger-soft',
+  // Destructive action next to other outlined buttons in a toolbar («Удалить» on the document page).
+  'danger-outline': 'border border-danger/40 bg-surface text-danger-fg hover:bg-danger-soft',
   // Neutral outlined button ("Отмена").
   outline: 'border border-line-strong bg-surface text-fg hover:bg-page-alt',
 }
