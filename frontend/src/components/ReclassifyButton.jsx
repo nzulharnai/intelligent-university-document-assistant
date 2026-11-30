@@ -3,13 +3,10 @@ import { Loader2, RefreshCw } from 'lucide-react'
 import api from '../api/axios'
 import { useToast } from '../context/ToastContext'
 import { isClassifying } from '../utils/documentStatus'
+import Button from './ui/Button'
 
-const STYLES = {
-  // Matches the action buttons of the vault table.
-  small: 'flex items-center gap-1.5 rounded-control border px-2.5 py-1.5 text-xs font-medium',
-  // Matches the document page header buttons.
-  large: 'flex items-center gap-2 rounded-control border px-3.5 py-2 text-sm font-medium',
-}
+// size="small" matches the action buttons of the vault table; size="large" (the document page header) is a Button.
+const SMALL = 'flex items-center gap-1.5 rounded-control border px-2.5 py-1.5 text-xs font-medium'
 
 /**
  * "Переклассифицировать" for the course teacher or ADMIN (render it only when doc.canDelete): POST /reclassify, then
@@ -34,16 +31,25 @@ export default function ReclassifyButton({ doc, onUpdated, size = 'small', compa
     }
   }
 
-  const icon = size === 'large' ? 'h-4 w-4' : 'h-3.5 w-3.5'
+  const icon = 'h-3.5 w-3.5'
   const label = running ? 'ИИ определяет…' : 'Переклассифицировать'
+  const title = 'ИИ заново определит тип документа; найденные задания сохранятся'
+  // The document page header: a regular Button next to «Удалить» and «Скачать».
+  if (size === 'large') {
+    return (
+      <Button variant="secondary" icon={RefreshCw} loading={running} onClick={reclassify} title={title}>
+        {label}
+      </Button>
+    )
+  }
   return (
     <button
       type="button"
       onClick={reclassify}
       disabled={running}
       aria-label={compact ? label : undefined}
-      title="ИИ заново определит тип документа; найденные задания сохранятся"
-      className={`${STYLES[size]} ${compact ? 'shrink-0' : ''} border-primary/25 text-primary-fg transition hover:bg-primary-soft disabled:opacity-60`}
+      title={title}
+      className={`${SMALL} ${compact ? 'shrink-0' : ''} border-primary/25 text-primary-fg transition hover:bg-primary-soft disabled:opacity-60`}
     >
       {running ? <Loader2 className={`${icon} animate-spin`} /> : <RefreshCw className={icon} />}
       {compact ? <span className="hidden sm:inline">{label}</span> : label}

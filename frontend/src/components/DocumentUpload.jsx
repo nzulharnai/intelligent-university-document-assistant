@@ -12,6 +12,7 @@ import CategoryBadge from './CategoryBadge'
 import SearchSelect from './SearchSelect'
 import { countAssignments } from '../utils/plural'
 import FileName from './FileName'
+import Button from './ui/Button'
 
 // Must match DocumentService.MAX_DOCUMENT_BYTES and spring.servlet.multipart on the backend.
 const MAX_FILE_SIZE = 20 * 1024 * 1024
@@ -308,14 +309,9 @@ export default function DocumentUpload({ course, onUploaded }) {
               event.target.value = ''
             }}
           />
-          <button
-            type="button"
-            onClick={() => zipInputRef.current?.click()}
-            disabled={busy}
-            className="flex items-center gap-2 rounded-control border border-line-strong px-3 py-1.5 text-xs font-medium text-fg transition hover:bg-page-alt disabled:opacity-60"
-          >
-            <Archive className="h-4 w-4" /> Загрузить ZIP-архив
-          </button>
+          <Button variant="outline" size="sm" icon={Archive} onClick={() => zipInputRef.current?.click()} disabled={busy}>
+            Загрузить ZIP-архив
+          </Button>
         </div>
       )}
 
@@ -381,9 +377,7 @@ function UploadResult({ result, viewOf, deadlineNotices, assignmentsLink, onClos
         <p className="text-xs font-semibold text-fg">
           Загружено: {result.uploaded.length}{result.skipped.length > 0 && ` · пропущено: ${result.skipped.length}`}
         </p>
-        <button type="button" onClick={onClose} className="rounded p-1 text-fg-muted hover:text-fg-secondary" aria-label="Скрыть результат">
-          <X className="h-4 w-4" />
-        </button>
+        <Button variant="ghost" size="sm" iconOnly icon={X} onClick={onClose} aria-label="Скрыть результат" />
       </div>
       {result.archives.map((archive) => (
         <p key={archive.name} className="mt-1 flex items-center gap-1.5 text-xs text-fg-secondary">

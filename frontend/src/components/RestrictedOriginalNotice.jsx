@@ -1,4 +1,5 @@
 import { FileText, LockKeyhole } from 'lucide-react'
+import Button from './ui/Button'
 
 /**
  * In place of the preview when the original file holds personal data the course teacher has not opened to students,
@@ -20,13 +21,7 @@ export default function RestrictedOriginalNotice({ onShowText, unchecked = false
           : 'В файле есть личные данные. Текст документа доступен — в нём эти данные скрыты.'}
       </p>
       {onShowText && !unchecked && (
-        <button
-          type="button"
-          onClick={onShowText}
-          className="inline-flex items-center gap-1.5 rounded-control border border-line-strong bg-surface px-3 py-1.5 text-sm font-medium text-fg transition hover:bg-page-alt"
-        >
-          <FileText className="h-4 w-4" aria-hidden="true" /> Открыть текст
-        </button>
+        <Button variant="outline" size="sm" icon={FileText} onClick={onShowText}>Открыть текст</Button>
       )}
     </div>
   )

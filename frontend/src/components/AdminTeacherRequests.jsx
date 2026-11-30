@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Check, Loader2, Presentation, X } from 'lucide-react'
 import EmptyState from './ui/EmptyState'
+import Button from './ui/Button'
 import api, { getErrorMessage } from '../api/axios'
 import { useToast } from '../context/ToastContext'
 import { formatDateTime } from '../utils/dates'
@@ -98,22 +99,12 @@ export default function AdminTeacherRequests({ onDecided, refreshKey = 0 }) {
                 {formatDateTime(request.requestedAt)}
               </span>
               <div className="flex shrink-0 gap-2">
-                <button
-                  type="button"
-                  onClick={() => decide(request, 'approve')}
-                  disabled={busyId !== null}
-                  className="flex h-8 items-center gap-1.5 rounded-control bg-primary px-3 text-small font-semibold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60"
-                >
-                  {busyId === request.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Подтвердить
-                </button>
-                <button
-                  type="button"
-                  onClick={() => decide(request, 'reject')}
-                  disabled={busyId !== null}
-                  className="flex h-8 items-center gap-1.5 rounded-control border border-danger/40 px-3 text-small font-medium text-danger-fg transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60"
-                >
-                  <X className="h-3.5 w-3.5" /> Отклонить
-                </button>
+                <Button size="sm" icon={Check} onClick={() => decide(request, 'approve')} loading={busyId === request.id} disabled={busyId !== null}>
+                  Подтвердить
+                </Button>
+                <Button variant="danger-outline" size="sm" icon={X} onClick={() => decide(request, 'reject')} disabled={busyId !== null}>
+                  Отклонить
+                </Button>
               </div>
             </li>
           ))}
