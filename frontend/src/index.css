@@ -72,6 +72,22 @@
   --text-body--line-height: 1.5rem;
   --text-small: 0.8125rem; /* 13/20 */
   --text-small--line-height: 1.25rem;
+  /* Smaller steps of the type scale (title 28/24 · section 20 · card-title 16 · body 15 · control 14 · small 13 ·
+     caption 12 · micro 11). Use them only where a file is being changed anyway; text-sm/text-xs elsewhere stay. */
+  --text-title-mobile: 1.5rem; /* 24/32 semibold: page title below sm */
+  --text-title-mobile--line-height: 2rem;
+  --text-title-mobile--font-weight: 600;
+  --text-card-title: 1rem; /* 16/24 semibold: card and dialog section header */
+  --text-card-title--line-height: 1.5rem;
+  --text-card-title--font-weight: 600;
+  --text-control: 0.875rem; /* 14/20: buttons, inputs, table cells */
+  --text-control--line-height: 1.25rem;
+  --text-caption: 0.75rem; /* 12/16: meta lines, md badges */
+  --text-caption--line-height: 1rem;
+  --text-micro: 0.6875rem; /* 11/16: sm badges, calendar chips, counters */
+  --text-micro--line-height: 1rem;
+  /* Small radius: chips and tags (course code); cards and controls use radius-card / radius-control. */
+  --radius-chip: 6px;
   /* Comfortable line length for document text (max-w-reading). */
   --container-reading: 75ch;
 
@@ -104,6 +120,30 @@
     20%, 60% { transform: translateX(-6px); }
     40%, 80% { transform: translateX(6px); }
   }
+}
+
+/*
+ * Task and deadline statuses: one colour per state everywhere (tasks, dashboard, calendar, gradebook, grading page).
+ * Aliases of the tokens above, so .dark needs nothing new; "inline" makes the utilities use the referenced variable
+ * directly. X = dot, icon, edge; X-soft = badge background; X-fg = badge text (AA on X-soft in both themes).
+ * A late hand-in keeps the colour of its status and gets the alarm-clock icon (see utils/status.js).
+ */
+@theme inline {
+  --color-status-overdue: var(--color-danger);
+  --color-status-overdue-soft: var(--color-danger-soft);
+  --color-status-overdue-fg: var(--color-danger-fg);
+  --color-status-soon: var(--color-warning);
+  --color-status-soon-soft: var(--color-warning-soft);
+  --color-status-soon-fg: var(--color-warning-fg);
+  --color-status-submitted: var(--color-primary);
+  --color-status-submitted-soft: var(--color-primary-soft);
+  --color-status-submitted-fg: var(--color-primary-fg);
+  --color-status-graded: var(--color-success);
+  --color-status-graded-soft: var(--color-success-soft);
+  --color-status-graded-fg: var(--color-success-fg);
+  --color-status-upcoming: var(--color-fg-muted);
+  --color-status-upcoming-soft: var(--color-neutral-soft);
+  --color-status-upcoming-fg: var(--color-neutral-fg);
 }
 
 /*
