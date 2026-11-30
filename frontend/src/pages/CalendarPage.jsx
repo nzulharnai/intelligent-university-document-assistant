@@ -12,6 +12,7 @@ import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
 import PageHeader from '../components/ui/PageHeader'
 import StatusBadge from '../components/ui/StatusBadge'
+import { SkeletonList } from '../components/ui/Skeleton'
 import { STATUS_DOT } from '../components/ui/styles'
 import { fileNameFromDisposition } from '../utils/gradebook'
 import {
@@ -238,7 +239,7 @@ export default function CalendarPage() {
             aria-live="polite"
           >
             {loading ? (
-              <p className="flex items-center gap-2 text-sm text-fg-muted"><Loader2 className="h-4 w-4 animate-spin" /> Загрузка…</p>
+              <SkeletonList rows={2} />
             ) : selectedEvents.length === 0 ? (
               <p className="text-sm text-fg-muted">
                 {monthDays.length === 0 ? 'В этом месяце сроков сдачи нет.' : 'В этот день сроков сдачи нет.'}
