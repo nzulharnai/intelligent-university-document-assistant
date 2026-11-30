@@ -19,7 +19,8 @@ const NAV_ITEMS = [
   // end: "Деканат" is not highlighted on /admin/audit and /admin/syllabi, which have their own items.
   { to: '/admin', label: 'Деканат', icon: Building2, adminOnly: true, end: true },
   { to: '/admin/syllabi', label: 'Силлабусы', icon: ClipboardCheck, adminOnly: true },
-  { to: '/admin/audit', label: 'Журнал', icon: ScrollText, adminOnly: true },
+  // A short label keeps the dean's office menu on one line at 1024 px; the tooltip and screen readers get the full name.
+  { to: '/admin/audit', label: 'Журнал', hint: 'Журнал действий', icon: ScrollText, adminOnly: true },
 ]
 
 const FOCUSABLE = 'a[href], button:not([disabled])'
@@ -92,8 +93,9 @@ export default function Navbar() {
   }
 
   // Desktop: the active link is underlined in blue along the bar's bottom edge.
+  // px-2 from lg, px-3 from xl: the seven items of the dean's office fit 1024 px without wrapping (measured).
   const navLinkClass = ({ isActive }) => (
-    `-mb-px flex h-16 items-center gap-2 border-b-2 px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
+    `-mb-px flex h-16 items-center gap-2 whitespace-nowrap border-b-2 px-2 text-sm font-medium transition-colors xl:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
       isActive ? 'border-primary text-primary-fg' : 'border-transparent text-fg-secondary hover:border-line-strong hover:text-fg'
     }`
   )
@@ -122,8 +124,8 @@ export default function Navbar() {
         <div className="flex h-full min-w-0 items-center gap-2">
           {/* lg and up: icons with their labels (below lg: the burger menu). */}
           <nav aria-label="Основная навигация" className="hidden h-full items-center gap-0.5 lg:flex xl:gap-2">
-            {items.map(({ to, label, icon: Icon, end }) => (
-              <NavLink key={to} to={to} end={end} className={navLinkClass} aria-label={label} title={label}>
+            {items.map(({ to, label, hint, icon: Icon, end }) => (
+              <NavLink key={to} to={to} end={end} className={navLinkClass} aria-label={hint ?? label} title={hint ?? label}>
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="hidden lg:inline">{label}</span>
               </NavLink>
@@ -299,11 +301,11 @@ function BurgerMenu({ items, navLinkClass }) {
           className="absolute inset-x-0 top-full border-b border-line bg-surface shadow-card"
         >
           <ul className="mx-auto max-w-6xl space-y-1 px-4 py-3 sm:px-6">
-            {items.map(({ to, label, icon: Icon, end }) => (
+            {items.map(({ to, label, hint, icon: Icon, end }) => (
               <li key={to}>
                 <NavLink to={to} end={end} className={navLinkClass} onClick={() => close(false)}>
                   <Icon className="h-4 w-4 shrink-0" />
-                  {label}
+                  {hint ?? label}
                 </NavLink>
               </li>
             ))}
