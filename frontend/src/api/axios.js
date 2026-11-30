@@ -158,6 +158,9 @@ export const CODE_MESSAGES = {
   // The server's text names the deadline.
   GRADE_TOO_EARLY: (data) => data?.message || 'Студент ещё может сдать работу до срока: оценить её можно после срока сдачи.',
   NOTIFICATION_NOT_FOUND: 'Уведомление не найдено.',
+  // Had no Russian text: the server's own message would show (CALENDAR_LINK_INVALID comes in English).
+  CALENDAR_LINK_INVALID: 'Ссылка на календарь недействительна. Действующая — в «Календарь» → «Подписка».',
+  NOT_A_SYLLABUS: 'Документ не является силлабусом: проверка полноты доступна только для силлабусов.',
   TASK_STATUS_SYSTEM_ONLY: 'Статусы «Сдано» и «Оценено» ставятся автоматически: сдайте файлы решения, а оценку выставит преподаватель.',
   // Uploads
   UPLOAD_FORBIDDEN: localized('Загружать документы курса может только его преподаватель или деканат.'),

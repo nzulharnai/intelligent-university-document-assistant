@@ -275,7 +275,8 @@ const STUDENT_CARDS = (data) => [
   {
     key: 'overdue',
     icon: AlarmClock,
-    iconClass: data.summary?.overdue > 0 ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success',
+    // The shared states (utils/status.js): red when something is overdue, grey when nothing is.
+    iconClass: data.summary?.overdue > 0 ? 'bg-status-overdue-soft text-status-overdue' : 'bg-status-upcoming-soft text-status-upcoming',
     label: 'Просрочено',
     value: data.summary?.overdue ?? '—',
     description: data.summary?.overdue > 0 ? 'Задачи с прошедшим сроком' : 'Просроченных задач нет',
@@ -296,7 +297,8 @@ const TEACHER_CARDS = (data) => [
   {
     key: 'review',
     icon: ClipboardCheck,
-    iconClass: data.teacher?.toReview > 0 ? 'bg-warning-soft text-warning' : 'bg-success-soft text-success',
+    // Work to review is «Ждёт оценки»: blue as everywhere, grey when there is none.
+    iconClass: data.teacher?.toReview > 0 ? 'bg-status-submitted-soft text-status-submitted' : 'bg-status-upcoming-soft text-status-upcoming',
     label: 'Работ на проверку',
     value: data.teacher?.toReview ?? '—',
     description: 'Сданы студентами и ещё не оценены',
