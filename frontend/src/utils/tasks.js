@@ -2,14 +2,15 @@ import { AlertTriangle, CalendarClock, CalendarOff, ClipboardList, FlaskConical,
 import { formatDateTime } from './dates'
 import { SOON_DAYS, calendarDaysUntil } from './status'
 // Tasks carry no type of their own; the label is guessed from the words the AI used in the title and description.
-// Each type has a badge tone and an icon (see Badge).
+// Each type has its own icon on a neutral badge: red, yellow, blue and green belong to the task states (utils/status.js),
+// so «Экзамен» must not look like «Просрочено».
 const TASK_TYPES = [
-  { pattern: /лаборатор|лаб\.|\blab/i, label: 'Лабораторная', tone: 'accent', icon: FlaskConical },
-  { pattern: /проект|project/i, label: 'Проект', tone: 'primary', icon: FolderKanban },
-  { pattern: /экзам|зач[её]т|итогов|exam|final/i, label: 'Экзамен', tone: 'danger', icon: GraduationCap },
-  { pattern: /контрольн|тест|quiz|midterm|рубежн/i, label: 'Контроль', tone: 'warning', icon: ListChecks },
+  { pattern: /лаборатор|лаб\.|\blab/i, label: 'Лабораторная', tone: 'neutral', icon: FlaskConical },
+  { pattern: /проект|project/i, label: 'Проект', tone: 'neutral', icon: FolderKanban },
+  { pattern: /экзам|зач[её]т|итогов|exam|final/i, label: 'Экзамен', tone: 'neutral', icon: GraduationCap },
+  { pattern: /контрольн|тест|quiz|midterm|рубежн/i, label: 'Контроль', tone: 'neutral', icon: ListChecks },
   { pattern: /эссе|реферат|доклад|отч[её]т|essay|report/i, label: 'Письменная работа', tone: 'neutral', icon: PenLine },
-  { pattern: /практи|семинар|practice|seminar/i, label: 'Практика', tone: 'success', icon: Users },
+  { pattern: /практи|семинар|practice|seminar/i, label: 'Практика', tone: 'neutral', icon: Users },
 ]
 
 const DEFAULT_TYPE = { label: 'Задание', tone: 'neutral', icon: ClipboardList }
