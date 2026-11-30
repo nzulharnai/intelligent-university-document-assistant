@@ -128,3 +128,51 @@ teacher is notified once, a student gets 403), `SyllabusCheckControllerSecurityT
 - [ ] Off: INF210 and MAT101 «Полный» appear too. The course filter «INF210» leaves only INF210.
 - [ ] A click on a row opens the document; «К силлабусам» leads back.
 - [ ] T (a teacher) does not see «Силлабусы» and gets 403 from `/api/v1/admin/syllabi`.
+
+## UI/UX: единая дизайн-система (`feature/ui-polish`)
+
+Automated coverage: `status.test.js`, `calendar.test.js`. Check each block in the light and the dark theme; the
+keyboard checks with Tab only.
+
+### One colour per state
+
+Legend: red «Просрочено», yellow «Скоро» (hourglass, due within 3 calendar days), blue «Сдано» / «Ждёт оценки»,
+green «Оценено», grey «Впереди» / not handed in yet. A late hand-in keeps its colour and shows the alarm clock.
+
+- [ ] S → «Мои задачи» and the dashboard: overdue task red with the red edge; handed-in task blue; graded green with
+      the score; «Не начато» / «В работе» grey with different icons; task type badges («Экзамен», «Контроль»,
+      «Практика»…) grey, each with its own icon.
+- [ ] S → «Календарь»: the same colours in the grid, the dots, the day list and the legend (five entries); a deadline
+      on the third day from today is yellow up to 23:59 of that day.
+- [ ] T → INF210 → «Журнал оценок»: «Ждёт оценки» blue (a link to grading), «Просрочено» red with ⚠, a late grade
+      with a grey alarm clock; the same course in T's «Календарь» (legend: three entries, «Все сдали» blue).
+- [ ] T → an assignment's «Оценки»: rows say «Не сдано» / «Ждёт оценки» / «Оценено»; no separate «С опозданием»
+      badge (the clock is inside); «Макс. балл» and «После срока…» are grey.
+- [ ] T → the course's «Задания»: «Оценки», «Изменить», «Закрыть» / «Открыть снова» are neutral buttons; «сдали N
+      из M» grey, blue when everybody handed in.
+- [ ] Dashboard: «Просрочено» (S) red when > 0, grey at 0; «Работ на проверку» (T) blue when > 0, grey at 0.
+- [ ] A task whose deadline passed before S enrolled: «Срок истёк до записи на курс»; the tooltip says whether it can
+      still be handed in.
+
+### Texts
+
+- [ ] No «дедлайн» in the interface except the sample questions to the AI; «Email» everywhere (profile, dean's
+      office users table); a task without a deadline says «Без срока».
+- [ ] S's menu: «Мои задачи». D's menu: «Журнал», the tooltip «Журнал действий»; in the burger menu «Журнал действий».
+
+### Layout and components
+
+- [ ] 1024 px wide (DevTools): the menu of S, T and D on one line, no label on two lines; 1280 px the same.
+- [ ] 375 px: the bell's panel fits the screen; «Журнал оценок» shows the narrow «Студент» column with the full name
+      in the tooltip; «Журнал действий» and «Силлабусы» show cards (from 640 px the tables).
+- [ ] Course, document and invite pages that fail («Курс не найден», «Нет доступа к документу») and the 403 page
+      look alike: icon in a circle, title, text, a button.
+- [ ] Dialogs (grading, editing an assignment, confirmations): the title is the size of a card title.
+- [ ] The course tabs and the calendar's day card load with grey skeleton rows, not a spinner.
+
+### Keyboard and console
+
+- [ ] Tab through the dashboard, a course page and the document page: every button and link shows a solid blue ring
+      with a small gap, clearly visible in both themes; the delete-conversation icon in «ИИ-ассистент» becomes fully
+      visible on focus.
+- [ ] DevTools → Console on each page above (as S, T and D): no errors, no React warnings.

@@ -1,5 +1,41 @@
 # Changelog
 
+## UI/UX: единая дизайн-система
+
+Frontend only (branch `feature/ui-polish`): no backend, API, routing or permission changes, no new dependencies, the
+palette unchanged. Manual checks: [docs/sprint6-manual-test-checklist.md](docs/sprint6-manual-test-checklist.md),
+section «UI/UX».
+
+- **Tokens** (`index.css`). Five task-state colours as aliases of the palette, so the dark theme needs nothing new:
+  `status-overdue` red, `status-soon` yellow, `status-submitted` blue, `status-graded` green, `status-upcoming` grey
+  (each with `-soft` and `-fg`). Type steps `text-title-mobile` 24, `text-card-title` 16, `text-control` 14,
+  `text-caption` 12, `text-micro` 11 (used in the files that changed anyway); `radius-chip` 6 px.
+- **One look per state** (`utils/status.js`, `StatusBadge`, `TaskStateBadge`). «Мои задачи», the dashboard, the
+  calendar, the gradebook, the grading page and the AI chat show the same state the same way: handed in («Сдано»,
+  for the teacher «Ждёт оценки») blue, graded green, overdue red, soon yellow (hourglass), not handed in yet grey
+  («Не начато» / «В работе» differ by icon). A late hand-in keeps its colour and gets the alarm clock. One «скоро»
+  rule: due within 3 calendar days (the calendar used 72 hours). Task types («Экзамен», «Контроль», «Практика»…) are
+  neutral badges with their own icons; buttons and rule badges no longer use the state colours.
+- **Texts.** «Срок прошёл до записи» → «Срок истёк до записи на курс», with a tooltip that depends on whether the
+  assignment still takes late work. «Дедлайн» → «срок сдачи» (it stays in the sample questions to the AI); «Email»
+  everywhere; «Без срока»; the student's menu item «Мои задачи» like the page; the dean's office «Журнал» has the
+  tooltip «Журнал действий». The grading page speaks the teacher's words («Не сдано», «Ждёт оценки»). The
+  CALENDAR_LINK_INVALID and NOT_A_SYLLABUS errors have Russian text.
+- **Components.** `PageContainer` (four widths, two paddings) on every page; `PageMessage` for «не найдено» / «нет
+  доступа» / 403; `CourseCode`; `SkeletonList` for the course tabs and the calendar; `Button` variant
+  `danger-outline`; hand-made buttons and badges moved to `Button` / `Badge` / `badgeClass`. Headings in two levels
+  (page section 20 px, card and dialog 16 px; dialogs were 18 px); page titles 24 / 28 px; radii from the tokens.
+- **Accessibility.** The shared keyboard focus ring was a 35 % tint (1.6:1 against white): now a solid 2 px primary
+  ring with a 2 px gap (4.8:1, 6.3:1 in the dark theme) in Button and the 30 places that copied it. The
+  delete-conversation icon becomes fully visible on keyboard focus too.
+- **375 px.** The notifications panel spans the screen under the header (it started 80 px off the left edge); the
+  gradebook's pinned «Студент» column is 9rem below sm; the audit log and the syllabi list are cards below sm
+  (DocumentVaultPage and AdminPage keep their tables). **1024 px:** nav links are px-2 from lg, px-3 from xl and
+  never wrap, so the dean's office menu (seven items, «ИИ-ассистент» wrapped) fits on one line (measured in headless
+  Chrome).
+- **Tests.** `status.test.js` (states, labels, the calendar-day «скоро» rule); `calendar.test.js` updated for
+  `submitted` / `graded` and calendar days.
+
 ## Sprint 6 — demo seed and documentation
 
 - **Demo seed.** `DemoDataSeeder`, only with `app.demo.seed=true` (`DEMO_SEED`, default false; in
