@@ -32,7 +32,7 @@ const TASK_STATE_LABELS = {
   LATE: 'Сдано с опозданием',
   GRADED: 'Оценено',
   COMPLETED: 'Выполнено',
-  BEFORE_ENROLLMENT: 'Срок прошёл до записи',
+  BEFORE_ENROLLMENT: 'Срок истёк до записи на курс',
   CLOSED: 'Задание закрыто',
 }
 
@@ -505,7 +505,7 @@ function TaskCard({ task, active }) {
       data-task={task.number}
       tabIndex={-1}
       className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 outline-none transition focus-visible:ring-2 focus-visible:ring-primary ${
-        active ? 'border-primary bg-primary-soft' : overdue ? 'border-danger/40 bg-surface' : 'border-line bg-surface'
+        active ? 'border-primary bg-primary-soft' : overdue ? 'border-status-overdue/40 bg-surface' : 'border-line bg-surface'
       }`}
     >
       <span className="mt-0.5 inline-flex h-5 shrink-0 items-center justify-center rounded-md bg-success-soft px-1.5 text-[11px] font-bold text-success-fg">
@@ -514,7 +514,7 @@ function TaskCard({ task, active }) {
       <span className="min-w-0 flex-1">
         <span className="block break-words text-xs font-semibold text-fg">{task.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-fg-muted">
-          <span className={`font-medium ${overdue ? 'text-danger-fg' : 'text-fg-secondary'}`}>
+          <span className={`font-medium ${overdue ? 'text-status-overdue-fg' : 'text-fg-secondary'}`}>
             {TASK_STATE_LABELS[task.state] ?? task.state}
           </span>
           {task.courseTitle && (

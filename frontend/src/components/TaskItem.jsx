@@ -17,15 +17,15 @@ import FileName from './FileName'
  * buttons next to it; {@code extra} is rendered under the tags (submissions). An assignment the AI found in a
  * document has the tag "Найдено ИИ". A closed assignment - or a student's
  * task of one - is marked "Закрыто" (with nothing handed in: the chip "Задание закрыто", never overdue; likewise
- * "Срок прошёл до записи" for a deadline that passed before the student enrolled). A student's overdue task (nothing
+ * «Срок истёк до записи на курс» for a deadline that passed before the student enrolled). A student's overdue task (nothing
  * handed in, deadline passed, assignment open) is highlighted
  * with a red edge and the "Просрочено" tag (icon + text, never the color alone); graded work shows the score
  * "8 / 10" and the teacher's feedback, expandable.
  */
-/** Tooltip of "Срок прошёл до записи": whether work is still accepted. */
+/** Tooltip of «Срок истёк до записи на курс»: not overdue, and whether work is still accepted (allow_late). */
 const beforeEnrollmentHint = (task) => (task.allowLate
-  ? 'Срок прошёл до вашей записи на курс. Сдать работу ещё можно — она будет отмечена «с опозданием».'
-  : 'Срок прошёл до вашей записи на курс; задание не принимает работы после срока.')
+  ? 'Срок сдачи прошёл раньше, чем вы записались на курс. Это не считается просрочкой. Сдать можно — работа будет отмечена «с опозданием».'
+  : 'Срок сдачи прошёл раньше, чем вы записались на курс. Это не считается просрочкой. Задание не принимает работы после срока.')
 
 /**
  * {@code headerAction}: a student's own task card puts its main action ("Сдать" / "Сдать заново") on one row with the
@@ -70,7 +70,7 @@ export default function TaskItem({ task, onStatusChange, onDelete, actions = nul
         <Badge tone="neutral" icon={BookOpen} title={task.courseTitle}>{task.courseCode || task.courseTitle}</Badge>
       )}
       {graded && (
-        <Badge tone="success" icon={Award} size="md" className="tabular-nums" title="Оценка преподавателя">
+        <Badge tone="status-graded" icon={Award} size="md" className="tabular-nums" title="Оценка преподавателя">
           {Number(task.score)}{task.maxScore != null && ` / ${task.maxScore}`}
         </Badge>
       )}
@@ -78,7 +78,7 @@ export default function TaskItem({ task, onStatusChange, onDelete, actions = nul
         <Link
           to={`/documents/${documentId}`}
           state={{ from: location.pathname }}
-          className="inline-flex min-w-0 items-center gap-1 rounded-sm text-[11px] font-medium text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex min-w-0 items-center gap-1 rounded-sm text-micro font-medium text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
           <FileName name={documentName} max={32} className="max-w-56 truncate" />
@@ -117,7 +117,7 @@ export default function TaskItem({ task, onStatusChange, onDelete, actions = nul
         </select>
       </label>
       {/* "Сдано" and "Оценено" come from the system; these two are the student's own note. */}
-      <span id={hintId} className="text-[11px] text-fg-muted">
+      <span id={hintId} className="text-micro text-fg-muted">
         отмечаете сами; «Сдано» и «Оценено» поставит система
       </span>
     </div>
@@ -133,7 +133,7 @@ export default function TaskItem({ task, onStatusChange, onDelete, actions = nul
 
   if (headerAction) {
     return (
-      <li className={`rounded-card border bg-surface p-3.5 sm:p-4 ${overdue ? 'border-danger/50 border-l-4 border-l-danger' : 'border-line'}`}>
+      <li className={`rounded-card border bg-surface p-3.5 sm:p-4 ${overdue ? 'border-status-overdue/50 border-l-4 border-l-status-overdue' : 'border-line'}`}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           {statusControl}
           <div className="ml-auto">{headerAction}</div>
@@ -149,7 +149,7 @@ export default function TaskItem({ task, onStatusChange, onDelete, actions = nul
 
   return (
     // Laid out by the card's own width (container query): side by side only when the card is wide enough.
-    <li className={`@container rounded-card border bg-surface p-3.5 sm:p-4 ${overdue ? 'border-danger/50 border-l-4 border-l-danger' : 'border-line'}`}>
+    <li className={`@container rounded-card border bg-surface p-3.5 sm:p-4 ${overdue ? 'border-status-overdue/50 border-l-4 border-l-status-overdue' : 'border-line'}`}>
       <div className="flex flex-col gap-3 @lg:flex-row @lg:items-start">
       <div className="min-w-0 flex-1">
         <p className={`text-sm font-semibold ${completed ? 'text-fg-muted line-through' : 'text-fg'}`}>

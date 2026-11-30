@@ -1,5 +1,6 @@
-import { AlarmClock, AlertTriangle, CalendarClock, CalendarOff, ClipboardList, FlaskConical, FolderKanban, GraduationCap, ListChecks, PenLine, Users } from 'lucide-react'
+import { AlertTriangle, CalendarClock, CalendarOff, ClipboardList, FlaskConical, FolderKanban, GraduationCap, Hourglass, ListChecks, PenLine, Users } from 'lucide-react'
 import { formatDateTime } from './dates'
+import { SOON_DAYS, calendarDaysUntil } from './status'
 // Tasks carry no type of their own; the label is guessed from the words the AI used in the title and description.
 // Each type has a badge tone and an icon (see Badge).
 const TASK_TYPES = [
@@ -27,12 +28,13 @@ export const isPastDeadline = (deadline, now = Date.now()) => Boolean(deadline) 
 /** The student is done with it: handed in, graded, or (legacy) completed. No "overdue", not upcoming. */
 export const isTaskFinished = (status) => status === 'SUBMITTED' || status === 'GRADED' || status === 'COMPLETED'
 
-// Badge tone and icon per deadline state: the icon tells overdue from soon without the color.
+// Badge tone and icon per deadline state (the shared states of utils/status.js): the icon tells overdue from soon
+// without the colour. The alarm clock is kept for a late hand-in, so «скоро» has the hourglass.
 const TONES = {
-  overdue: { tone: 'danger', icon: AlertTriangle },
-  soon: { tone: 'warning', icon: AlarmClock },
-  later: { tone: 'neutral', icon: CalendarClock },
-  none: { tone: 'neutral', icon: CalendarOff },
+  overdue: { tone: 'status-overdue', icon: AlertTriangle },
+  soon: { tone: 'status-soon', icon: Hourglass },
+  later: { tone: 'status-upcoming', icon: CalendarClock },
+  none: { tone: 'status-upcoming', icon: CalendarOff },
 }
 
 /** "1 день", "2 дня", "5 дней": the Russian plural of {@code n}. */
@@ -61,14 +63,6 @@ export function deadlineExcuse(task) {
 export const isOverdue = (task, now = Date.now()) =>
   !isTaskFinished(task.status) && !deadlineExcuse(task) && isPastDeadline(task.deadline, now)
 
-// Calendar days from the day of {@code now} to the day of {@code date}, both as local wall-clock days.
-const calendarDaysBetween = (now, date) => {
-  const start = new Date(now)
-  start.setHours(0, 0, 0, 0)
-  const end = new Date(date)
-  end.setHours(0, 0, 0, 0)
-  return Math.round((end.getTime() - start.getTime()) / DAY_MS)
-}
 
 /**
  * Deadline tag with a relative hint: "Просрочено на 1 день" / "на 3 ч" (unless finished, see isTaskFinished),
@@ -90,11 +84,11 @@ export function getDeadlineInfo(deadline, status, now = Date.now(), excused = fa
     const late = days >= 1 ? plural(days, 'день', 'дня', 'дней') : `${Math.max(1, Math.floor(-diff / HOUR_MS))} ч`
     return { label: `Просрочено на ${late} · ${formatted}`, ...TONES.overdue }
   }
-  const days = calendarDaysBetween(now, date)
+  const days = calendarDaysUntil(date, now)
   if (days === 0) return { label: `Сегодня до ${time}`, ...TONES.soon }
   if (days === 1) return { label: `Завтра до ${time}`, ...TONES.soon }
   if (days <= 7) {
-    return { label: `Через ${plural(days, 'день', 'дня', 'дней')} · ${formatted}`, ...(days <= 3 ? TONES.soon : TONES.later) }
+    return { label: `Через ${plural(days, 'день', 'дня', 'дней')} · ${formatted}`, ...(days <= SOON_DAYS ? TONES.soon : TONES.later) }
   }
   return { label: formatted, ...TONES.later }
 }

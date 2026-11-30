@@ -19,9 +19,9 @@ const SHOWN_STEP = 20
 
 // The numbers above the list; each one applies its filter (on the dashboard: opens "Мои задачи" with it).
 const SUMMARY = [
-  { key: 'toDo', filter: 'TO_DO', label: 'К сдаче', icon: Send, tone: 'text-primary-fg' },
-  { key: 'overdue', filter: 'OVERDUE', label: 'Просрочено', icon: AlertTriangle, tone: 'text-danger-fg' },
-  { key: 'graded', filter: 'GRADED', label: 'Оценено', icon: Award, tone: 'text-success-fg' },
+  { key: 'toDo', filter: 'TO_DO', label: 'К сдаче', icon: Send, tone: 'text-status-upcoming-fg' },
+  { key: 'overdue', filter: 'OVERDUE', label: 'Просрочено', icon: AlertTriangle, tone: 'text-status-overdue-fg' },
+  { key: 'graded', filter: 'GRADED', label: 'Оценено', icon: Award, tone: 'text-status-graded-fg' },
 ]
 
 const matches = (task, term) => !term || [task.title, task.description, task.courseTitle, task.courseCode, task.documentName]
@@ -174,7 +174,7 @@ export default function MyTasks({ preview = false, filter: filterProp, onFilterC
     const content = (
       <>
         <item.icon className={`h-3.5 w-3.5 ${item.tone}`} aria-hidden="true" />
-        {item.label}: <span className={`tabular-nums ${item.key === 'overdue' && summary.overdue > 0 ? 'font-semibold text-danger-fg' : 'text-fg'}`}>{summary[item.key]}</span>
+        {item.label}: <span className={`tabular-nums ${item.key === 'overdue' && summary.overdue > 0 ? 'font-semibold text-status-overdue-fg' : 'text-fg'}`}>{summary[item.key]}</span>
       </>
     )
     const className = `inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium transition hover:bg-page-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
