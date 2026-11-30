@@ -115,7 +115,7 @@ export default function CoursePage() {
                   {role === ROLE_ADMIN && <span className="text-xs tabular-nums text-fg-muted">Курс № {course.id}</span>}
                   {details.enrolled && <Badge tone="success" icon={Check}>Вы записаны</Badge>}
                 </div>
-                <h1 className="mt-2 break-words text-[1.5rem] leading-8 font-semibold text-fg sm:text-title">{course.title}</h1>
+                <h1 className="mt-2 break-words text-title-mobile text-fg sm:text-title">{course.title}</h1>
                 {course.description && <p className="mt-2 max-w-reading whitespace-pre-wrap text-body text-fg-secondary">{course.description}</p>}
                 <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-small text-fg-muted">
                   <span className="flex items-center gap-1.5"><UserRound className="h-3.5 w-3.5" aria-hidden="true" /> Преподаватель: {course.teacherFullName || course.teacherEmail || 'не назначен'}</span>

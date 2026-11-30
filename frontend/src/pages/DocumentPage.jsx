@@ -232,7 +232,7 @@ function DocumentHeader({ doc, busy, onDownload, onDelete, onUpdated }) {
         <FormatIcon className="h-6 w-6" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <h1 className="break-words text-[1.375rem] leading-8 font-semibold text-fg sm:text-title">{doc.originalFileName}</h1>
+        <h1 className="break-words text-title-mobile text-fg sm:text-title">{doc.originalFileName}</h1>
         <p className="mt-1 text-sm tabular-nums text-fg-muted">
           {formatSize(doc.fileSize)} · {formatDateTime(doc.uploadedAt)} · {doc.ownerFullName || doc.ownerEmail}
           {doc.isOwner && <span className="text-primary-fg"> (вы)</span>}

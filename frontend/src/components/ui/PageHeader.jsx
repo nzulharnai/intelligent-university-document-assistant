@@ -1,5 +1,5 @@
 /**
- * Page title block: an optional icon tile, the h1 (28/34 semibold from sm up), a subtitle and actions on the right
+ * Page title block: an optional icon tile, the h1 (24/32 below sm, 28/34 semibold from sm up), a subtitle and actions on the right
  * (they wrap under the title on narrow screens). {@code children} goes under the subtitle (badges, meta line).
  */
 export default function PageHeader({ icon: Icon, title, subtitle, actions, children, className = '' }) {
@@ -12,7 +12,7 @@ export default function PageHeader({ icon: Icon, title, subtitle, actions, child
           </span>
         )}
         <div className="min-w-0">
-          <h1 className="break-words text-[1.5rem] leading-8 font-semibold text-fg sm:text-title">{title}</h1>
+          <h1 className="break-words text-title-mobile text-fg sm:text-title">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-fg-muted">{subtitle}</p>}
           {children}
         </div>

@@ -52,7 +52,7 @@ export default function Dashboard() {
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
             <div>
               <Badge tone="primary" size="md" icon={ShieldCheck}>Защищённая рабочая среда</Badge>
-              <h1 className="mt-3 text-[1.5rem] leading-8 font-semibold text-fg sm:text-title">Добро пожаловать в UniDocs Assistant</h1>
+              <h1 className="mt-3 text-title-mobile text-fg sm:text-title">Добро пожаловать в UniDocs Assistant</h1>
               <p className="mt-2 max-w-2xl text-body text-fg-secondary">
                 {isStudent
                   ? 'Материалы ваших курсов, дедлайны и ИИ-ассистент, который отвечает только по документам курсов, на которые вы записаны.'
