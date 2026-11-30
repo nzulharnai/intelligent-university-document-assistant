@@ -59,6 +59,21 @@ export const BADGE_TONES = {
   warning: 'bg-warning-soft text-warning-fg',
   danger: 'bg-danger-soft text-danger-fg',
   neutral: 'bg-neutral-soft text-neutral-fg',
+  // Task and deadline states (utils/status.js): use these, not the general tones, for anything with a status.
+  'status-overdue': 'bg-status-overdue-soft text-status-overdue-fg',
+  'status-soon': 'bg-status-soon-soft text-status-soon-fg',
+  'status-submitted': 'bg-status-submitted-soft text-status-submitted-fg',
+  'status-graded': 'bg-status-graded-soft text-status-graded-fg',
+  'status-upcoming': 'bg-status-upcoming-soft text-status-upcoming-fg',
+}
+
+/** Solid colour of each state: legend and calendar dots, the left edge of an overdue card. */
+export const STATUS_DOT = {
+  overdue: 'bg-status-overdue',
+  soon: 'bg-status-soon',
+  submitted: 'bg-status-submitted',
+  graded: 'bg-status-graded',
+  upcoming: 'bg-status-upcoming',
 }
 
 export const BADGE_SIZES = {
