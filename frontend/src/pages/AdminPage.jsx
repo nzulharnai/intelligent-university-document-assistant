@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { BadgeCheck, BookOpen, CircleAlert, ClipboardList, FileStack, GraduationCap, HardDrive, Loader2, ScrollText, Save, Search, ShieldCheck, Trash2, Users } from 'lucide-react'
+import EmptyState from '../components/ui/EmptyState'
 import { Link } from 'react-router-dom'
 import api, { getErrorMessage } from '../api/axios'
 import { useToast } from '../context/ToastContext'
@@ -454,7 +455,7 @@ function AdminCourses() {
       ) : page === null ? (
         <div role="status" className="flex items-center justify-center gap-2 py-10 text-sm text-fg-muted"><Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" /> Загрузка курсов…</div>
       ) : page.content.length === 0 ? (
-        <p className="py-10 text-center text-sm text-fg-muted">Курсов пока нет</p>
+        <div className="p-4"><EmptyState compact icon={BookOpen} title="Курсов пока нет" /></div>
       ) : (
         <>
           {/* No overflow-x wrapper: the teacher picker's dropdown must not be clipped. */}

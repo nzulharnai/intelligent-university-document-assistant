@@ -332,7 +332,7 @@ function HistoryPanel({ history, activeId, openingId, onOpen, onRemove, onNew })
                   onClick={() => onRemove(item)}
                   aria-label={`Удалить разговор «${item.title}»`}
                   title="Удалить разговор"
-                  className="mt-2 opacity-70 group-hover:opacity-100"
+                  className="mt-2 opacity-70 group-hover:opacity-100 focus-visible:opacity-100"
                 />
               </li>
             )

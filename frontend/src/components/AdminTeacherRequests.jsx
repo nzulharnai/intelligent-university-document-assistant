@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Check, Loader2, Presentation, X } from 'lucide-react'
+import EmptyState from './ui/EmptyState'
 import api, { getErrorMessage } from '../api/axios'
 import { useToast } from '../context/ToastContext'
 import { formatDateTime } from '../utils/dates'
@@ -81,7 +82,7 @@ export default function AdminTeacherRequests({ onDecided, refreshKey = 0 }) {
           <Loader2 className="h-4 w-4 animate-spin" /> Загрузка заявок…
         </div>
       ) : page.content.length === 0 ? (
-        <p className="px-5 py-8 text-center text-sm text-fg-muted">Новых заявок нет.</p>
+        <div className="p-4"><EmptyState compact icon={Presentation} title="Новых заявок нет" /></div>
       ) : (
         <ul className="divide-y divide-line-subtle">
           {page.content.map((request) => (
