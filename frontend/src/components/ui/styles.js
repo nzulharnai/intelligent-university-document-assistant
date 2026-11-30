@@ -2,8 +2,12 @@
 // themes without dark: variants. Components in this folder are built from them; markup that cannot use a component
 // (a <select> inside a label, a table) takes the string directly.
 
-/** Visible keyboard focus for buttons, links and other clickable elements. */
-export const focusRing = 'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring'
+/**
+ * Visible keyboard focus for buttons, links and other clickable elements: a solid 2 px ring in the primary colour with
+ * a 2 px gap (4.8:1 against white, 6.3:1 in the dark theme; WCAG 1.4.11 asks 3:1). The softer ring-ring tint (1.6:1)
+ * stays for text fields only, whose border turns primary on focus as well.
+ */
+export const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface'
 
 const BUTTON_VARIANTS = {
   primary: 'bg-primary text-on-primary shadow-soft hover:bg-primary-hover active:bg-primary-pressed',

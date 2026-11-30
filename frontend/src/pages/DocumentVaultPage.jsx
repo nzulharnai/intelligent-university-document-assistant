@@ -232,7 +232,7 @@ export default function DocumentVaultPage() {
   )
 }
 
-const actionClass = 'flex h-8 items-center gap-1.5 rounded-control border px-2.5 text-small font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring disabled:opacity-60'
+const actionClass = 'flex h-8 items-center gap-1.5 rounded-control border px-2.5 text-small font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60'
 
 // File format, AI type, personal data, OCR and course: one aligned row of badges (table and cards).
 function DocumentBadges({ doc, format }) {
@@ -253,7 +253,7 @@ function DocumentRow({ doc, busy, onDownload, onDelete, onUpdated }) {
   return (
     <tr className={tableRowClass}>
       <td className="max-w-[320px] px-4 py-3">
-        <Link to={`/documents/${doc.id}`} className="group flex max-w-full items-center gap-3 rounded-control focus:outline-none focus-visible:ring-4 focus-visible:ring-ring">
+        <Link to={`/documents/${doc.id}`} className="group flex max-w-full items-center gap-3 rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${format.tile}`}>
             <FormatIcon className="h-4 w-4" />
           </span>
@@ -306,14 +306,14 @@ function DocumentRow({ doc, busy, onDownload, onDelete, onUpdated }) {
   )
 }
 
-const iconActionClass = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-control border transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring disabled:opacity-60'
+const iconActionClass = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-control border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60'
 
 function DocumentCard({ doc, busy, onDownload, onDelete, onUpdated }) {
   const format = getFileFormat(doc)
   const FormatIcon = format.icon
   return (
     <li className="px-4 py-4">
-      <Link to={`/documents/${doc.id}`} className="group flex min-w-0 items-start gap-3 rounded-control focus:outline-none focus-visible:ring-4 focus-visible:ring-ring">
+      <Link to={`/documents/${doc.id}`} className="group flex min-w-0 items-start gap-3 rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${format.tile}`}>
           <FormatIcon className="h-4 w-4" />
         </span>

@@ -119,7 +119,7 @@ function CourseCard({ course, showNumber }) {
     <li>
       <Link
         to={`/courses/${course.id}`}
-        className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface p-5 pt-6 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring motion-reduce:hover:translate-y-0"
+        className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface p-5 pt-6 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:hover:translate-y-0"
       >
         <span className="absolute inset-x-0 top-0 h-1 bg-primary" aria-hidden="true" />
         <span className="flex items-center gap-2">

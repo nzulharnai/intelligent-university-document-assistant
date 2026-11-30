@@ -212,7 +212,7 @@ export default function AuditPage() {
                       role="radio"
                       aria-checked={filters.period === option.value}
                       onClick={() => change({ period: option.value })}
-                      className={`rounded-full px-3 py-1.5 text-small font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring ${
+                      className={`rounded-full px-3 py-1.5 text-small font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
                         filters.period === option.value ? 'bg-primary text-on-primary' : 'bg-page-alt text-fg hover:bg-primary-soft'
                       }`}
                     >

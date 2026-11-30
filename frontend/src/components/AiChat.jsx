@@ -238,7 +238,7 @@ function Chat({
           <button
             type="button"
             onClick={toLatest}
-            className="pointer-events-auto absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-primary-fg shadow-card transition hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+            className="pointer-events-auto absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-primary-fg shadow-card transition hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           >
             <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" /> К последнему сообщению
           </button>
@@ -322,7 +322,7 @@ function EmptyState({ blockedReason, suggestions, onPick, scopeHint }) {
               key={suggestion}
               type="button"
               onClick={() => onPick(suggestion)}
-              className="rounded-full border border-primary/30 bg-surface px-3 py-1.5 text-xs font-medium text-primary-fg transition hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+              className="rounded-full border border-primary/30 bg-surface px-3 py-1.5 text-xs font-medium text-primary-fg transition hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               {suggestion}
             </button>

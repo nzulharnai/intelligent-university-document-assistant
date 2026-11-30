@@ -93,7 +93,7 @@ export default function SyllabiPage() {
                 role="switch"
                 aria-checked={onlyIncomplete}
                 onClick={() => change(() => setOnlyIncomplete((value) => !value))}
-                className="inline-flex h-10 items-center gap-2 rounded-control text-sm font-medium text-fg focus:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+                className="inline-flex h-10 items-center gap-2 rounded-control text-sm font-medium text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               >
                 <span aria-hidden="true" className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition ${onlyIncomplete ? 'bg-primary' : 'bg-line'}`}>
                   <span className={`inline-block h-4 w-4 rounded-full bg-surface shadow transition ${onlyIncomplete ? 'translate-x-4' : 'translate-x-0.5'}`} />

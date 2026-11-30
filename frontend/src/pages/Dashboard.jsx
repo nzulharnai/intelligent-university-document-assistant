@@ -191,7 +191,7 @@ function MyCourses({ title, empty }) {
         <ul className="mt-4 space-y-2">
           {courses.content.map((course) => (
             <li key={course.id}>
-              <Link to={`/courses/${course.id}`} className="group flex items-center gap-3 rounded-control border border-line px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-page focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring">
+              <Link to={`/courses/${course.id}`} className="group flex items-center gap-3 rounded-control border border-line px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
                 {course.code && <span className="rounded-md bg-primary-soft px-1.5 py-0.5 text-xs font-bold tabular-nums text-primary-fg">{course.code}</span>}
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg">{course.title}</span>
                 <ArrowRight className="h-4 w-4 shrink-0 text-fg-muted transition-transform group-hover:translate-x-1 group-hover:text-primary" aria-hidden="true" />
@@ -210,7 +210,7 @@ function AskAssistantCard({ role }) {
   return (
     <Link
       to="/assistant"
-      className="group block rounded-card border border-primary/30 bg-gradient-to-br from-primary-soft via-surface to-accent-soft p-5 shadow-card transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring sm:p-6"
+      className="group block rounded-card border border-primary/30 bg-gradient-to-br from-primary-soft via-surface to-accent-soft p-5 shadow-card transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:p-6"
     >
       <span className="flex items-start gap-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-primary text-on-primary shadow-soft">
@@ -397,7 +397,7 @@ function StatusCard({ icon: Icon, iconClass, label, value, description, to }) {
   return (
     <Link
       to={to}
-      className="group block rounded-card border border-line bg-surface p-5 shadow-soft transition hover:border-primary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+      className="group block rounded-card border border-line bg-surface p-5 shadow-soft transition hover:border-primary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
     >
       <span className={`flex h-10 w-10 items-center justify-center rounded-control ${iconClass}`}>
         <Icon className="h-5 w-5" aria-hidden="true" />
@@ -413,7 +413,7 @@ function QuickAction({ to, icon: Icon, title, description }) {
   return (
     <Link
       to={to}
-      className="group flex items-start gap-3 rounded-card border border-line bg-surface p-4 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring motion-reduce:hover:translate-y-0"
+      className="group flex items-start gap-3 rounded-card border border-line bg-surface p-4 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:hover:translate-y-0"
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
         <Icon className="h-4.5 w-4.5" aria-hidden="true" />

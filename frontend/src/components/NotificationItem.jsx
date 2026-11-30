@@ -23,7 +23,7 @@ export default function NotificationItem({ notification, onOpen, compact = false
     <button
       type="button"
       onClick={() => onOpen(notification)}
-      className={`flex w-full items-start gap-3 rounded-control px-3 py-2.5 text-left transition-colors hover:bg-page-alt focus:outline-none focus-visible:ring-4 focus-visible:ring-ring ${unread ? 'bg-primary-soft/40' : ''}`}
+      className={`flex w-full items-start gap-3 rounded-control px-3 py-2.5 text-left transition-colors hover:bg-page-alt focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${unread ? 'bg-primary-soft/40' : ''}`}
     >
       <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${unread ? 'bg-primary-soft text-primary' : 'bg-page-alt text-fg-muted'}`}>
         <Icon className="h-4 w-4" aria-hidden="true" />

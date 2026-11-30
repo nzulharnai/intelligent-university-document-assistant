@@ -66,7 +66,7 @@ export default function ScrollButtons() {
   if (!state.long || (!state.up && !state.down)) return null
 
   const go = (top) => window.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' })
-  const buttonClass = 'flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-fg-secondary shadow-card transition hover:border-primary/40 hover:text-primary-fg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring motion-reduce:transition-none'
+  const buttonClass = 'flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-fg-secondary shadow-card transition hover:border-primary/40 hover:text-primary-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none'
 
   return (
     <div

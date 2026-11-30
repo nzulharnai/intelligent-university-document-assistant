@@ -115,7 +115,7 @@ export default function AssignmentEditDialog({ assignment, onClose, onSaved }) {
                 {maxScoreError || 'От 1 до 1000; пусто — задание без баллов.'}
               </p>
             </div>
-            <label className="flex cursor-pointer items-start gap-2.5 self-start rounded-control border border-line-strong bg-surface px-3 py-2.5 text-sm text-fg sm:mt-7 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring">
+            <label className="flex cursor-pointer items-start gap-2.5 self-start rounded-control border border-line-strong bg-surface px-3 py-2.5 text-sm text-fg sm:mt-7 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
               <input
                 type="checkbox"
                 checked={form.allowLate}

@@ -303,7 +303,7 @@ export default function AdminPage() {
                                 type="button"
                                 onClick={() => handleSave(item)}
                                 disabled={!changed || saving}
-                                className="inline-flex h-8 items-center gap-1.5 rounded-control bg-primary px-3 text-small font-semibold text-on-primary shadow-soft transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-page-alt disabled:text-fg-muted disabled:shadow-none"
+                                className="inline-flex h-8 items-center gap-1.5 rounded-control bg-primary px-3 text-small font-semibold text-on-primary shadow-soft transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:bg-page-alt disabled:text-fg-muted disabled:shadow-none"
                               >
                                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                                 Сохранить
@@ -313,7 +313,7 @@ export default function AdminPage() {
                                 onClick={() => setDeleteTarget(item)}
                                 disabled={isSelf || saving}
                                 title={isSelf ? 'Нельзя удалить собственный аккаунт' : 'Удалить пользователя'}
-                                className="inline-flex h-8 items-center gap-1.5 rounded-control border border-danger/40 px-3 text-small font-semibold text-danger-fg transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring disabled:cursor-not-allowed disabled:border-line disabled:text-fg-muted disabled:hover:bg-transparent"
+                                className="inline-flex h-8 items-center gap-1.5 rounded-control border border-danger/40 px-3 text-small font-semibold text-danger-fg transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:border-line disabled:text-fg-muted disabled:hover:bg-transparent"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                                 Удалить

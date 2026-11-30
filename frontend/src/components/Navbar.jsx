@@ -110,7 +110,7 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           to="/dashboard"
-          className="flex shrink-0 items-center gap-2.5 rounded-control focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+          className="flex shrink-0 items-center gap-2.5 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           aria-label="UniDocs Assistant"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-on-primary">
@@ -219,7 +219,7 @@ function NotificationBell() {
         aria-controls={panelId}
         aria-label={unread > 0 ? `Уведомления: ${unread} непрочитанных` : 'Уведомления'}
         title="Уведомления"
-        className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg-secondary transition hover:bg-page-alt hover:text-fg focus:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+        className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg-secondary transition hover:bg-page-alt hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
       >
         <Bell className="h-5 w-5" aria-hidden="true" />
         {unread > 0 && (
@@ -262,7 +262,7 @@ function NotificationBell() {
             )}
           </div>
           <div className="border-t border-line-subtle p-2">
-            <Link to="/notifications" className="block rounded-control px-3 py-2 text-center text-sm font-medium text-primary-fg hover:bg-page-alt focus:outline-none focus-visible:ring-4 focus-visible:ring-ring">
+            <Link to="/notifications" className="block rounded-control px-3 py-2 text-center text-sm font-medium text-primary-fg hover:bg-page-alt focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
               Все уведомления
             </Link>
           </div>
@@ -287,7 +287,7 @@ function BurgerMenu({ items, navLinkClass }) {
         aria-controls={panelId}
         aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
         title={open ? 'Закрыть меню' : 'Меню'}
-        className="flex h-10 w-10 items-center justify-center rounded-control text-fg-secondary transition-colors hover:bg-page-alt hover:text-fg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+        className="flex h-10 w-10 items-center justify-center rounded-control text-fg-secondary transition-colors hover:bg-page-alt hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
@@ -331,7 +331,7 @@ function UserMenu({ user, role, onLogout }) {
     .map((part) => part[0]?.toUpperCase())
     .join('')
 
-  const itemClass = 'flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-left text-sm font-medium transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-ring'
+  const itemClass = 'flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-left text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface'
 
   return (
     <div ref={rootRef} onBlur={onBlur} className="relative">
@@ -343,7 +343,7 @@ function UserMenu({ user, role, onLogout }) {
         aria-controls={panelId}
         aria-label={`Профиль: ${user.fullName || user.email}${roleLabel ? `, ${roleLabel}` : ''}`}
         title={user.fullName || user.email}
-        className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-fg ring-2 ring-surface transition hover:ring-line-strong focus:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+        className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-fg ring-2 ring-surface transition hover:ring-line-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
       >
         {initials}
         <span className={`absolute -bottom-0.5 -right-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full ${badgeStyle} !ring-2 !ring-surface`}>

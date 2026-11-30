@@ -129,7 +129,7 @@ export default function ProfileDialog({ onClose }) {
             </p>
           </div>
           {user?.email && <p className="text-small text-fg-muted">E-mail: {user.email} (не меняется)</p>}
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-control border border-line-strong bg-surface px-3 py-2.5 text-sm text-fg has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-control border border-line-strong bg-surface px-3 py-2.5 text-sm text-fg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
             <input
               type="checkbox"
               checked={emailNotifications}
