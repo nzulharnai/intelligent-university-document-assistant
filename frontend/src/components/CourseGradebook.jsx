@@ -158,7 +158,7 @@ export default function CourseGradebook({ courseId, courseCode, active }) {
             <caption className="sr-only">Оценки студентов по заданиям курса</caption>
             <thead>
               <tr>
-                <th scope="col" className="sticky left-0 top-0 z-30 min-w-[14rem] border-b border-r border-line bg-page-alt px-3 py-2 text-left align-bottom font-semibold text-fg">
+                <th scope="col" className="sticky left-0 top-0 z-30 w-36 min-w-36 max-w-36 border-b border-r border-line bg-page-alt px-3 py-2 text-left align-bottom font-semibold text-fg sm:w-auto sm:min-w-[14rem] sm:max-w-none">
                   Студент
                 </th>
                 {assignments.map((assignment) => (
@@ -186,7 +186,7 @@ export default function CourseGradebook({ courseId, courseCode, active }) {
                 </tr>
               ) : students.map((student) => (
                 <tr key={student.id} className="group">
-                  <th scope="row" className="sticky left-0 z-10 border-b border-r border-line-subtle bg-surface px-3 py-2 text-left font-normal group-hover:bg-page-alt">
+                  <th scope="row" title={student.fullName ? `${student.fullName}, ${student.email}` : student.email} className="sticky left-0 z-10 max-w-36 border-b border-r border-line-subtle bg-surface px-3 py-2 text-left font-normal group-hover:bg-page-alt sm:max-w-none">
                     <span className="block truncate font-medium text-fg">{student.fullName || student.email}</span>
                     {student.fullName && <span className="block truncate text-xs text-fg-muted">{student.email}</span>}
                   </th>
@@ -206,7 +206,7 @@ export default function CourseGradebook({ courseId, courseCode, active }) {
             </tbody>
             <tfoot>
               <tr>
-                <th scope="row" className="sticky bottom-0 left-0 z-30 border-r border-t border-line bg-page-alt px-3 py-2 text-left font-semibold text-fg">
+                <th scope="row" className="sticky bottom-0 left-0 z-30 max-w-36 border-r border-t border-line bg-page-alt px-3 py-2 text-left font-semibold text-fg sm:max-w-none">
                   Средний балл
                 </th>
                 {assignments.map((assignment) => (

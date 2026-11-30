@@ -232,7 +232,9 @@ function NotificationBell() {
         <div
           ref={panelRef}
           id={panelId}
-          className="absolute right-0 top-full z-50 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface shadow-card"
+          /* Below sm the bell is not at the right edge (the avatar and the burger follow), so a panel anchored to it
+             would run off the left of a 375 px screen: there it spans the screen under the 64 px header instead. */
+          className="fixed inset-x-4 top-16 z-50 mt-2 rounded-card border border-line bg-surface shadow-card sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-[22rem] sm:max-w-[calc(100vw-2rem)]"
         >
           <div className="flex items-center justify-between gap-2 border-b border-line-subtle px-4 py-3">
             <p className="text-sm font-semibold text-fg">Уведомления</p>
