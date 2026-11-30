@@ -180,7 +180,7 @@ public class AuditJournalService {
                             AuditActions.label(entry.getAction()), entry.getAction(),
                             AuditActions.target(entry.getTargetType(), entry.getTargetId()),
                             entry.getCourseId() == null ? null : String.valueOf(entry.getCourseId()),
-                            titles.get(entry.getCourseId()), entry.getIp(), entry.getDetails(), entry.getHash()));
+                            courseTitle(titles, entry), entry.getIp(), entry.getDetails(), entry.getHash()));
                 }
                 if (batch.isLast()) {
                     break;
@@ -234,11 +234,16 @@ public class AuditJournalService {
                 (a, b) -> a));
     }
 
+    /** Null for an entry without a course or with a deleted one; {@code titles} may be immutable (no get(null)). */
+    private static String courseTitle(Map<Long, String> titles, AuditLog entry) {
+        return entry.getCourseId() == null ? null : titles.get(entry.getCourseId());
+    }
+
     private static AuditEntryResponse toResponse(AuditLog entry, Map<Long, String> titles) {
         return new AuditEntryResponse(entry.getId(), entry.getCreatedAt(), entry.getActorEmail(), entry.getAction(),
                 AuditActions.label(entry.getAction()), entry.getTargetType(), entry.getTargetId(),
                 AuditActions.target(entry.getTargetType(), entry.getTargetId()), entry.getCourseId(),
-                titles.get(entry.getCourseId()), entry.getIp(), entry.getDetails());
+                courseTitle(titles, entry), entry.getIp(), entry.getDetails());
     }
 
     private void requireAdmin(String email, String attempt) {

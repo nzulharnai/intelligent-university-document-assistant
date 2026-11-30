@@ -206,6 +206,13 @@ class AuditChainPostgresTest {
         });
         assertThat(journal.list(DEAN, new AuditFilter(null, null, "TEACH", null, null), 0, 50).content())
                 .extracting(AuditEntryResponse::actorEmail).containsOnly("teacher@uni.kz");
+        // A page where no entry has a course (the login): once a 500 from Map.of().get(null).
+        assertThat(journal.list(DEAN, new AuditFilter(null, null, "t@uni.kz", null, null), 0, 50).content())
+                .singleElement().satisfies(entry -> {
+                    assertThat(entry.action()).isEqualTo(AuditService.LOGIN_SUCCESS);
+                    assertThat(entry.courseTitle()).isNull();
+                    assertThat(entry.ip()).isEqualTo("10.0.0.1");
+                });
         assertThat(journal.list(DEAN, new AuditFilter(null, null, null, null, 3L), 0, 50).totalElements())
                 .isEqualTo(2);
         assertThat(journal.list(DEAN, new AuditFilter(null, null, null, null, null), 0, 50).content())
