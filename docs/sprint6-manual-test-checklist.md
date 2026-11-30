@@ -3,6 +3,39 @@
 Demo accounts from `scripts/demo-users.sql` (README «Демо-данные»): **T** `teacher@demo.kz` teaches INF210, CSS305 and
 MAT101; **S** `student@demo.kz` is enrolled in INF210; **D** is the ADMIN (dean's office) account.
 
+## US-18 Журнал оценок курса
+
+Automated coverage: `GradebookPostgresTest` (every cell state, totals, %, averages, the .xlsx read back with POI,
+`GRADEBOOK_EXPORTED`, 403 for another teacher and a student, an empty course) and `gradebook.test.js`. This list
+checks the browser and Excel.
+
+### Teacher (T)
+
+- [ ] INF210 → tab **«Журнал оценок»** (after «Задания»). One row per enrolled student, one column per assignment by
+      deadline (title, «до дд.мм.гггг чч:мм · из N»), then «Итого» and «%». The last row is «Средний балл».
+- [ ] Cells: a grade as a number; «Ждёт оценки» (yellow) for work handed in; «Просрочено» (red) — student@demo.kz
+      has one; «—» while there is still time. A late hand-in has the alarm-clock mark.
+- [ ] Narrow the window: the table scrolls sideways with the «Студент» column and the header pinned; with many
+      students it scrolls down with the header and «Средний балл» pinned.
+- [ ] Search «соколов» (and «SOKOLOV@»-style parts of the e-mail): only Дмитрий Соколов is left; nonsense gives «Нет
+      студентов по запросу …».
+- [ ] Click «Ждёт оценки»: the grading page of that assignment opens on «Ждут оценки» with that student's dialog
+      already open. Grade it, close the dialog, click «К журналу оценок»: the new grade, total, % and average are
+      there without reloading the page. Browser «Назад» shows them too.
+- [ ] «Скачать Excel»: the file is `INF210_оценки_<today>.xlsx` (Cyrillic name intact). In Excel: the title line with
+      code, course and export time; the header block and the ФИО column stay in place when scrolling; grades are
+      numbers (right-aligned, summable); empty grey and light-red cells; «Итого» is `=SUM(…)`; change a grade in
+      the file and «Итого», «%» and «Средний балл» follow.
+- [ ] CSS305 works the same. A new course without assignments: «В курсе пока нет заданий»; with assignments but
+      without students: «На курсе пока нет студентов»; «Скачать Excel» still gives a valid file.
+
+### Others
+
+- [ ] teacher2@demo.kz: INF210 is not available, and `GET /api/v1/courses/<INF210 id>/gradebook` (and `.xlsx`) answers
+      403. student@demo.kz: no «Журнал оценок» tab; the same URLs answer 403.
+- [ ] admin@demo.kz: the tab is there for every course. «Журнал действий» lists «Выгрузка журнала оценок» by
+      teacher@demo.kz with the course; the filter by that course finds it.
+
 ## US-17 Проверка полноты силлабуса
 
 Automated coverage: `SyllabusKeywordsTest` (the dictionary in Russian, Kazakh and English, and words that must not

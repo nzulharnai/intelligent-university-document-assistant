@@ -265,6 +265,23 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             + "FROM Task t JOIN t.user u WHERE t.id = :id")
     Optional<GradingRow> findGradingRowById(@Param("id") Long id);
 
+    /** US-18: one cell of the gradebook, as stored; GradebookService decides what it shows. */
+    record GradebookTaskRow(Long taskId, Long assignmentId, Long studentId, TaskStatus status,
+                            LocalDateTime submittedAt, boolean late, BigDecimal score,
+                            boolean deadlineBeforeEnrollment) {
+    }
+
+    /** US-18: the tasks of all the course's assignments of the students still enrolled in it, in one query. */
+    @Query("""
+            SELECT new com.university.docassistant.repository.TaskRepository$GradebookTaskRow(
+                t.id, a.id, t.user.id, t.status, t.submittedAt, t.late, t.score, t.deadlineBeforeEnrollment)
+            FROM Task t JOIN t.assignment a
+            WHERE a.course.id = :courseId
+              AND EXISTS (SELECT e.enrolledAt FROM Enrollment e WHERE e.course = a.course AND e.student = t.user)
+            ORDER BY t.id
+            """)
+    List<GradebookTaskRow> findGradebookCells(@Param("courseId") Long courseId);
+
     /**
      * Dashboard "Работ на проверку": handed-in work of the courses' assignments that is not graded yet, over the
      * students still enrolled (as the grading page counts them).

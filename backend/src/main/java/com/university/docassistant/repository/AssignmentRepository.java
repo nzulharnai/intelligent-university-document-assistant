@@ -38,6 +38,19 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
     @Query("SELECT a.weekNumber, COUNT(a) FROM Assignment a WHERE a.course.id = :courseId GROUP BY a.weekNumber")
     List<Object[]> countByWeek(@Param("courseId") Long courseId);
 
+    /** US-18: a column of the gradebook. */
+    record GradebookColumn(Long id, String title, LocalDateTime deadline, Integer maxScore, AssignmentStatus status) {
+    }
+
+    /** US-18: every assignment of the course (closed ones keep their grades), by deadline; those without one last. */
+    @Query("""
+            SELECT new com.university.docassistant.repository.AssignmentRepository$GradebookColumn(
+                a.id, a.title, a.deadline, a.maxScore, a.status)
+            FROM Assignment a WHERE a.course.id = :courseId
+            ORDER BY CASE WHEN a.deadline IS NULL THEN 1 ELSE 0 END, a.deadline, a.id
+            """)
+    List<GradebookColumn> findGradebookColumns(@Param("courseId") Long courseId);
+
     /** US-16: the highest week an assignment of the course is in; null when none has a week. */
     @Query("SELECT MAX(a.weekNumber) FROM Assignment a WHERE a.course.id = :courseId")
     Integer findMaxWeek(@Param("courseId") Long courseId);

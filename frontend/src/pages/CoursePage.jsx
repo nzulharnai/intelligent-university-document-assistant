@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, ClipboardList, Copy, FolderOpen, GraduationCap, RefreshCw, ShieldAlert, Sparkles, UserRound, Users } from 'lucide-react'
+import { ArrowLeft, Check, ClipboardList, Copy, FolderOpen, GraduationCap, RefreshCw, ShieldAlert, Sparkles, Table2, UserRound, Users } from 'lucide-react'
 import api, { describeError } from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -11,6 +11,7 @@ import ErrorState from '../components/ErrorState'
 import CourseChat from '../components/CourseChat'
 import CourseAssignments from '../components/CourseAssignments'
 import CourseDocuments from '../components/CourseDocuments'
+import CourseGradebook from '../components/CourseGradebook'
 import CourseStudents from '../components/CourseStudents'
 import CourseTabs, { tabPanelProps } from '../components/CourseTabs'
 import DocumentUpload from '../components/DocumentUpload'
@@ -19,8 +20,8 @@ import Button from '../components/ui/Button'
 import Skeleton, { SkeletonLines } from '../components/ui/Skeleton'
 
 /**
- * A course: its header, then the tabs "Материалы" (upload and documents by week), "Задания", "Студенты" (the course's
- * teacher and ADMIN) and "Вопрос ИИ". The tab is in the address (?tab=assignments), so links from the AI chat and
+ * A course: its header, then the tabs "Материалы" (upload and documents by week), "Задания", "Журнал оценок" and
+ * "Студенты" (both for the course's teacher and ADMIN) and "Вопрос ИИ". The tab is in the address (?tab=assignments), so links from the AI chat and
  * the grading page open it; the old /courses/{id}#assignments still opens "Задания".
  */
 export default function CoursePage() {
@@ -53,6 +54,7 @@ export default function CoursePage() {
   const tabs = [
     { id: 'materials', label: 'Материалы', icon: FolderOpen },
     { id: 'assignments', label: 'Задания', icon: ClipboardList },
+    ...(canManage ? [{ id: 'gradebook', label: 'Журнал оценок', icon: Table2 }] : []),
     ...(canManage ? [{ id: 'students', label: 'Студенты', icon: Users }] : []),
     { id: 'ai', label: 'Вопрос ИИ', icon: Sparkles },
   ]
@@ -142,6 +144,11 @@ export default function CoursePage() {
               <div {...tabPanelProps('assignments', activeTab)}>
                 <CourseAssignments courseId={course.id} canManage={canManage} version={docsVersion} />
               </div>
+              {canManage && (
+                <div {...tabPanelProps('gradebook', activeTab)}>
+                  <CourseGradebook courseId={course.id} courseCode={course.code} active={activeTab === 'gradebook'} />
+                </div>
+              )}
               {canManage && (
                 <div {...tabPanelProps('students', activeTab)}>
                   <CourseStudents courseId={course.id} onChange={() => loadDetails().catch(() => {})} />

@@ -93,6 +93,8 @@ public class AuditService {
     public static final String AI_QUESTION_ASKED = "AI_QUESTION_ASKED";
     /** The journal downloaded as CSV; details carry the filters. */
     public static final String AUDIT_EXPORTED = "AUDIT_EXPORTED";
+    /** US-18: a course's gradebook downloaded as .xlsx; course_id is the course. */
+    public static final String GRADEBOOK_EXPORTED = "GRADEBOOK_EXPORTED";
 
     /** Key of the advisory lock that serializes writers of the chain; any constant unused elsewhere. */
     public static final long AUDIT_CHAIN_LOCK = 0x4155444954L; // "AUDIT"

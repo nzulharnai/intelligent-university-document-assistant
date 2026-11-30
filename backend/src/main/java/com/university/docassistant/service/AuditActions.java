@@ -47,6 +47,7 @@ public final class AuditActions {
         labels.put(AuditService.SUBMISSION_UPLOADED, "Сдача решения");
         labels.put(AuditService.GRADE_SET, "Выставление оценки");
         labels.put(AuditService.GRADE_REMOVED, "Снятие оценки");
+        labels.put(AuditService.GRADEBOOK_EXPORTED, "Выгрузка журнала оценок");
         labels.put(AuditService.TASK_SUBMITTED, "Сдача решения (до US-19)");
         labels.put(AuditService.TASK_GRADED, "Оценка работы (до US-19)");
         labels.put(AuditService.TASK_UNGRADED, "Снятие оценки (до US-19)");

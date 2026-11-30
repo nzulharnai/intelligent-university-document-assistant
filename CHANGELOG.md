@@ -1,5 +1,35 @@
 # Changelog
 
+## Sprint 6 — US-18 course gradebook
+
+Manual checks: [docs/sprint6-manual-test-checklist.md](docs/sprint6-manual-test-checklist.md).
+
+- **API.** `GET /courses/{id}/gradebook` and `GET /courses/{id}/gradebook.xlsx`, for the course teacher and ADMIN
+  (`Permission.GRADE_WORK` through `AccessControlService`); students and other teachers get 403. Three queries
+  whatever the course size: the assignments (all of them, closed ones too, by deadline), the enrolled students (by
+  name) and every task of the course's assignments of those students.
+- **Cells.** `GRADED` (the grade), `SUBMITTED` («Ждёт оценки», with `late` for a late hand-in), `LATE` («Просрочено»:
+  nothing handed in after the deadline, not for a student who enrolled after it) and `NOT_SUBMITTED` («—»). Per student
+  the sum of the grades and the % of the max scores (assignments without a max score are not in the %); per assignment
+  the average of its grades.
+- **Excel.** One sheet «Оценки»: course code, title and export time on top, the header block (assignments, deadlines,
+  max scores) and the ФИО column frozen, widths by content, grades as numbers, «не сдано» an empty grey cell,
+  «просрочено» light red, «ждёт оценки» light yellow, «Итого» `=SUM(…)`, «%» and «Средний балл» as formulas too,
+  evaluated before saving. File name `<КОД>_оценки_<дд.мм.гггг>.xlsx` with `filename*=UTF-8''…`; CORS now exposes
+  `Content-Disposition` so the browser keeps that name. Every download is journaled as `GRADEBOOK_EXPORTED`
+  («Выгрузка журнала оценок») with the course's `course_id`.
+- **Dependencies.** `org.apache.poi:poi-ooxml` 5.5.1. All POI modules (also Tika's `poi-scratchpad`) are kept at that
+  version, with commons-io 2.21.0, commons-lang3 3.19.0 and commons-codec 1.20.0: with Spring Boot's commons-lang3
+  3.13 Tika's PDF/Office parsing failed with `NoSuchMethodError`.
+- **Frontend.** Course page tab «Журнал оценок» (teacher, ADMIN): the table scrolls both ways with the header, the
+  student column and the averages row pinned; «Ждёт оценки» opens the grading page with that hand-in in the dialog
+  (`?task=…&from=gradebook`, «К журналу оценок» back); search by name or e-mail; «Скачать Excel»; empty states
+  «В курсе пока нет заданий» / «На курсе пока нет студентов». The tab loads again whenever it is shown and when the
+  window gets the focus back, so new grades appear without reloading the page.
+- **Tests.** `GradebookPostgresTest` (2 students × 2 assignments with every state: cells, totals, %, averages; the
+  .xlsx read back with POI, formulas evaluated, fills and freeze panes; the journal entry; another teacher and a
+  student get 403; an empty course), `gradebook.test.js` (search, file name from Content-Disposition).
+
 ## Sprint 6 — US-17 syllabus completeness check
 
 Manual checks: [docs/sprint6-manual-test-checklist.md](docs/sprint6-manual-test-checklist.md).

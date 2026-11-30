@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AlarmClock, ArrowLeft, Award, CalendarClock, ClipboardCheck, Lock, Users } from 'lucide-react'
 import api, { describeError } from '../api/axios'
 import Navbar from '../components/Navbar'
@@ -29,10 +29,17 @@ const scoreText = (score) => (score == null ? null : String(Number(score)))
  * The teacher's grading page of one assignment (GET /assignments/{id}/grading): header with deadline and max score,
  * the progress line "Сдали X из Y · с опозданием Z · оценено W", state filters, and the enrolled students with their
  * state, hand-in time, late mark and grade. "Оценить" opens GradingDialog; "Следующий студент" walks down the list.
+ * From the course gradebook (US-18: ?task={taskId}&from=gradebook) the page opens on the students waiting for a grade
+ * with that hand-in already in the dialog, and leads back to the gradebook.
  */
 export default function AssignmentGradingPage() {
   const { courseId, id } = useParams()
-  const [filter, setFilter] = useState('ALL')
+  const [searchParams] = useSearchParams()
+  const fromGradebook = searchParams.get('from') === 'gradebook'
+  // The hand-in to open once the list is in; waiting for a grade, so it is among "Ждут оценки".
+  const requestedTask = Number(searchParams.get('task')) || null
+  const openTask = useRef(requestedTask)
+  const [filter, setFilter] = useState(requestedTask ? 'SUBMITTED' : 'ALL')
   const [size, setSize] = useState(PAGE_SIZE)
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
@@ -51,6 +58,11 @@ export default function AssignmentGradingPage() {
         if (cancelled) return
         setData(result)
         setError(null)
+        if (openTask.current) {
+          const taskId = openTask.current
+          openTask.current = null
+          if (result.students.content.some((student) => student.taskId === taskId)) setGradingId(taskId)
+        }
       })
       .catch((err) => !cancelled && setError(describeError(err)))
       .finally(() => !cancelled && setLoading(false))
@@ -94,8 +106,8 @@ export default function AssignmentGradingPage() {
     <div className="min-h-screen bg-page">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        <Link to={`/courses/${courseId}?tab=assignments`} className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-fg-muted hover:text-primary-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> К курсу
+        <Link to={`/courses/${courseId}?tab=${fromGradebook ? 'gradebook' : 'assignments'}`} className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-fg-muted hover:text-primary-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {fromGradebook ? 'К журналу оценок' : 'К курсу'}
         </Link>
 
         {error && !data ? (

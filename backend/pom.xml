@@ -23,7 +23,45 @@
         <tika.version>2.9.2</tika.version>
         <aws-sdk.version>2.54.20</aws-sdk.version>
         <langchain4j-embeddings.version>1.24.1-beta34</langchain4j-embeddings.version>
+        <poi.version>5.5.1</poi.version>
+        <!-- Overrides of Spring Boot's managed versions, for POI 5.5: commons-compress 1.28 calls commons-lang3 3.18+
+             (Tika's PDF/Office parsing fails with NoSuchMethodError on 3.13), and POI is built against codec 1.20. -->
+        <commons-lang3.version>3.19.0</commons-lang3.version>
+        <commons-codec.version>1.20.0</commons-codec.version>
     </properties>
+
+    <!-- Tika brings its own (older) POI; every POI module is kept at one version, so Tika's .doc/.xls parsing and the
+         gradebook's .xlsx export (US-18) never mix POI jars of different releases. -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml-lite</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-scratchpad</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <!-- POI 5.5 is built against commons-io 2.21; tika-core would otherwise win with 2.15.1. -->
+            <dependency>
+                <groupId>commons-io</groupId>
+                <artifactId>commons-io</artifactId>
+                <version>2.21.0</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <!-- Spring Boot starters -->
@@ -137,6 +175,12 @@
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-embeddings</artifactId>
             <version>${langchain4j-embeddings.version}</version>
+        </dependency>
+
+        <!-- US-18: the course gradebook as .xlsx -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
         </dependency>
 
         <dependency>

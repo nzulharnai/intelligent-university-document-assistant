@@ -33,6 +33,19 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Enrollme
     @Query("SELECT e.id.studentId FROM Enrollment e WHERE e.id.courseId = :courseId")
     List<Long> findStudentIdsByCourseId(@Param("courseId") Long courseId);
 
+    /** US-18: a row of the gradebook. */
+    record GradebookStudentRow(Long id, String fullName, String email) {
+    }
+
+    /** US-18: the students enrolled in the course, by name (as the grading page lists them). */
+    @Query("""
+            SELECT new com.university.docassistant.repository.EnrollmentRepository$GradebookStudentRow(
+                u.id, u.fullName, u.email)
+            FROM Enrollment e JOIN e.student u WHERE e.id.courseId = :courseId
+            ORDER BY LOWER(u.fullName), u.email, u.id
+            """)
+    List<GradebookStudentRow> findGradebookStudents(@Param("courseId") Long courseId);
+
     // Selected from User, so the page's sort (fullName, email) applies to the student.
     @Query(value = "SELECT s FROM User s WHERE s.id IN (SELECT e.id.studentId FROM Enrollment e WHERE e.id.courseId = :courseId)",
             countQuery = "SELECT COUNT(e) FROM Enrollment e WHERE e.id.courseId = :courseId")
