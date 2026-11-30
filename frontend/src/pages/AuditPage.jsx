@@ -11,7 +11,7 @@ import Button from '../components/ui/Button'
 import Badge from '../components/ui/Badge'
 import EmptyState from '../components/ui/EmptyState'
 import Skeleton from '../components/ui/Skeleton'
-import { controlClass, tableHeadClass, tableRowClass } from '../components/ui/styles'
+import { badgeClass, controlClass, tableHeadClass, tableRowClass } from '../components/ui/styles'
 import { formatDateTimeNumeric, isoDay } from '../utils/dates'
 import { pluralRu } from '../utils/plural'
 
@@ -310,7 +310,7 @@ export default function AuditPage() {
                   {rows.map((entry) => (
                     <li key={entry.id} className="px-4 py-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${actionTone(entry.action)}`}>
+                        <span className={badgeClass(actionTone(entry.action), 'md')}>
                           {entry.actionLabel}
                         </span>
                         <span className="text-small tabular-nums text-fg-muted" title={`Запись #${entry.id}`}>
@@ -356,7 +356,7 @@ export default function AuditPage() {
                             {entry.ip && <span className="block text-xs tabular-nums text-fg-muted">IP {entry.ip}</span>}
                           </td>
                           <td className="px-4 py-2.5">
-                            <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${actionTone(entry.action)}`}>
+                            <span className={badgeClass(actionTone(entry.action), 'md')}>
                               {entry.actionLabel}
                             </span>
                           </td>
@@ -396,7 +396,7 @@ export default function AuditPage() {
 
 /** Refusals and failed logins stand out; everything else is neutral. */
 function actionTone(action) {
-  if (action === 'ACCESS_DENIED' || action === 'LOGIN_FAILED' || action === 'LOGIN_LOCKED') return 'bg-danger-soft text-danger-fg'
-  if (action === 'AUDIT_EXPORTED') return 'bg-primary-soft text-primary-fg'
-  return 'bg-page-alt text-fg'
+  if (action === 'ACCESS_DENIED' || action === 'LOGIN_FAILED' || action === 'LOGIN_LOCKED') return 'danger'
+  if (action === 'AUDIT_EXPORTED') return 'primary'
+  return 'neutral'
 }
