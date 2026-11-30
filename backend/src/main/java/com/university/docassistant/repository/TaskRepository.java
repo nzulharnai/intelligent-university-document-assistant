@@ -282,6 +282,42 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             """)
     List<GradebookTaskRow> findGradebookCells(@Param("courseId") Long courseId);
 
+    /** US-21: a student's task of a course assignment, as the calendar shows it. */
+    record CalendarTaskRow(Long taskId, Long assignmentId, String title, LocalDateTime deadline, Long courseId,
+                           String courseCode, String courseTitle, AssignmentStatus assignmentStatus, TaskStatus status,
+                           LocalDateTime submittedAt, boolean late, boolean deadlineBeforeEnrollment) {
+    }
+
+    /**
+     * US-21: the student's tasks of assignments with a deadline in [:from, :to), only in courses they are still
+     * enrolled in; by deadline.
+     */
+    @Query("""
+            SELECT new com.university.docassistant.repository.TaskRepository$CalendarTaskRow(
+                t.id, a.id, a.title, a.deadline, c.id, c.code, c.title, a.status, t.status, t.submittedAt, t.late,
+                t.deadlineBeforeEnrollment)
+            FROM Task t JOIN t.assignment a JOIN a.course c
+            WHERE t.user.id = :userId AND a.deadline >= :from AND a.deadline < :to
+              AND EXISTS (SELECT e.enrolledAt FROM Enrollment e WHERE e.course = c AND e.student = t.user)
+            ORDER BY a.deadline, a.id, t.id
+            """)
+    List<CalendarTaskRow> findCalendarRows(@Param("userId") Long userId, @Param("from") LocalDateTime from,
+                                           @Param("to") LocalDateTime to);
+
+    /**
+     * US-21: [assignmentId, count] of the students still enrolled who handed in (or were graded) per assignment:
+     * the N of «сдали N из M».
+     */
+    @Query("""
+            SELECT t.assignment.id, COUNT(DISTINCT t.user.id) FROM Task t
+            WHERE t.assignment.id IN :assignmentIds
+              AND (t.submittedAt IS NOT NULL OR t.status = com.university.docassistant.entity.TaskStatus.GRADED)
+              AND EXISTS (SELECT e.enrolledAt FROM Enrollment e
+                          WHERE e.course = t.assignment.course AND e.student = t.user)
+            GROUP BY t.assignment.id
+            """)
+    List<Object[]> countHandedInByAssignment(@Param("assignmentIds") Collection<Long> assignmentIds);
+
     /**
      * Dashboard "Работ на проверку": handed-in work of the courses' assignments that is not graded yet, over the
      * students still enrolled (as the grading page counts them).

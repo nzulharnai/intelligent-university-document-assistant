@@ -116,6 +116,10 @@ public final class ErrorCodes {
     /** Not one of the user's own notifications (also for others' ids, which reveal nothing). */
     public static final String NOTIFICATION_NOT_FOUND = "NOTIFICATION_NOT_FOUND";
 
+    // --- Calendar (US-21) -------------------------------------------------------------------------------------------
+    /** 404: the calendar subscription link is unknown or was reset; it never says which. */
+    public static final String CALENDAR_LINK_INVALID = "CALENDAR_LINK_INVALID";
+
     // --- Uploads ----------------------------------------------------------------------------------------------------
     public static final String UPLOAD_FORBIDDEN = "UPLOAD_FORBIDDEN";
     public static final String UPLOAD_EMPTY = "UPLOAD_EMPTY";

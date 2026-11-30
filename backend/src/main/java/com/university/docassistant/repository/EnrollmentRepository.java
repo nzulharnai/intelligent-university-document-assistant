@@ -29,6 +29,10 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Enrollme
     @Query("SELECT COUNT(e) FROM Enrollment e WHERE e.id.courseId = :courseId")
     long countByCourseId(@Param("courseId") Long courseId);
 
+    /** US-21: [courseId, number of enrolled students] of each of the courses: the M of «сдали N из M». */
+    @Query("SELECT e.id.courseId, COUNT(e) FROM Enrollment e WHERE e.id.courseId IN :courseIds GROUP BY e.id.courseId")
+    List<Object[]> countByCourseIds(@Param("courseIds") java.util.Collection<Long> courseIds);
+
     /** The course's students, by id only: who gets the course's notifications. */
     @Query("SELECT e.id.studentId FROM Enrollment e WHERE e.id.courseId = :courseId")
     List<Long> findStudentIdsByCourseId(@Param("courseId") Long courseId);

@@ -151,6 +151,20 @@ export default function CourseAssignments({ courseId, canManage, version = 0 }) 
       >
         <Award className="h-3.5 w-3.5" aria-hidden="true" /> Оценки
       </Link>
+      {assignment.studentCount != null && (
+        <Link
+          to={`/courses/${courseId}/assignments/${assignment.id}`}
+          aria-label={`Сдали ${assignment.submittedCount} из ${assignment.studentCount}: открыть оценивание «${assignment.title}»`}
+          title="Сколько студентов курса сдали работу; открыть оценивание"
+          className={`${actionClass} tabular-nums ${
+            assignment.studentCount > 0 && assignment.submittedCount >= assignment.studentCount
+              ? 'border-success/30 text-success-fg hover:bg-success-soft'
+              : 'border-line-strong text-fg-secondary hover:bg-page-alt'
+          } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
+        >
+          сдали {assignment.submittedCount} из {assignment.studentCount}
+        </Link>
+      )}
       <button
         type="button"
         onClick={() => setEditing(assignment)}

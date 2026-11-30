@@ -11,6 +11,7 @@ import AssignmentGradingPage from './pages/AssignmentGradingPage'
 import AssistantPage from './pages/AssistantPage'
 import TasksPage from './pages/TasksPage'
 import AuthPage from './pages/AuthPage'
+import CalendarPage from './pages/CalendarPage'
 import CoursePage from './pages/CoursePage'
 import JoinCoursePage from './pages/JoinCoursePage'
 import NotificationsPage from './pages/NotificationsPage'
@@ -44,6 +45,9 @@ export default function App() {
             {/* Only a student has tasks of their own. */}
             <Route element={<ProtectedRoute allowedRoles={[ROLE_STUDENT]} />}>
               <Route path="/tasks" element={<TasksPage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={[ROLE_STUDENT, ROLE_TEACHER]} />}>
+              <Route path="/calendar" element={<CalendarPage />} />
             </Route>
             <Route element={<ProtectedRoute allowedRoles={[ROLE_TEACHER, ROLE_ADMIN]} />}>
               <Route path="/courses/:courseId/assignments/:id" element={<AssignmentGradingPage />} />

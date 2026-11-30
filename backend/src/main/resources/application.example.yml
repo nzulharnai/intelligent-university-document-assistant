@@ -86,6 +86,10 @@ app:
     # this be true; otherwise clients could fake their IP and dodge the limit. Default: the TCP peer address.
     trust-forwarded-for: ${TRUST_FORWARDED_FOR:false}
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  # US-21: the backend origin as calendar apps reach it, for the subscription link (e.g. https://api.unidocs.kz).
+  # Empty = taken from the request. Google Calendar fetches the link from its own servers, so it works only when
+  # this address is reachable from the internet (not localhost).
+  public-url: ${PUBLIC_URL:}
   oauth2:
     google:
       # Google sign-in ("Войти через Google"): the Web application OAuth client from Google Cloud Console.

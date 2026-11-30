@@ -51,6 +51,27 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
             """)
     List<GradebookColumn> findGradebookColumns(@Param("courseId") Long courseId);
 
+    /** US-21: the course's enrolled students, the M of «сдали N из M» on its assignments. */
+    @Query("SELECT COUNT(e) FROM Enrollment e WHERE e.id.courseId = :courseId")
+    long countStudentsOfCourse(@Param("courseId") Long courseId);
+
+    /** US-21: an assignment as the teacher's calendar shows it. */
+    record CalendarAssignmentRow(Long id, String title, LocalDateTime deadline, Long courseId, String courseCode,
+                                 String courseTitle, AssignmentStatus status) {
+    }
+
+    /** US-21: assignments with a deadline in [:from, :to) of the courses the user teaches; by deadline. */
+    @Query("""
+            SELECT new com.university.docassistant.repository.AssignmentRepository$CalendarAssignmentRow(
+                a.id, a.title, a.deadline, c.id, c.code, c.title, a.status)
+            FROM Assignment a JOIN a.course c
+            WHERE c.teacher.id = :teacherId AND a.deadline >= :from AND a.deadline < :to
+            ORDER BY a.deadline, a.id
+            """)
+    List<CalendarAssignmentRow> findCalendarRowsOfTeacher(@Param("teacherId") Long teacherId,
+                                                          @Param("from") LocalDateTime from,
+                                                          @Param("to") LocalDateTime to);
+
     /** US-16: the highest week an assignment of the course is in; null when none has a week. */
     @Query("SELECT MAX(a.weekNumber) FROM Assignment a WHERE a.course.id = :courseId")
     Integer findMaxWeek(@Param("courseId") Long courseId);

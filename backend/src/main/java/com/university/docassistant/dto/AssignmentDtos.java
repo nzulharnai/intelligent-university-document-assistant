@@ -39,8 +39,22 @@ public final class AssignmentDtos {
             /** The highest grade, 1..1000; null when not graded with points. */
             Integer maxScore,
             /** US-16: the course week the assignment is in; null: "Без недели". */
-            Integer weekNumber
+            Integer weekNumber,
+            /** US-21, the course's teacher and ADMIN only: students still enrolled who handed in («сдали N»). */
+            Long submittedCount,
+            /** US-21, the course's teacher and ADMIN only: the course's students («из M»). */
+            Long studentCount
     ) {
+        /** Without progress counts: what {@link #SELECT} builds. */
+        public AssignmentResponse(Long id, String title, String description, LocalDateTime deadline,
+                                  AssignmentStatus status, Long courseId, String courseTitle, String courseCode,
+                                  Long sourceDocumentId, String sourceDocumentName, LocalDateTime createdAt,
+                                  boolean sourceAnalysisPartial, boolean allowLate, Integer maxScore,
+                                  Integer weekNumber) {
+            this(id, title, description, deadline, status, courseId, courseTitle, courseCode, sourceDocumentId,
+                    sourceDocumentName, createdAt, sourceAnalysisPartial, allowLate, maxScore, weekNumber, null, null);
+        }
+
         /** Without a week (the shape before US-16 put assignments into weeks). */
         public AssignmentResponse(Long id, String title, String description, LocalDateTime deadline,
                                   AssignmentStatus status, Long courseId, String courseTitle, String courseCode,
@@ -53,7 +67,15 @@ public final class AssignmentDtos {
         /** The same assignment showing {@code name} as its source document's name (US-09: masked for students). */
         public AssignmentResponse withSourceDocumentName(String name) {
             return new AssignmentResponse(id, title, description, deadline, status, courseId, courseTitle, courseCode,
-                    sourceDocumentId, name, createdAt, sourceAnalysisPartial, allowLate, maxScore, weekNumber);
+                    sourceDocumentId, name, createdAt, sourceAnalysisPartial, allowLate, maxScore, weekNumber,
+                    submittedCount, studentCount);
+        }
+
+        /** The same assignment with «сдали {@code submitted} из {@code students}» (US-21). */
+        public AssignmentResponse withProgress(long submitted, long students) {
+            return new AssignmentResponse(id, title, description, deadline, status, courseId, courseTitle, courseCode,
+                    sourceDocumentId, sourceDocumentName, createdAt, sourceAnalysisPartial, allowLate, maxScore,
+                    weekNumber, submitted, students);
         }
 
         /** Select list matching the canonical constructor; the queries alias Assignment as a, course as c. */

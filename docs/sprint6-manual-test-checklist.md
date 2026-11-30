@@ -3,6 +3,37 @@
 Demo accounts from `scripts/demo-users.sql` (README «Демо-данные»): **T** `teacher@demo.kz` teaches INF210, CSS305 and
 MAT101; **S** `student@demo.kz` is enrolled in INF210; **D** is the ADMIN (dean's office) account.
 
+## US-21 Календарь дедлайнов
+
+Automated coverage: `IcsWriterTest`, `CalendarPostgresTest`, `calendar.test.js`. This list checks the browser and
+Google Calendar.
+
+### Student (S)
+
+- [ ] The navbar has «Календарь». The current month, Monday first, today highlighted; ‹ › change the month, «Сегодня»
+      comes back. Overdue INF210 work is a red chip, handed-in work green, a deadline ≤ 3 days away yellow.
+- [ ] A click on a day lists its deadlines (time, course code, state); a click on one opens the course's «Задания».
+- [ ] 375 px wide: no grid, a list by date; dark theme readable.
+- [ ] «Скачать .ics» downloads `unidocs-deadlines.ics`; it opens in a text editor with CRLF lines starting
+      `BEGIN:VCALENDAR`.
+- [ ] «Подписка»: the link `…/api/v1/public/calendar/<43 chars>.ics`, «Копировать» → «Скопировано»; the link opens in a
+      private window without login. Closing and opening the dialog shows the same link. «Сбросить ссылку» → confirm →
+      a new link; the old one now answers 404.
+
+### Teacher (T)
+
+- [ ] «Календарь» shows the assignments of INF210/CSS305/MAT101 with «сдали N из M»; a click opens grading.
+- [ ] Course → «Задания»: each assignment has «сдали N из M»; a click opens the grading page.
+- [ ] D (ADMIN) has no «Календарь» item.
+
+### Google Calendar
+
+- [ ] Import: calendar.google.com → ⚙ Настройки → «Импорт и экспорт» → choose the .ics → a calendar → «Импорт».
+      Events «INF210: …» at the right local time (23:59 Almaty), description with the link.
+- [ ] Import the same file again: no duplicates (same UID).
+- [ ] Subscription (needs a public URL, e.g. `PUBLIC_URL=https://<tunnel>`): «Другие календари → + → По URL», paste
+      the link; the calendar «UniDocs — дедлайны» appears (Google may take minutes to hours to refresh).
+
 ## US-18 Журнал оценок курса
 
 Automated coverage: `GradebookPostgresTest` (every cell state, totals, %, averages, the .xlsx read back with POI,

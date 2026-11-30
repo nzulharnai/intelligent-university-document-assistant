@@ -48,6 +48,7 @@ public final class AuditActions {
         labels.put(AuditService.GRADE_SET, "Выставление оценки");
         labels.put(AuditService.GRADE_REMOVED, "Снятие оценки");
         labels.put(AuditService.GRADEBOOK_EXPORTED, "Выгрузка журнала оценок");
+        labels.put(AuditService.CALENDAR_LINK_RESET, "Сброс ссылки на календарь");
         labels.put(AuditService.TASK_SUBMITTED, "Сдача решения (до US-19)");
         labels.put(AuditService.TASK_GRADED, "Оценка работы (до US-19)");
         labels.put(AuditService.TASK_UNGRADED, "Снятие оценки (до US-19)");

@@ -101,11 +101,25 @@ public class AssignmentService {
         Course course = access.authorizeCourse(user, courseId, Permission.VIEW_COURSE);
         Page<AssignmentResponse> page = assignmentRepository.findViewsByCourseId(courseId, pageable);
         if (access.can(user, course, Permission.MANAGE_COURSE)) {
-            return PageResponse.of(page);
+            return PageResponse.of(withProgress(courseId, page));
         }
         // US-09: students see the source documents' names with personal data masked.
         return PageResponse.of(page.map(row ->
                 row.withSourceDocumentName(privacyService.maskFileName(row.sourceDocumentName()))));
+    }
+
+    /** US-21: «сдали N из M» on every assignment of the page, in two queries whatever the page size. */
+    private Page<AssignmentResponse> withProgress(Long courseId, Page<AssignmentResponse> page) {
+        if (page.isEmpty()) {
+            return page;
+        }
+        long students = assignmentRepository.countStudentsOfCourse(courseId);
+        java.util.Map<Long, Long> handedIn = new java.util.HashMap<>();
+        for (Object[] row : taskRepository.countHandedInByAssignment(
+                page.getContent().stream().map(AssignmentResponse::id).toList())) {
+            handedIn.put((Long) row[0], ((Number) row[1]).longValue());
+        }
+        return page.map(row -> row.withProgress(handedIn.getOrDefault(row.id(), 0L), students));
     }
 
     @Transactional

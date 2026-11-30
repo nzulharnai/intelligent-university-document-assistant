@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Building2, CheckCheck, ClipboardCheck, FileText, FolderLock, GraduationCap, LayoutDashboard, ListTodo, Loader2, LogOut, Menu, Moon, ScrollText, Sparkles, Sun, User, UserRound, X } from 'lucide-react'
+import { Bell, Building2, CalendarDays, CheckCheck, ClipboardCheck, FileText, FolderLock, GraduationCap, LayoutDashboard, ListTodo, Loader2, LogOut, Menu, Moon, ScrollText, Sparkles, Sun, User, UserRound, X } from 'lucide-react'
 import api from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { to: '/documents', label: 'Документы', icon: FolderLock },
   { to: '/courses', label: 'Курсы', icon: GraduationCap },
   { to: '/tasks', label: 'Задачи', icon: ListTodo, studentOnly: true },
+  { to: '/calendar', label: 'Календарь', icon: CalendarDays, notForAdmin: true },
   { to: '/assistant', label: 'ИИ-ассистент', icon: Sparkles },
   // end: "Деканат" is not highlighted on /admin/audit and /admin/syllabi, which have their own items.
   { to: '/admin', label: 'Деканат', icon: Building2, adminOnly: true, end: true },
@@ -82,7 +83,8 @@ export default function Navbar() {
   const navigate = useNavigate()
 
   const items = NAV_ITEMS.filter((item) => (!item.adminOnly || user?.role === ROLE_ADMIN)
-    && (!item.studentOnly || user?.role === ROLE_STUDENT))
+    && (!item.studentOnly || user?.role === ROLE_STUDENT)
+    && (!item.notForAdmin || user?.role !== ROLE_ADMIN))
 
   const handleLogout = () => {
     logout()

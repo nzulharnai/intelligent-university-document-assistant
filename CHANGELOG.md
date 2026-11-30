@@ -1,5 +1,36 @@
 # Changelog
 
+## Sprint 6 — US-21 deadline calendar
+
+Manual checks: [docs/sprint6-manual-test-checklist.md](docs/sprint6-manual-test-checklist.md).
+
+- **API.** `GET /calendar?from&to` (yyyy-MM-dd, both included, at most 366 days; without them the current month).
+  A student gets the assignments of the courses they are still enrolled in with their own state (`GRADED`,
+  `SUBMITTED`, `OVERDUE` as «Мои задачи» decides it, `NOT_SUBMITTED`); a teacher (and ADMIN) the assignments of the
+  courses they teach with `submittedCount` / `studentCount` («сдали N из M»). Each event has the in-app `link`.
+- **iCalendar.** `GET /calendar.ics`: the last month and the next six, written by hand (`IcsWriter`, no library):
+  PRODID, `X-WR-CALNAME:UniDocs — дедлайны`, `X-WR-TIMEZONE:Asia/Almaty` (the app zone), one VEVENT per assignment
+  with `UID:assignment-<id>@unidocs` (stable, so a re-import or a refresh updates instead of duplicating), DTSTAMP,
+  DTSTART/DTEND in UTC (the event ends at the deadline, 30 minutes long), `SUMMARY:<КОД>: <название>`, DESCRIPTION
+  with the course, deadline, state and the link, `URL`, a VALARM a day before. TEXT escaping of `\ ; ,` and line
+  breaks, folding at 75 octets without splitting a UTF-8 character, CRLF.
+- **Subscription.** `GET /calendar/subscribe-link` creates or returns the user's token (32 bytes of SecureRandom,
+  base64url); table `calendar_tokens` holds its SHA-256 (lookup) and an AES-GCM copy under a key derived from
+  `app.jwt.secret` (so the same link comes back; never stored in the clear). `POST /calendar/subscribe-link/reset`
+  issues a new one, the old one is 404 (`CALENDAR_LINK_INVALID`) at once; journaled as `CALENDAR_LINK_RESET`.
+  `GET /public/calendar/{token}.ics` needs no login: SecurityConfig permits only `GET /api/v1/public/calendar/*`.
+  New setting `app.public-url` (`PUBLIC_URL`): the backend origin for the link; empty = taken from the request.
+- **«Сдали N из M».** `GET /courses/{id}/assignments` carries `submittedCount` / `studentCount` for the course's
+  teacher and ADMIN (two extra queries per page); students do not get them.
+- **Frontend.** «Календарь» in the navbar (student, teacher): month grid Monday first with ‹ › and «Сегодня», chips
+  coloured by state (просрочено red, сдано green, ≤ 3 days yellow), a click on a day lists its deadlines with links;
+  below 640 px a list by date. «Скачать .ics»; «Подписка» dialog with the link, «Копировать», the Google Calendar steps
+  («Другие календари → + → По URL»), the warning that it only works when the site is reachable from the internet, and
+  «Сбросить ссылку». On the course's assignments the teacher sees «сдали N из M», a link to grading.
+- **Tests.** `IcsWriterTest` (escaping, folding of Cyrillic and emoji, UTC times, stable UID, CRLF),
+  `CalendarPostgresTest` (no other or left courses for a student, own states, teacher's counts, the .ics window, token
+  stored hashed, same link again, 404 after reset, bad ranges), `calendar.test.js` (grid, tones).
+
 ## Sprint 6 — US-18 course gradebook
 
 Manual checks: [docs/sprint6-manual-test-checklist.md](docs/sprint6-manual-test-checklist.md).

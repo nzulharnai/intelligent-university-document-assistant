@@ -95,6 +95,8 @@ public class AuditService {
     public static final String AUDIT_EXPORTED = "AUDIT_EXPORTED";
     /** US-18: a course's gradebook downloaded as .xlsx; course_id is the course. */
     public static final String GRADEBOOK_EXPORTED = "GRADEBOOK_EXPORTED";
+    /** US-21: the user reset their calendar subscription link; the old one stops working. */
+    public static final String CALENDAR_LINK_RESET = "CALENDAR_LINK_RESET";
 
     /** Key of the advisory lock that serializes writers of the chain; any constant unused elsewhere. */
     public static final long AUDIT_CHAIN_LOCK = 0x4155444954L; // "AUDIT"
