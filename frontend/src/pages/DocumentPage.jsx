@@ -6,6 +6,8 @@ import { useToast } from '../context/ToastContext'
 import useConfirm from '../hooks/useConfirm'
 import Navbar from '../components/Navbar'
 import PageContainer from '../components/ui/PageContainer'
+import PageMessage from '../components/ui/PageMessage'
+import Button from '../components/ui/Button'
 import DocumentPreview from '../components/DocumentPreview'
 import AnalysisPanel from '../components/AnalysisPanel'
 import DocumentChat from '../components/DocumentChat'
@@ -425,25 +427,12 @@ function OriginalAccess({ doc, onUpdated }) {
 function OpenError({ error, onRetry }) {
   const forbidden = error.status === 403
   return (
-    <div className="mx-auto mt-16 flex max-w-md flex-col items-center text-center">
-      <span className={`flex h-14 w-14 items-center justify-center rounded-card ${forbidden ? 'bg-warning-soft text-warning' : 'bg-page-alt text-fg-muted'}`}>
-        <ShieldAlert className="h-7 w-7" />
-      </span>
-      <h1 className="mt-4 text-lg font-semibold text-fg">
-        {forbidden ? 'Нет доступа к документу' : error.status === 404 ? 'Документ не найден' : 'Не удалось открыть документ'}
-      </h1>
-      <p className="mt-1 text-sm text-fg-muted">
-        {forbidden ? 'Документ виден только участникам курса или преподавателям. Обратитесь к владельцу документа.' : error.message}
-      </p>
-      {!forbidden && error.status !== 404 && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-control bg-primary px-3.5 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-hover"
-        >
-          <RefreshCw className="h-4 w-4" /> Повторить
-        </button>
-      )}
-    </div>
+    <PageMessage
+      icon={ShieldAlert}
+      tone={forbidden ? 'warning' : 'neutral'}
+      title={forbidden ? 'Нет доступа к документу' : error.status === 404 ? 'Документ не найден' : 'Не удалось открыть документ'}
+      description={forbidden ? 'Документ виден только участникам курса или преподавателям. Обратитесь к владельцу документа.' : error.message}
+      actions={!forbidden && error.status !== 404 && <Button icon={RefreshCw} onClick={onRetry}>Повторить</Button>}
+    />
   )
 }

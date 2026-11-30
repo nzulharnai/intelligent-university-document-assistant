@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext'
 import { ROLE_ADMIN, ROLE_STUDENT } from '../constants/roles'
 import Navbar from '../components/Navbar'
 import PageContainer from '../components/ui/PageContainer'
+import PageMessage from '../components/ui/PageMessage'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ErrorState from '../components/ErrorState'
 import CourseChat from '../components/CourseChat'
@@ -78,26 +79,19 @@ export default function CoursePage() {
         </Link>
 
         {error ? (
-          <div className="mx-auto mt-16 flex max-w-md flex-col items-center text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-page-alt text-fg-muted">
-              <ShieldAlert className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <h1 className="mt-3 text-lg font-semibold text-fg">
-              {error.status === 404 ? 'Курс не найден' : notMember ? 'Нет доступа к курсу' : 'Не удалось открыть курс'}
-            </h1>
-            <p className="mt-1 text-sm text-fg-muted">
-              {notMember
-                ? (isStudent
-                  ? 'Материалы курса доступны только записанным студентам. Чтобы записаться, откройте ссылку-приглашение от преподавателя.'
-                  : 'Курс ведёт другой преподаватель. Вы можете управлять только своими курсами.')
-                : error.message}
-            </p>
-            {error.status !== 403 && error.status !== 404 && (
-              <Button icon={RefreshCw} onClick={retryDetails} className="mt-4">
-                Повторить
-              </Button>
+          <PageMessage
+            icon={ShieldAlert}
+            tone={notMember ? 'warning' : 'neutral'}
+            title={error.status === 404 ? 'Курс не найден' : notMember ? 'Нет доступа к курсу' : 'Не удалось открыть курс'}
+            description={notMember
+              ? (isStudent
+                ? 'Материалы курса доступны только записанным студентам. Чтобы записаться, откройте ссылку-приглашение от преподавателя.'
+                : 'Курс ведёт другой преподаватель. Вы можете управлять только своими курсами.')
+              : error.message}
+            actions={error.status !== 403 && error.status !== 404 && (
+              <Button icon={RefreshCw} onClick={retryDetails}>Повторить</Button>
             )}
-          </div>
+          />
         ) : !details ? (
           <div role="status" className="mt-4 space-y-6">
             <span className="sr-only">Загрузка курса…</span>

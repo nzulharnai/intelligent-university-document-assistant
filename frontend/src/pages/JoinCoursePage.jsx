@@ -6,6 +6,9 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { ROLE_STUDENT } from '../constants/roles'
 import Navbar from '../components/Navbar'
+import PageContainer from '../components/ui/PageContainer'
+import PageMessage from '../components/ui/PageMessage'
+import { buttonClass } from '../components/ui/styles'
 
 /**
  * /join/:code - the invitation link a teacher shares. A logged-in student is enrolled (POST /courses/join) and taken
@@ -35,7 +38,7 @@ export default function JoinCoursePage() {
   return (
     <div className="min-h-screen bg-page">
       <Navbar />
-      <main className="mx-auto mt-16 flex max-w-md flex-col items-center px-4 text-center">
+      <PageContainer width="narrow" spacing="compact">
         {!isStudent ? (
           <Message
             icon={GraduationCap}
@@ -45,30 +48,30 @@ export default function JoinCoursePage() {
         ) : error ? (
           <Message
             icon={ShieldAlert}
+            tone="warning"
             title={error.status === 404 ? 'Курс не найден' : error.status === 429 ? 'Слишком много попыток' : 'Не удалось записаться'}
             text={error.status === 404
               ? 'Ссылка неверна или больше не действует: преподаватель мог создать новую. Попросите у него актуальную ссылку.'
               : error.message}
           />
         ) : (
-          <p className="flex items-center gap-2 text-sm text-fg-muted">
-            <Loader2 className="h-4 w-4 animate-spin" /> Записываем на курс…
+          <p role="status" className="mt-16 flex items-center justify-center gap-2 text-sm text-fg-muted">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Записываем на курс…
           </p>
         )}
-      </main>
+      </PageContainer>
     </div>
   )
 }
 
-function Message({ icon: Icon, title, text }) {
+function Message({ icon, tone, title, text }) {
   return (
-    <>
-      <Icon className="h-10 w-10 text-fg-muted" />
-      <h1 className="mt-3 text-lg font-semibold text-fg">{title}</h1>
-      <p className="mt-1 text-sm text-fg-muted">{text}</p>
-      <Link to="/courses" className="mt-4 rounded-control bg-primary px-3.5 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-hover">
-        К курсам
-      </Link>
-    </>
+    <PageMessage
+      icon={icon}
+      tone={tone}
+      title={title}
+      description={text}
+      actions={<Link to="/courses" className={buttonClass()}>К курсам</Link>}
+    />
   )
 }
