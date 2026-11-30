@@ -20,22 +20,28 @@ test('months shift across years', () => {
   assert.deepEqual(shiftMonth({ year: 2026, month: 0 }, -1), { year: 2025, month: 11 })
 })
 
-test('tones: overdue red, handed in green, three days or less yellow', () => {
+test('tones: the shared states — overdue, soon (3 calendar days), submitted, graded, upcoming; past', () => {
   const now = new Date(2026, 10, 30, 12, 0)
   assert.equal(toneOf({ deadline: '2026-11-28T23:59:00', status: 'OVERDUE' }, now), 'overdue')
-  assert.equal(toneOf({ deadline: '2026-12-01T10:00:00', status: 'SUBMITTED' }, now), 'done')
-  assert.equal(toneOf({ deadline: '2026-11-20T10:00:00', status: 'GRADED' }, now), 'done')
+  assert.equal(toneOf({ deadline: '2026-12-01T10:00:00', status: 'SUBMITTED' }, now), 'submitted')
+  assert.equal(toneOf({ deadline: '2026-11-20T10:00:00', status: 'GRADED' }, now), 'graded')
   assert.equal(toneOf({ deadline: '2026-12-03T12:00:00', status: 'NOT_SUBMITTED' }, now), 'soon')
-  assert.equal(toneOf({ deadline: '2026-12-03T12:01:00', status: 'NOT_SUBMITTED' }, now), 'upcoming')
+  // Calendar days, as in «Мои задачи»: the whole third day ahead is «скоро» (it used to be 72 hours).
+  assert.equal(toneOf({ deadline: '2026-12-03T23:59:00', status: 'NOT_SUBMITTED' }, now), 'soon')
+  assert.equal(toneOf({ deadline: '2026-12-04T00:00:00', status: 'NOT_SUBMITTED' }, now), 'upcoming')
   assert.equal(toneOf({ deadline: '2026-11-01T10:00:00', status: 'NOT_SUBMITTED' }, now), 'past')
-  // The teacher's view.
-  assert.equal(toneOf({ deadline: '2026-12-01T10:00:00', submittedCount: 2, studentCount: 2 }, now), 'done')
+  // The teacher's view: everybody handed in is «submitted».
+  assert.equal(toneOf({ deadline: '2026-12-01T10:00:00', submittedCount: 2, studentCount: 2 }, now), 'submitted')
   assert.equal(toneOf({ deadline: '2026-12-01T10:00:00', submittedCount: 1, studentCount: 2 }, now), 'soon')
   assert.equal(toneOf({ deadline: '2026-11-01T10:00:00', submittedCount: 1, studentCount: 2 }, now), 'past')
   assert.equal(dayTone([
     { deadline: '2026-12-01T10:00:00', status: 'SUBMITTED' },
     { deadline: '2026-12-01T18:00:00', status: 'NOT_SUBMITTED' },
   ], now), 'soon')
+  assert.equal(dayTone([
+    { deadline: '2026-12-01T10:00:00', status: 'GRADED' },
+    { deadline: '2026-12-01T18:00:00', status: 'SUBMITTED' },
+  ], now), 'submitted')
 })
 
 test('labels and grouping', () => {

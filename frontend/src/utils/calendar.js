@@ -3,11 +3,13 @@
 // Deadlines come from the backend as LocalDateTime ("2026-12-15T23:59:00"): the app's wall-clock time, which is
 // also how they are placed and compared here (see utils/dates.js).
 
+import { isSoon } from './status.js'
+
 export const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь',
   'Ноябрь', 'Декабрь']
 export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
-/** A deadline this close (or closer) and nothing handed in yet: «скоро», yellow. */
-export const SOON_DAYS = 3
+// «Скоро» is the shared rule of utils/status.js (due within SOON_DAYS calendar days), as in «Мои задачи».
+export { SOON_DAYS } from './status.js'
 
 const pad = (number) => String(number).padStart(2, '0')
 
@@ -64,27 +66,29 @@ export function groupByDay(events) {
 }
 
 /**
- * The colour of a deadline: 'overdue' (red), 'done' (green), 'soon' (yellow, at most SOON_DAYS days left and still
- * to do), 'upcoming' (blue) or 'past' (grey). A student's own state decides; for the teacher's view everybody having
- * handed in is 'done', else the time left.
+ * The colour of a deadline, one of the shared states (utils/status.js) or 'past': 'overdue' (red), 'soon' (yellow:
+ * due within SOON_DAYS calendar days, still to do), 'submitted' (blue), 'graded' (green), 'upcoming' (grey) and
+ * 'past' (grey, nothing to do any more). A student's own state decides; in the teacher's view everybody having handed
+ * in is 'submitted', else the time left.
  */
 export function toneOf(event, now = new Date()) {
   const due = deadlineDate(event.deadline)
-  const soon = due >= now && due - now <= SOON_DAYS * 24 * 60 * 60 * 1000
+  const timeLeft = () => (isSoon(due, now) ? 'soon' : 'upcoming')
   if (event.status) {
     if (event.status === 'OVERDUE') return 'overdue'
-    if (event.status === 'GRADED' || event.status === 'SUBMITTED') return 'done'
+    if (event.status === 'GRADED') return 'graded'
+    if (event.status === 'SUBMITTED') return 'submitted'
     if (due < now) return 'past'
-    return soon ? 'soon' : 'upcoming'
+    return timeLeft()
   }
-  if (event.studentCount > 0 && event.submittedCount >= event.studentCount) return 'done'
+  if (event.studentCount > 0 && event.submittedCount >= event.studentCount) return 'submitted'
   if (due < now) return 'past'
-  return soon ? 'soon' : 'upcoming'
+  return timeLeft()
 }
 
 /** The most urgent tone of a day's events, for the dot of a compact cell. */
 export function dayTone(events, now = new Date()) {
-  const order = ['overdue', 'soon', 'upcoming', 'done', 'past']
+  const order = ['overdue', 'soon', 'upcoming', 'submitted', 'graded', 'past']
   const tones = events.map((event) => toneOf(event, now))
   return order.find((tone) => tones.includes(tone)) ?? null
 }

@@ -10,26 +10,32 @@ import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
 import PageHeader from '../components/ui/PageHeader'
+import StatusBadge from '../components/ui/StatusBadge'
+import { STATUS_DOT } from '../components/ui/styles'
 import { fileNameFromDisposition } from '../utils/gradebook'
 import {
-  MONTHS, WEEKDAYS, courseLabel, dayTone, gridRange, groupByDay, isoDate, monthGrid, progressLabel, shiftMonth,
-  statusLabel, timeOf, toneOf,
+  MONTHS, SOON_DAYS, WEEKDAYS, courseLabel, dayTone, gridRange, groupByDay, isoDate, monthGrid, progressLabel,
+  shiftMonth, statusLabel, timeOf, toneOf,
 } from '../utils/calendar'
 
-// Chip (grid), dot and badge colours of each tone.
+// Grid chips and dots in the shared status colours (utils/status.js); «past» is grey like «впереди», on the page tint.
 const CHIP = {
-  overdue: 'bg-danger-soft text-danger-fg border-danger/30',
-  done: 'bg-success-soft text-success-fg border-success/30',
-  soon: 'bg-warning-soft text-warning-fg border-warning/30',
-  upcoming: 'bg-primary-soft text-primary-fg border-primary/30',
+  overdue: 'bg-status-overdue-soft text-status-overdue-fg border-status-overdue/30',
+  soon: 'bg-status-soon-soft text-status-soon-fg border-status-soon/30',
+  submitted: 'bg-status-submitted-soft text-status-submitted-fg border-status-submitted/30',
+  graded: 'bg-status-graded-soft text-status-graded-fg border-status-graded/30',
+  upcoming: 'bg-status-upcoming-soft text-status-upcoming-fg border-line',
   past: 'bg-page-alt text-fg-muted border-line',
 }
-const DOT = {
-  overdue: 'bg-danger', done: 'bg-success', soon: 'bg-warning', upcoming: 'bg-primary', past: 'bg-fg-muted',
+const DOT = { ...STATUS_DOT, past: STATUS_DOT.upcoming }
+// The student sees their own states; the teacher only time left and «все сдали».
+const LEGEND = {
+  student: [
+    ['overdue', 'Просрочено'], ['soon', `Скоро (до ${SOON_DAYS} дней)`], ['submitted', 'Сдано'], ['graded', 'Оценено'],
+    ['upcoming', 'Впереди'],
+  ],
+  teacher: [['soon', `Скоро (до ${SOON_DAYS} дней)`], ['submitted', 'Все сдали'], ['upcoming', 'Впереди']],
 }
-const LEGEND = [
-  ['overdue', 'Просрочено'], ['soon', 'Скоро (≤ 3 дней)'], ['done', 'Сдано'], ['upcoming', 'Впереди'],
-]
 const CHIPS_PER_DAY = 2
 
 const todayMonth = () => {
@@ -45,8 +51,8 @@ const dayTitle = (iso) => {
 }
 
 /**
- * US-21 «Календарь»: the month's deadlines. A student sees their own tasks coloured by state (просрочено red, сдано
- * green, скоро yellow), a teacher the assignments of their courses with «сдали N из M». A click on a day lists its
+ * US-21 «Календарь»: the month's deadlines. A student sees their own tasks coloured by the shared states (просрочено
+ * red, скоро yellow, сдано blue, оценено green, впереди grey), a teacher the assignments of their courses with «сдали N из M». A click on a day lists its
  * deadlines with links; below 640 px the grid gives way to a list by date. «Скачать .ics» and «Подписка» put the
  * same deadlines into Google Calendar or any other calendar app.
  */
@@ -140,7 +146,7 @@ export default function CalendarPage() {
               {loading && <Loader2 className="ml-2 h-4 w-4 animate-spin text-primary" aria-label="Загрузка" />}
             </div>
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-small text-fg-secondary" aria-label="Обозначения">
-              {LEGEND.map(([tone, label]) => (
+              {LEGEND[teacher ? 'teacher' : 'student'].map(([tone, label]) => (
                 <li key={tone} className="flex items-center gap-1.5">
                   <span className={`h-2.5 w-2.5 rounded-full ${DOT[tone]}`} aria-hidden="true" /> {label}
                 </li>
@@ -183,13 +189,13 @@ export default function CalendarPage() {
                             <span
                               key={event.assignmentId}
                               title={`${courseLabel(event)}: ${event.title}`}
-                              className={`truncate rounded border px-1.5 py-0.5 text-[11px] font-medium leading-4 ${CHIP[toneOf(event)]}`}
+                              className={`truncate rounded-chip border px-1.5 py-0.5 text-micro font-medium ${CHIP[toneOf(event)]}`}
                             >
                               {timeOf(event.deadline)} {event.title}
                             </span>
                           ))}
                           {dayEvents.length > CHIPS_PER_DAY && (
-                            <span className="flex items-center gap-1 px-1 text-[11px] font-medium text-fg-secondary">
+                            <span className="flex items-center gap-1 px-1 text-micro font-medium text-fg-secondary">
                               <span className={`h-1.5 w-1.5 rounded-full ${DOT[dayTone(dayEvents.slice(CHIPS_PER_DAY))]}`} aria-hidden="true" />
                               ещё {dayEvents.length - CHIPS_PER_DAY}
                             </span>
@@ -267,9 +273,12 @@ function EventList({ events, teacher }) {
                   {event.assignmentStatus === 'CLOSED' && ' · задание закрыто'}
                 </span>
               </span>
-              <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold ${CHIP[tone]}`}>
-                {teacher ? progressLabel(event) : tone === 'soon' ? 'Скоро' : statusLabel(event)}
-              </span>
+              <StatusBadge
+                status={tone === 'past' ? 'upcoming' : tone}
+                size="md"
+                late={!teacher && event.late}
+                label={teacher ? progressLabel(event) : tone === 'soon' ? 'Скоро' : statusLabel(event)}
+              />
             </Link>
           </li>
         )
