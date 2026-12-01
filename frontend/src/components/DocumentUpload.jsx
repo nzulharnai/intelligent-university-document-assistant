@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Archive, Bot, CalendarClock, CheckCircle2, FileText, Loader2, Sparkles, UploadCloud, X, XCircle } from 'lucide-react'
+import { AlertTriangle, Archive, Bot, CalendarClock, CheckCircle2, FileText, Loader2, Lock, UploadCloud, X, XCircle } from 'lucide-react'
 import api, { getErrorMessage } from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -13,6 +13,8 @@ import SearchSelect from './SearchSelect'
 import { countAssignments } from '../utils/plural'
 import FileName from './FileName'
 import Button from './ui/Button'
+import InfoTip from './ui/InfoTip'
+import { labelClass } from './ui/styles'
 
 // Must match DocumentService.MAX_DOCUMENT_BYTES and spring.servlet.multipart on the backend.
 const MAX_FILE_SIZE = 20 * 1024 * 1024
@@ -22,6 +24,19 @@ const MAX_FILES_PER_REQUEST = 50
 const AUTO = '' // category value: let the AI classify each file
 
 const DOCUMENT_ACCEPT = DOCUMENT_EXTENSIONS.map((ext) => `.${ext}`).join(',')
+// «PDF, DOCX, DOC, PPTX, TXT, PNG, JPG»: what may be uploaded, for the hint of the drop zone and the error of a wrong file.
+const FORMATS_TEXT = [...new Set(DOCUMENT_EXTENSIONS.map((ext) => (ext === 'jpeg' ? 'JPG' : ext.toUpperCase())))].join(', ')
+
+/** The upload limits, shown in the ⓘ of the drop zone (they are no longer printed in it). */
+const limitsText = (canImportZip) => `${FORMATS_TEXT} — до ${formatSize(MAX_FILE_SIZE)} на файл${
+  canImportZip ? `; ZIP-архив — до ${formatSize(MAX_ARCHIVE_SIZE)}` : ''}.`
+
+// The ⓘ of «Тип документа», by the chosen type (the paragraph under the fields used to say this).
+const CATEGORY_HINTS = {
+  auto: 'ИИ сам определит тип файла и найдёт сроки сдачи. Ответы к экзамену увидит только преподаватель.',
+  analyzed: 'ИИ кратко опишет документ и найдёт в нём сроки сдачи.',
+  manual: 'Тип задан вручную: ИИ его не определяет.',
+}
 
 const selectClass = 'w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-sm text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-ring disabled:opacity-60'
 
@@ -147,7 +162,7 @@ export default function DocumentUpload({ course, onUploaded }) {
         else if (file.size > MAX_ARCHIVE_SIZE) skipped.push({ fileName: file.name, reason: `Архив больше ${formatSize(MAX_ARCHIVE_SIZE)}` })
         else archives.push(file)
       } else if (!DOCUMENT_EXTENSIONS.includes(extensionOf(file.name))) {
-        skipped.push({ fileName: file.name, reason: 'Неподдерживаемый формат файла' })
+        skipped.push({ fileName: file.name, reason: `Неподдерживаемый формат. Подходят: ${FORMATS_TEXT}${canImportZip ? ', ZIP' : ''}` })
       } else if (file.size > MAX_FILE_SIZE) {
         skipped.push({ fileName: file.name, reason: `Файл больше ${formatSize(MAX_FILE_SIZE)}` })
       } else {
@@ -199,7 +214,16 @@ export default function DocumentUpload({ course, onUploaded }) {
   return (
     <section className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 [&>*]:min-w-0">
-        <Field label="Тип документа" htmlFor="upload-category">
+        <Field
+          label="Тип документа"
+          htmlFor="upload-category"
+          info={category === TEACHER_ONLY_CATEGORY ? null : (
+            <InfoTip
+              label="Подсказка: тип документа"
+              text={category === AUTO ? CATEGORY_HINTS.auto : AUTO_ANALYZED_CATEGORIES.has(category) ? CATEGORY_HINTS.analyzed : CATEGORY_HINTS.manual}
+            />
+          )}
+        >
           <select id="upload-category" value={category} onChange={(event) => setCategory(event.target.value)} className={selectClass} disabled={busy}>
             <option value={AUTO}>Определить автоматически (ИИ)</option>
             {CATEGORY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -228,17 +252,16 @@ export default function DocumentUpload({ course, onUploaded }) {
           )}
         </Field>
       </div>
-      <p className="mt-2 flex items-center gap-1.5 text-xs text-primary-fg">
-        <Sparkles className="h-3.5 w-3.5 shrink-0" />
-        {category === AUTO
-          ? 'ИИ определит тип каждого файла (силлабус, задание, лекция, ответы к экзамену, положение…) и извлечёт сроки сдачи из силлабусов и заданий. Файлы, распознанные как ответы к экзамену, увидит только преподаватель.'
-          : category === TEACHER_ONLY_CATEGORY
-            ? 'Ответы к экзамену видны только преподавателю курса — независимо от выбранной видимости. ИИ не создаёт из них задания.'
-          : AUTO_ANALYZED_CATEGORIES.has(category)
-            ? 'Силлабусы и задания ИИ анализирует автоматически: краткая суть, темы и сроки сдачи.'
-            : 'Тип задан вручную — ИИ-классификация не используется.'}
-      </p>
+      {/* Only this one stays on the page: it overrides «Кто видит», so it must be seen before uploading. */}
+      {category === TEACHER_ONLY_CATEGORY && (
+        <p className="mt-2 flex items-center gap-1.5 text-sm text-fg-secondary">
+          <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Ответы к экзамену видит только преподаватель курса, при любом выборе «Кто видит».
+        </p>
+      )}
 
+      {/* The ⓘ is a sibling of the drop zone, not inside it: the zone is a button itself. */}
+      <div className="relative">
       <div
         role="button"
         tabIndex={0}
@@ -286,15 +309,16 @@ export default function DocumentUpload({ course, onUploaded }) {
               <UploadCloud className={`h-10 w-10 ${dragActive ? 'text-primary-fg' : 'text-primary-fg'}`} />
               {canImportZip && <Archive className="h-6 w-6" />}
             </div>
-            <p className="mt-3 text-sm font-medium text-fg">
+            <p className="mt-3 text-base font-medium text-fg">
               Перетащите сюда несколько файлов{canImportZip ? ' или ZIP-архив' : ''}, или{' '}
               <span className="text-primary-fg underline-offset-2 hover:underline">выберите файлы</span>
             </p>
-            <p className="mt-1 text-xs text-fg-muted">
-              PDF, DOCX, PPTX, TXT, PNG, JPG — до {formatSize(MAX_FILE_SIZE)} на файл{canImportZip ? `; ZIP — до ${formatSize(MAX_ARCHIVE_SIZE)}` : ''}
-            </p>
           </>
         )}
+      </div>
+      {!upload && (
+        <InfoTip label="Какие файлы можно загрузить" text={limitsText(canImportZip)} align="right" className="absolute right-3 top-3" />
+      )}
       </div>
 
       {canImportZip && (
@@ -482,10 +506,13 @@ function AssignmentsLink({ to, label = 'К заданиям курса' }) {
     : <Link to={to} className={className}>{label}</Link>
 }
 
-function Field({ label, htmlFor, children }) {
+function Field({ label, htmlFor, info = null, children }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1 block text-xs font-medium text-fg-secondary">{label}</label>
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <label htmlFor={htmlFor} className={`${labelClass} !mb-0`}>{label}</label>
+        {info}
+      </div>
       {children}
     </div>
   )
