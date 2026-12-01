@@ -298,10 +298,10 @@ function HistoryPanel({ history, activeId, openingId, onOpen, onRemove, onNew })
           {[0, 1, 2].map((index) => <Skeleton key={index} className="h-10 w-full" rounded="rounded-control" />)}
         </div>
       ) : history.content.length === 0 ? (
-        <p className="px-4 py-5 text-xs text-fg-muted">
+        <p className="px-4 py-5 text-sm text-fg-muted">
           {history.failed
             ? 'Не удалось загрузить историю.'
-            : 'Здесь появятся ваши разговоры с ИИ. Их можно открыть и продолжить позже.'}
+            : 'Разговоров пока нет'}
         </p>
       ) : (
         <ul className="flex-1 divide-y divide-line-subtle overflow-y-auto">

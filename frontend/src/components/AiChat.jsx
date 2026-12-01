@@ -281,14 +281,8 @@ function Chat({
           </button>
         </div>
         <p className="mt-1.5 flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-[11px] text-fg-muted">
-          {limitNote && !blockedReason ? (
-            <span role="status">{limitNote}</span>
-          ) : (
-            <>
-              <span className="hidden sm:inline">Enter — отправить, Shift+Enter — новая строка</span>
-              <span className="sm:hidden" aria-hidden="true" />
-            </>
-          )}
+          {/* No key hint: Enter sends, Shift+Enter breaks the line, as in any chat. The spacer keeps the counter right. */}
+          {limitNote && !blockedReason ? <span role="status">{limitNote}</span> : <span aria-hidden="true" />}
           <span>{question.length}/{MAX_QUESTION_LENGTH}</span>
         </p>
       </form>

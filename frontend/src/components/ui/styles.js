@@ -41,6 +41,9 @@ export const controlClass = 'w-full rounded-control border border-line-strong bg
 /** Added to controlClass when the field is invalid (pair it with aria-invalid and an error text). */
 export const controlErrorClass = '!border-danger focus:!ring-danger/25'
 
+/** Subtitle under a page title (PageHeader) and texts that read as one, e.g. the dashboard's assistant card. */
+export const subtitleClass = 'text-base text-fg-muted'
+
 export const labelClass = 'mb-1.5 block text-sm font-medium text-fg'
 export const hintClass = 'mt-1 text-small text-fg-muted'
 export const errorTextClass = 'mt-1 text-small text-danger-fg'

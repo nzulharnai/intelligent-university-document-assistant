@@ -6,7 +6,7 @@ import ErrorState from '../components/ErrorState'
 import Badge from '../components/ui/Badge'
 import EmptyState from '../components/ui/EmptyState'
 import Skeleton from '../components/ui/Skeleton'
-import { linkClass } from '../components/ui/styles'
+import { linkClass, subtitleClass } from '../components/ui/styles'
 import { useAuth } from '../context/AuthContext'
 import { ROLES, ROLE_ADMIN, ROLE_STUDENT, roleLabel } from '../constants/roles'
 import { formatDateTime } from '../utils/dates'
@@ -219,7 +219,7 @@ function AskAssistantCard({ role }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-base font-semibold text-fg">Спросить ИИ-ассистента</span>
-          <span className="mt-1 block text-sm text-fg-secondary">
+          <span className={`mt-1 block ${subtitleClass}`}>
             {role === ROLE_STUDENT
               ? 'Вопросы обычным языком по документам и заданиям ваших курсов и по вашим задачам. В ответе — ссылки на источники.'
               : 'Вопросы обычным языком по документам и заданиям ваших курсов. В ответе — ссылки на источники.'}
