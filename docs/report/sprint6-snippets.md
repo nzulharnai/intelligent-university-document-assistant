@@ -432,50 +432,21 @@ export default function StatusBadge({
 
 ```json
 {
-  "courseId": 1,
-  "courseCode": "INF210",
-  "courseTitle": "Базы данных",
+  "courseId": 1, "courseCode": "INF210", "courseTitle": "Базы данных",
   "assignments": [
-    {
-      "id": 1,
-      "title": "Лабораторная работа 1 - ER-модель",
-      "deadline": "2026-11-20T23:59:00",
-      "maxScore": 10,
-      "status": "ACTIVE",
-      "average": 7.75,
-      "graded": 4
-    }
+    {"id": 1, "title": "Лабораторная работа 1 - ER-модель", "deadline": "2026-11-20T23:59:00", "maxScore": 10, "status": "ACTIVE", "average": 7.75, "graded": 4}
   ],
   "students": [
     {
-      "id": 5,
-      "fullName": "Алия Нурланова",
-      "email": "student1@demo.kz",
+      "id": 5, "fullName": "Алия Нурланова", "email": "student1@demo.kz",
       "cells": [
-        {
-          "assignmentId": 1,
-          "taskId": 24,
-          "status": "GRADED",
-          "score": 10,
-          "submittedAt": "2026-11-19T18:30:00",
-          "late": false
-        },
-        {
-          "assignmentId": 2,
-          "taskId": 5,
-          "status": "SUBMITTED",
-          "score": null,
-          "submittedAt": "2026-11-27T18:30:00",
-          "late": false
-        }
+        {"assignmentId": 1, "taskId": 24, "status": "GRADED", "score": 10, "submittedAt": "2026-11-19T18:30:00", "late": false},
+        {"assignmentId": 2, "taskId": 5, "status": "SUBMITTED", "score": null, "submittedAt": "2026-11-27T18:30:00", "late": false}
       ],
-      "total": 10,
-      "percent": 16.7
+      "total": 10, "percent": 16.7
     }
   ],
-  "maxTotal": 60,
-  "averageTotal": 8.33,
-  "averagePercent": 13.9,
+  "maxTotal": 60, "averageTotal": 8.33, "averagePercent": 13.9,
   "generatedAt": "2026-12-01T11:23:27.0814012"
 }
 ```
