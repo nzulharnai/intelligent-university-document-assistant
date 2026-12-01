@@ -29,7 +29,7 @@ export default function NotificationItem({ notification, onOpen, compact = false
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`block text-sm ${unread ? 'font-semibold text-fg' : 'font-medium text-fg-secondary'}`}>
+        <span className={`block text-body ${unread ? 'font-semibold text-fg' : 'font-medium text-fg-secondary'}`}>
           {unread && <span className="sr-only">Новое: </span>}
           {notification.title}
         </span>

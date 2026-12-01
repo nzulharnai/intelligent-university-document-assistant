@@ -257,26 +257,26 @@ function DocumentFilters({ filters, onChange }) {
     <div role="group" aria-label="Фильтр документов" className="flex flex-wrap items-end gap-x-3 gap-y-2 border-b border-line-subtle px-5 py-3 sm:px-6">
       <Filter className="mb-2 h-3.5 w-3.5 text-fg-muted" aria-hidden="true" />
       <div className="flex flex-col gap-1">
-        <label htmlFor={categoryId} className="text-[11px] font-medium text-fg-muted">Категория</label>
+        <label htmlFor={categoryId} className="text-sm font-medium text-fg-muted">Категория</label>
         <select id={categoryId} value={filters.category} onChange={set('category')} className={smallControl}>
           <option value="">Все категории</option>
           {CATEGORY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor={fromId} className="text-[11px] font-medium text-fg-muted">Загружены с</label>
+        <label htmlFor={fromId} className="text-sm font-medium text-fg-muted">Загружены с</label>
         <input id={fromId} type="date" value={filters.from} max={filters.to || undefined} onChange={set('from')}
           aria-invalid={wrongOrder || undefined} aria-describedby={wrongOrder ? errorId : undefined} className={smallControl} />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor={toId} className="text-[11px] font-medium text-fg-muted">по</label>
+        <label htmlFor={toId} className="text-sm font-medium text-fg-muted">по</label>
         <input id={toId} type="date" value={filters.to} min={filters.from || undefined} onChange={set('to')}
           aria-invalid={wrongOrder || undefined} aria-describedby={wrongOrder ? errorId : undefined} className={smallControl} />
       </div>
       {active && (
         <Button size="sm" variant="ghost" icon={X} onClick={() => onChange(NO_FILTERS)}>Сбросить</Button>
       )}
-      {wrongOrder && <p id={errorId} role="alert" className="w-full text-xs text-danger-fg">Дата «с» позже даты «по».</p>}
+      {wrongOrder && <p id={errorId} role="alert" className="w-full text-small text-danger-fg">Дата «с» позже даты «по».</p>}
     </div>
   )
 }
@@ -724,7 +724,7 @@ function WeekAssignmentRow({ courseId, assignment, canManage, weeksCount, onChan
       </span>
       {canManage && weeksCount > 0 && (
         <span className="flex items-center gap-2">
-          <label htmlFor={selectId} className="text-xs text-fg-muted">Неделя</label>
+          <label htmlFor={selectId} className="text-sm text-fg-muted">Неделя</label>
           <select
             id={selectId}
             value={assignment.weekNumber ?? ''}

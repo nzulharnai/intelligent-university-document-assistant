@@ -26,7 +26,7 @@ export default function Card({
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className={`${padded ? `px-5 pb-5 sm:px-6 sm:pb-6 ${hasHeader ? 'pt-4' : 'pt-5 sm:pt-6'}` : ''} ${bodyClassName}`}>
+      <div className={`text-body ${padded ? `px-5 pb-5 sm:px-6 sm:pb-6 ${hasHeader ? 'pt-4' : 'pt-5 sm:pt-6'}` : ''} ${bodyClassName}`}>
         {children}
       </div>
     </Tag>

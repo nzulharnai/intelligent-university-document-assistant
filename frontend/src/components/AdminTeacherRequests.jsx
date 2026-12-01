@@ -89,7 +89,7 @@ export default function AdminTeacherRequests({ onDecided, refreshKey = 0 }) {
           {page.content.map((request) => (
             <li key={request.id} className="flex flex-col gap-3 px-5 py-3 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-fg">{request.fullName || '—'}</p>
+                <p className="truncate text-body font-medium text-fg">{request.fullName || '—'}</p>
                 <p className="truncate text-xs text-fg-muted">
                   {request.email}
                   {!request.emailVerified && <span className="ml-1.5 text-warning-fg">· email не подтверждён</span>}

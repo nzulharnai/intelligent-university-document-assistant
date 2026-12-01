@@ -89,7 +89,7 @@ export default function CourseStudents({ courseId, onChange }) {
           {page.content.map((student) => (
             <li key={student.id} className="flex items-center gap-3 px-5 py-2.5">
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-fg">{student.fullName || '—'}</span>
+                <span className="block truncate text-body font-medium text-fg">{student.fullName || '—'}</span>
                 <span className="block truncate text-xs text-fg-muted">{student.email}</span>
               </span>
               <Button

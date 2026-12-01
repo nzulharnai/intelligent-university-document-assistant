@@ -222,12 +222,12 @@ export default function AuditPage() {
                 </div>
                 {filters.period === 'custom' && (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <label className="flex items-center gap-1.5 text-small text-fg-secondary">
+                    <label className="flex items-center gap-1.5 text-sm text-fg-secondary">
                       с
                       <input type="date" value={filters.from} max={filters.to || undefined}
                         onChange={(event) => change({ from: event.target.value })} className={`${controlClass} h-9 w-auto`} />
                     </label>
-                    <label className="flex items-center gap-1.5 text-small text-fg-secondary">
+                    <label className="flex items-center gap-1.5 text-sm text-fg-secondary">
                       по
                       <input type="date" value={filters.to} min={filters.from || undefined}
                         onChange={(event) => change({ to: event.target.value })} className={`${controlClass} h-9 w-auto`} />
@@ -237,7 +237,7 @@ export default function AuditPage() {
                 )}
               </fieldset>
 
-              <label className="min-w-0 text-small font-medium text-fg-secondary">
+              <label className="min-w-0 text-sm font-medium text-fg-secondary">
                 Пользователь
                 <input
                   type="search"
@@ -251,7 +251,7 @@ export default function AuditPage() {
                 />
               </label>
 
-              <label className="min-w-0 text-small font-medium text-fg-secondary">
+              <label className="min-w-0 text-sm font-medium text-fg-secondary">
                 Действие
                 <select value={filters.action} onChange={(event) => change({ action: event.target.value })}
                   className={`${controlClass} mt-1.5`}>

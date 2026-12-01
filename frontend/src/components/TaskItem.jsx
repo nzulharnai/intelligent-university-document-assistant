@@ -93,7 +93,7 @@ export default function TaskItem({ task, onStatusChange, onDelete, actions = nul
         Отзыв преподавателя
         <ChevronDown className="h-3.5 w-3.5 shrink-0 transition group-open:rotate-180" aria-hidden="true" />
       </summary>
-      <p className="mt-1.5 whitespace-pre-line break-words text-sm text-fg">{task.feedback}</p>
+      <p className="mt-1.5 whitespace-pre-line break-words text-body text-fg">{task.feedback}</p>
     </details>
   )
 
@@ -138,7 +138,7 @@ export default function TaskItem({ task, onStatusChange, onDelete, actions = nul
           {statusControl}
           <div className="ml-auto">{headerAction}</div>
         </div>
-        <p className={`mt-2 text-sm font-semibold ${completed ? 'text-fg-muted line-through' : 'text-fg'}`}>{task.title}</p>
+        <p className={`mt-2 text-body font-semibold ${completed ? 'text-fg-muted line-through' : 'text-fg'}`}>{task.title}</p>
         {task.description && <p className="mt-0.5 line-clamp-2 text-small text-fg-muted">{task.description}</p>}
         <div className="mt-2 flex flex-wrap items-center gap-1.5">{tags}</div>
         {feedback}
@@ -152,7 +152,7 @@ export default function TaskItem({ task, onStatusChange, onDelete, actions = nul
     <li className={`@container rounded-card border bg-surface p-3.5 sm:p-4 ${overdue ? 'border-status-overdue/50 border-l-4 border-l-status-overdue' : 'border-line'}`}>
       <div className="flex flex-col gap-3 @lg:flex-row @lg:items-start">
       <div className="min-w-0 flex-1">
-        <p className={`text-sm font-semibold ${completed ? 'text-fg-muted line-through' : 'text-fg'}`}>
+        <p className={`text-body font-semibold ${completed ? 'text-fg-muted line-through' : 'text-fg'}`}>
           {task.title}
         </p>
         {task.description && (

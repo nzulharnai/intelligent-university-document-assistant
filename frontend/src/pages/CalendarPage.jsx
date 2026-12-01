@@ -269,7 +269,7 @@ function EventList({ events, teacher }) {
             >
               <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${DOT[tone]}`} aria-hidden="true" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-fg">{event.title}</span>
+                <span className="block truncate text-body font-medium text-fg">{event.title}</span>
                 <span className="block text-small text-fg-muted">
                   {timeOf(event.deadline)} · {courseLabel(event)}
                   {event.assignmentStatus === 'CLOSED' && ' · задание закрыто'}

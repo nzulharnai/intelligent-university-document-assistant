@@ -32,7 +32,7 @@ export default function CourseDocumentRow({ doc, courseId, weeksCount, onUpdated
         <Link to={`/documents/${doc.id}`} state={{ from: `/courses/${courseId}` }} className="group flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:pl-6">
           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${format.tile}`}><FormatIcon className="h-4 w-4" aria-hidden="true" /></span>
           <span className="min-w-0 flex-1">
-            <FileName name={doc.originalFileName} max={44} className="block truncate text-sm font-medium text-fg group-hover:text-primary-fg" />
+            <FileName name={doc.originalFileName} max={44} className="block truncate text-body font-medium text-fg group-hover:text-primary-fg" />
             <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-fg-muted">
               <DocumentAiBadge doc={doc} />
               <PiiBadge doc={doc} />
@@ -91,7 +91,7 @@ function WeekControls({ doc, weeksCount, onUpdated, onWeekChanged }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2 pb-3 pl-4 pr-3 sm:pl-[4.25rem]">
-      <label htmlFor={selectId} className="text-xs text-fg-muted">Неделя</label>
+      <label htmlFor={selectId} className="text-sm text-fg-muted">Неделя</label>
       <select
         id={selectId}
         ref={selectRef}

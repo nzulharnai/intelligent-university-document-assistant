@@ -194,7 +194,7 @@ export default function AssignmentGradingPage() {
                   {students.map((student) => (
                     <li key={student.taskId} className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-4">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-fg">{student.studentFullName || student.studentEmail}</p>
+                        <p className="truncate text-body font-semibold text-fg">{student.studentFullName || student.studentEmail}</p>
                         {student.studentFullName && <p className="truncate text-small text-fg-muted">{student.studentEmail}</p>}
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:justify-end">

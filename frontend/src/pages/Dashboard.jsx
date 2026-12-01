@@ -194,7 +194,7 @@ function MyCourses({ title, empty }) {
             <li key={course.id}>
               <Link to={`/courses/${course.id}`} className="group flex items-center gap-3 rounded-control border border-line px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
                 <CourseCode code={course.code} />
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg">{course.title}</span>
+                <span className="min-w-0 flex-1 truncate text-body font-medium text-fg">{course.title}</span>
                 <ArrowRight className="h-4 w-4 shrink-0 text-fg-muted transition-transform group-hover:translate-x-1 group-hover:text-primary" aria-hidden="true" />
               </Link>
             </li>
@@ -422,7 +422,7 @@ function QuickAction({ to, icon: Icon, title, description }) {
         <Icon className="h-4.5 w-4.5" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-fg">{title}</span>
+        <span className="block text-body font-semibold text-fg">{title}</span>
         <span className="mt-0.5 block text-small text-fg-muted">{description}</span>
       </span>
       <ArrowRight className="mt-2 h-4 w-4 shrink-0 text-fg-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary" aria-hidden="true" />
