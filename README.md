@@ -35,6 +35,58 @@ Uploaded files are stored in `backend/uploads/` (set `UPLOAD_DIR` to change it);
 Without an AI key the app still works, just without classification, deadline extraction, Q&A and the AI week
 plan (an explicit "Неделя N" / "Week N" in a file name still gives a week hint).
 
+## Демо по публичной ссылке
+
+Сайт можно показать по публичной ссылке через Cloudflare Quick Tunnel: без аккаунта и без настройки DNS. Хватает
+**одного** туннеля на порт фронтенда. Фронтенд обращается к API по относительному пути `/api`, а Vite перенаправляет
+его на `http://localhost:8080` (`frontend/vite.config.js`). Локально всё работает как раньше.
+
+**1. Установить cloudflared (Windows, один раз):**
+
+```powershell
+winget install Cloudflare.cloudflared
+# затем открыть новое окно PowerShell, чтобы cloudflared появился в PATH
+cloudflared --version
+```
+
+**2. Запустить туннель на порт 5173** (в отдельном окне, оставить открытым):
+
+```powershell
+cloudflared tunnel --url http://localhost:5173
+```
+
+В выводе появится адрес вида `https://<случайные-слова>.trycloudflare.com`. Это и есть публичная ссылка.
+При каждом запуске туннеля адрес новый.
+
+**3. Запустить backend с двумя переменными** (в том же окне PowerShell, перед запуском):
+
+```powershell
+cd backend
+$env:CORS_ALLOWED_ORIGIN_PATTERNS = "https://*.trycloudflare.com"         # разрешить origin туннеля (по умолчанию выключено)
+$env:PUBLIC_URL = "https://<случайные-слова>.trycloudflare.com"           # адрес из шага 2, без / в конце
+$env:DEMO_SEED = "true"                                                    # по желанию: демо-аккаунты и курсы
+.\mvnw.cmd spring-boot:run
+```
+
+| Переменная | Зачем | По умолчанию |
+|---|---|---|
+| `CORS_ALLOWED_ORIGIN_PATTERNS` | Запросы со страницы туннеля приходят с origin `https://….trycloudflare.com`. Без этой настройки backend отвечает 403 «Invalid CORS request». Можно перечислить несколько шаблонов через запятую | пусто, шаблоны не разрешены |
+| `PUBLIC_URL` | Адрес в ссылке-подписке календаря (US-21, «Календарь» → «Подписка»). Google Calendar забирает её со своих серверов, поэтому нужен публичный адрес. Путь `/api/...` тоже проходит через туннель и прокси Vite | пусто, адрес берётся из запроса (`localhost:8080`) |
+
+Переменные действуют только в этом окне PowerShell. `.env` и `application.yml` менять не нужно.
+
+**4. Запустить фронтенд как обычно:** `cd frontend`, затем `npm run dev`. `VITE_BACKEND_URL` **не задавать**:
+тогда API идёт через `/api`. Откройте адрес туннеля на телефоне или другом компьютере.
+
+Ограничения:
+
+- **Вход через Google по туннелю не работает**: OAuth-клиент в Google Cloud зарегистрирован на `localhost`. Входите по
+  email и паролю, например демо-аккаунтами с паролем `Demo12345`.
+- Сменился адрес туннеля — перезапустите backend с новым `PUBLIC_URL`. Ссылка-подписка календаря выдаётся заново.
+- Ссылка открывается у любого, кто её знает. После показа остановите туннель (Ctrl+C) и не показывайте реальные данные.
+- Если страница грузится медленно, вместо dev-сервера можно запустить собранную версию: `npm run build`, затем
+  `npm run preview -- --port 5173`. Прокси и разрешённые хосты настроены и для неё.
+
 ## Демо-данные
 
 Для показа спринтов 5 и 6: три курса с документами в `demo-data/` (по папке на курс, «Положение о пересдаче» из

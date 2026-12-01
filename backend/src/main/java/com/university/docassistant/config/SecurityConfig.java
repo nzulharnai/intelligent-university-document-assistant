@@ -49,6 +49,11 @@ public class SecurityConfig {
     @Value("${app.cors.allowed-origins}")
     private List<String> allowedOrigins;
 
+    // Origin patterns on top of the exact origins, e.g. https://*.trycloudflare.com for a demo through a public tunnel
+    // (README «Демо по публичной ссылке»). Empty by default: no pattern is allowed.
+    @Value("${app.cors.allowed-origin-patterns:${CORS_ALLOWED_ORIGIN_PATTERNS:}}")
+    private List<String> allowedOriginPatterns;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -90,18 +95,26 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", corsConfiguration(allowedOrigins, allowedOriginPatterns));
+        return source;
+    }
+
+    static CorsConfiguration corsConfiguration(List<String> origins, List<String> originPatterns) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(allowedOrigins);
+        config.setAllowedOrigins(origins);
+        List<String> patterns = originPatterns == null ? List.of()
+                : originPatterns.stream().map(String::strip).filter(pattern -> !pattern.isEmpty()).toList();
+        if (!patterns.isEmpty()) {
+            config.setAllowedOriginPatterns(patterns);
+        }
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         // Content-Disposition: the browser app names downloads as the server does (the gradebook's .xlsx).
         config.setExposedHeaders(List.of("Authorization", "Content-Disposition"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-        return source;
+        return config;
     }
 
     @Bean

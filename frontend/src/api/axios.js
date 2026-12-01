@@ -1,9 +1,12 @@
 import axios from 'axios'
 
-// Backend origin; override with VITE_BACKEND_URL (e.g. in .env.local or for a deployment).
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8080'
+// Backend origin. Empty by default: the API is called by the relative path /api, which Vite forwards to the backend
+// (vite.config.js), so the app works the same on localhost and behind a public tunnel. VITE_BACKEND_URL sets an
+// absolute origin for a deployment without that proxy.
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? ''
 export const API_BASE_URL = `${BACKEND_URL}/api/v1`
-export const GOOGLE_AUTH_URL = `${BACKEND_URL}/oauth2/authorization/google`
+// Google sign-in is a page navigation to the backend itself (its OAuth2 redirect is registered for localhost:8080).
+export const GOOGLE_AUTH_URL = `${BACKEND_URL || 'http://localhost:8080'}/oauth2/authorization/google`
 export const TOKEN_KEY = 'token'
 
 const api = axios.create({
