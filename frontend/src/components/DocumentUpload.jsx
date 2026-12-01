@@ -317,7 +317,10 @@ export default function DocumentUpload({ course, onUploaded }) {
         )}
       </div>
       {!upload && (
-        <InfoTip label="Какие файлы можно загрузить" text={limitsText(canImportZip)} align="right" className="absolute right-3 top-3" />
+        // The zone starts 16 px down (mt-4): the ⓘ sits in its top right corner.
+        <span className="absolute right-3 top-7">
+          <InfoTip label="Какие файлы можно загрузить" text={limitsText(canImportZip)} align="right" />
+        </span>
       )}
       </div>
 
