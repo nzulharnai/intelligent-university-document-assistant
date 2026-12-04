@@ -1,0 +1,12 @@
+# Build context of backend/Dockerfile: sources and the Maven Wrapper only.
+# Local configuration and secrets never enter the image (application.yml is generated from application.example.yml).
+**/application.yml
+**/application.properties
+.env
+.env.*
+target/
+uploads/
+models/
+*.log
+.idea/
+*.iml
