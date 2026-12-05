@@ -1,0 +1,51 @@
+# Production profile (SPRING_PROFILES_ACTIVE=prod), used by the Docker image (backend/Dockerfile, deploy/).
+# It is applied on top of application.yml, which the image builds from application.example.yml. Nothing secret here:
+# every secret comes from an environment variable (deploy/.env -> deploy/docker-compose.yml). Required variables have
+# no default, so a forgotten one stops the startup with "Could not resolve placeholder" instead of running insecurely.
+
+server:
+  # Behind Caddy: X-Forwarded-Proto/-Host/-For give the public https://<domain> address (Google sign-in redirect URI)
+  # and the client IP.
+  forward-headers-strategy: native
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/doc_assistant_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+  servlet:
+    multipart:
+      # Caddy accepts at most 60 MB per request (deploy/Caddyfile).
+      max-file-size: ${MAX_UPLOAD_SIZE:50MB}
+      max-request-size: ${MAX_REQUEST_SIZE:60MB}
+  mail:
+    # Empty = no mail: registration codes are not sent (503 MAIL_NOT_CONFIGURED), password login still works.
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+
+app:
+  jwt:
+    # Base64, at least 256 bits: openssl rand -base64 32. No development default in production.
+    secret: ${JWT_SECRET}
+  security:
+    trust-forwarded-for: ${TRUST_FORWARDED_FOR:true}
+  demo:
+    seed: ${DEMO_SEED:false}
+  frontend-url: ${FRONTEND_URL}
+  public-url: ${PUBLIC_URL:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:${FRONTEND_URL}}
+  mail:
+    from: ${MAIL_FROM:${MAIL_USERNAME:}}
+  storage:
+    upload-dir: ${UPLOAD_DIR:/app/uploads}
+    encryption:
+      # On by default: without STORAGE_ENCRYPTION_KEY the startup stops. Keep a copy of the key (DEPLOY.md).
+      enabled: ${STORAGE_ENCRYPTION_ENABLED:true}
+      key: ${STORAGE_ENCRYPTION_KEY:}
+  ocr:
+    # The image ships tesseract-ocr with rus, kaz and eng.
+    enabled: ${OCR_ENABLED:true}
+  embedding:
+    # Downloaded on the first start into the "models" volume (backend/docker/entrypoint.sh).
+    model-dir: ${EMBEDDING_MODEL_DIR:/app/models/multilingual-e5-small}
