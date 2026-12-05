@@ -1,0 +1,47 @@
+# Caddy: HTTPS for {$DOMAIN} (Let's Encrypt certificate, obtained and renewed automatically; ports 80 and 443 must be
+# open), the built frontend from /srv and the backend API. DOMAIN comes from deploy/.env.
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Uploads: Spring accepts up to 50 MB per file and 60 MB per request (application-prod.yml).
+	request_body {
+		max_size 60MB
+	}
+
+	# Backend: the REST API and Google sign-in (/oauth2/authorization/google -> Google -> /login/oauth2/code/google).
+	# /oauth2/redirect is a frontend page, so only these two OAuth2 paths go to the backend.
+	@backend path /api/* /oauth2/authorization/* /login/oauth2/*
+	handle @backend {
+		reverse_proxy backend:8080 {
+			# AI answers may take up to AI_READ_TIMEOUT (90 s) plus retries.
+			transport http {
+				read_timeout 5m
+			}
+		}
+	}
+
+	# Frontend (single-page app): a path that is not a file gets index.html, React Router shows the page.
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		# Everything else (index.html for every page) is checked again on each visit, so a new build shows at once.
+		@pages not path /assets/*
+		header @pages Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

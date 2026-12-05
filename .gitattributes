@@ -3,3 +3,7 @@ backend/mvnw text eol=lf
 *.cmd text eol=crlf
 # Shell scripts must keep LF too.
 *.sh text eol=lf
+# Files used on the Linux server (Docker build, deploy/) keep LF whatever the checkout.
+Dockerfile text eol=lf
+backend/docker/* text eol=lf
+deploy/** text eol=lf
