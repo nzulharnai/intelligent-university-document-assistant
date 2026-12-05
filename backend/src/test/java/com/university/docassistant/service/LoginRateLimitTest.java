@@ -61,7 +61,7 @@ class LoginRateLimitTest {
                 .role(Role.ROLE_STUDENT).emailVerified(true).build();
         when(users.findByEmail(EMAIL)).thenReturn(Optional.of(victim));
         when(users.findByEmail("nobody@uni.kz")).thenReturn(Optional.empty());
-        when(jwt.generateToken(anyString(), any())).thenReturn("jwt");
+        when(jwt.generateToken(anyString(), any(), any())).thenReturn("jwt");
         when(authManager.authenticate(any())).thenAnswer(invocation -> {
             UsernamePasswordAuthenticationToken token = invocation.getArgument(0);
             if (!GOOD.equals(token.getCredentials())) {

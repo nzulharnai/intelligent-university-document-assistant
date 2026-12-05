@@ -65,8 +65,16 @@ cd backend
 $env:CORS_ALLOWED_ORIGIN_PATTERNS = "https://*.trycloudflare.com"         # разрешить origin туннеля (по умолчанию выключено)
 $env:PUBLIC_URL = "https://<случайные-слова>.trycloudflare.com"           # адрес из шага 2, без / в конце
 $env:DEMO_SEED = "true"                                                    # по желанию: демо-аккаунты и курсы
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+$env:JWT_SECRET = [Convert]::ToBase64String($b)                            # обязательно, см. ниже
 .\mvnw.cmd spring-boot:run
 ```
+
+**`JWT_SECRET` обязателен для публичной ссылки.** Без него токены подписываются секретом разработчика из
+`application.example.yml`, а он лежит в открытом репозитории: любой мог бы подделать вход под любым аккаунтом.
+Поэтому `JwtSecretGuard` останавливает запуск, если задан `PUBLIC_URL` или `CORS_ALLOWED_ORIGIN_PATTERNS`, а
+`JWT_SECRET` — нет. Локально (без этих переменных) секрет разработчика по-прежнему работает, в логе одно
+предупреждение. Новый секрет при каждом запуске значит, что после перезапуска всем нужно войти заново.
 
 | Переменная | Зачем | По умолчанию |
 |---|---|---|

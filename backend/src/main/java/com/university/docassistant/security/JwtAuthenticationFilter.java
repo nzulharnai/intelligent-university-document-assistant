@@ -58,6 +58,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     return;
                 }
 
+                String passwordStamp = jwtTokenProvider.getPasswordStampFromToken(token);
+                if (passwordStamp != null
+                        && !passwordStamp.equals(jwtTokenProvider.passwordStamp(storedHash(userDetails)))) {
+                    // The password changed after the token was issued (e.g. reset by e-mail code): the old
+                    // session is revoked, continue unauthenticated -> 401, the user logs in with the new password.
+                    log.debug("JWT of {} was issued for an older password", email);
+                    filterChain.doFilter(request, response);
+                    return;
+                }
+
                 // Tokens issued before roles were added to the claims fall back to the role from the DB.
                 String role = tokenRole != null ? tokenRole : currentRole;
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
@@ -74,6 +84,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    /** CustomUserDetailsService gives Google accounts (no password) an empty hash. */
+    private static String storedHash(UserDetails userDetails) {
+        String hash = userDetails.getPassword();
+        return hash == null ? "" : hash;
     }
 
     private String resolveToken(HttpServletRequest request) {

@@ -17,6 +17,7 @@ public final class AuditActions {
         labels.put(AuditService.LOGIN_SUCCESS, "Вход в систему");
         labels.put(AuditService.LOGIN_FAILED, "Неудачная попытка входа");
         labels.put(AuditService.LOGIN_LOCKED, "Блокировка входа");
+        labels.put(AuditService.PASSWORD_RESET, "Сброс пароля");
         labels.put(AuditService.ACCESS_DENIED, "Отказ в доступе");
         labels.put(AuditService.DOCUMENT_UPLOADED, "Загрузка документа");
         labels.put(AuditService.DOCUMENT_VIEWED, "Просмотр документа");
