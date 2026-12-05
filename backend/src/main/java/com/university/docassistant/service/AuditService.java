@@ -89,6 +89,8 @@ public class AuditService {
     /** A hand-in file opened or downloaded (by its student, the course's teacher or ADMIN); target SUBMISSION. */
     public static final String SUBMISSION_DOWNLOADED = "SUBMISSION_DOWNLOADED";
     public static final String LOGIN_SUCCESS = "LOGIN_SUCCESS";
+    /** The password was changed with an e-mail reset code; every session issued before is revoked. */
+    public static final String PASSWORD_RESET = "PASSWORD_RESET";
     /** A wrong password, an unknown e-mail or a Google account tried with a password; LOGIN_LOCKED when it locks. */
     public static final String LOGIN_FAILED = "LOGIN_FAILED";
     /** A question to the AI assistant; details say where (document, course, all courses), never the question. */

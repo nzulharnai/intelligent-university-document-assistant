@@ -141,7 +141,7 @@ class TeacherRequestTest {
     @Test
     void googleSignUpCreatesAStudent() throws Exception {
         JwtTokenProvider jwt = mock(JwtTokenProvider.class);
-        when(jwt.generateToken(anyString(), any())).thenReturn("token");
+        when(jwt.generateToken(anyString(), any(), any())).thenReturn("token");
         when(users.findByEmail("new@gmail.com")).thenReturn(Optional.empty());
         when(users.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         OAuth2SuccessHandler handler = new OAuth2SuccessHandler(users, jwt, mock(com.university.docassistant.service.AuditService.class), "http://localhost:5173");
@@ -155,7 +155,7 @@ class TeacherRequestTest {
         assertThat(saved.getRole()).isEqualTo(Role.ROLE_STUDENT);
         assertThat(saved.isTeacherRequested()).isFalse();
         assertThat(saved.getProvider()).isEqualTo(AuthProvider.GOOGLE);
-        verify(jwt).generateToken("new@gmail.com", Role.ROLE_STUDENT);
+        verify(jwt).generateToken("new@gmail.com", Role.ROLE_STUDENT, null);
     }
 
     private User applicant() {

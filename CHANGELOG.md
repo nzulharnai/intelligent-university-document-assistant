@@ -1,5 +1,23 @@
 # Changelog
 
+## Final audit fixes
+
+Branch `audit/final-submission`. Issue register: `deliverables/02-issue-register.md` of the audit package.
+
+- **Sessions end on a password reset (ISS-02).** Tokens carry `pwd`, an HMAC-SHA256 (under the signing key) of the
+  password hash they were issued for; `JwtAuthenticationFilter` rejects a token whose stamp no longer matches, so a
+  reset by e-mail code logs out every earlier session. Google accounts (no password) get no stamp; tokens issued
+  before this change have none and keep working until they expire (24 h).
+- **Password resets are journaled (ISS-03):** new action `PASSWORD_RESET` («Сброс пароля»).
+- **Public demo needs its own JWT secret (ISS-01).** `JwtSecretGuard` stops the startup when the public development
+  secret from `application.example.yml` would be used while `PUBLIC_URL` or `CORS_ALLOWED_ORIGIN_PATTERNS` is set;
+  on localhost it only warns. README «Демо по публичной ссылке» sets `JWT_SECRET`.
+- **Frontend loads pages on demand (ISS-04):** every page except the login page is a `React.lazy` chunk; the main
+  bundle went from 716 kB to 411 kB and the Vite "chunks larger than 500 kB" warning is gone.
+- **Removed unused Vite template files (ISS-05):** `src/assets/hero.png`, `react.svg`, `vite.svg`, `public/icons.svg`.
+- **Tests:** `JwtAuthenticationFilterTest` (11), `JwtSecretGuardTest` (5), `PasswordResetTest` (9, the first tests of
+  the reset flow); `LoginRateLimitTest` and `TeacherRequestTest` follow the new `generateToken` signature.
+
 ## UI/UX: единая дизайн-система
 
 Frontend only (branch `feature/ui-polish`): no backend, API, routing or permission changes, no new dependencies, the

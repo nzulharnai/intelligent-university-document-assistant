@@ -141,7 +141,7 @@ public class AuthService {
         log.info("Email verified for {}", user.getEmail());
         auditService.record(user.getEmail(), AuditService.LOGIN_SUCCESS, "after e-mail verification",
                 AuditTarget.user(user.getId()));
-        return toAuthResponse(user, jwtTokenProvider.generateToken(user.getEmail(), user.getRole()));
+        return toAuthResponse(user, jwtTokenProvider.generateToken(user.getEmail(), user.getRole(), user.getPassword()));
     }
 
     @Transactional
@@ -209,7 +209,7 @@ public class AuthService {
         }
 
         auditService.record(email, AuditService.LOGIN_SUCCESS, "password", AuditTarget.user(user.getId()), clientIp);
-        return toAuthResponse(user, jwtTokenProvider.generateToken(user.getEmail(), user.getRole()));
+        return toAuthResponse(user, jwtTokenProvider.generateToken(user.getEmail(), user.getRole(), user.getPassword()));
     }
 
     @Transactional
@@ -263,6 +263,8 @@ public class AuthService {
         }
         userRepository.save(user);
 
+        auditService.record(user.getEmail(), AuditService.PASSWORD_RESET, "by e-mail code; earlier sessions revoked",
+                AuditTarget.user(user.getId()));
         log.info("Password reset for {}", user.getEmail());
         return new MessageResponse("Password has been reset successfully");
     }

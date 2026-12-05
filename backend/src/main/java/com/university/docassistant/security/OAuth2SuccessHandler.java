@@ -78,7 +78,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
                 });
 
         auditService.record(user.getEmail(), AuditService.LOGIN_SUCCESS, "Google", AuditTarget.user(user.getId()));
-        String token = jwtTokenProvider.generateToken(user.getEmail(), user.getRole());
+        String token = jwtTokenProvider.generateToken(user.getEmail(), user.getRole(), user.getPassword());
         redirect(request, response, "token", token);
     }
 
